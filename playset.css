@@ -2896,7 +2896,7 @@
     }
   }
 
-  /* Two panes. Opt in with <div class="container ps-panes"> holding two
+  /* Two panes. Opt in with <div class="ps-container ps-panes"> holding two
    <div class="ps-pane">. On phones and narrow tablets a pane is
    display: contents, so the page is the same single column it always was.
    From 960px the panes sit side by side, each one app column wide. To let
@@ -2905,45 +2905,50 @@
   .ps-pane {
     display: contents;
   }
-
-  @media (min-width: 960px) {
-    .ps-app > .ps-container.ps-panes {
-      align-items: start;
-      column-gap: var(--ps-gutter);
-      display: grid;
-      grid-template-columns:
-        minmax(var(--ps-width), var(--ps-pane-1, var(--ps-width)))
-        minmax(var(--ps-width), var(--ps-pane-2, var(--ps-width)));
-      justify-content: center;
-      max-width: none;
-      padding-left: var(--ps-space-4);
-      padding-right: var(--ps-space-4);
-      width: auto;
-    }
-
-    /* Until the second pane has something to show (results not in yet),
-     the first one stays centered on its own. */
-    .ps-app > .ps-container.ps-panes:not(:has(> .ps-pane + .ps-pane > :not([hidden]))) {
-      grid-template-columns: minmax(var(--ps-width), var(--ps-pane-1, var(--ps-width)));
-    }
-
-    .ps-panes > .ps-pane {
-      display: block;
-      min-width: 0;
-    }
-    .ps-panes > .ps-pane > :first-child {
-      margin-top: 0;
-    }
-
-    /* A short pane beside a tall board: center it on the board. */
-    .ps-panes > .ps-pane--middle {
-      align-self: center;
-    }
-
-    /* Keep the board in view while the other pane scrolls. */
-    .ps-panes > .ps-pane--sticky {
-      position: sticky;
-      top: var(--ps-space-5);
-    }
-  }
 } /* playset.components */
+
+/* The two-pane frame on wide screens sits outside the layer, on purpose. It's the page's
+   skeleton, not a component: a plain rule of yours that happens to match a pane's first
+   item (a heading's top margin, say) or the container (display: flex) shouldn't pull the
+   panes apart. Here those rules weigh in by specificity, as any stylesheet's do, so a
+   more specific rule of yours still wins. */
+@media (min-width: 960px) {
+  .ps-app > .ps-container.ps-panes {
+    align-items: start;
+    column-gap: var(--ps-gutter);
+    display: grid;
+    grid-template-columns:
+      minmax(var(--ps-width), var(--ps-pane-1, var(--ps-width)))
+      minmax(var(--ps-width), var(--ps-pane-2, var(--ps-width)));
+    justify-content: center;
+    max-width: none;
+    padding-left: var(--ps-space-4);
+    padding-right: var(--ps-space-4);
+    width: auto;
+  }
+
+  /* Until the second pane has something to show (results not in yet),
+   the first one stays centered on its own. */
+  .ps-app > .ps-container.ps-panes:not(:has(> .ps-pane + .ps-pane > :not([hidden]))) {
+    grid-template-columns: minmax(var(--ps-width), var(--ps-pane-1, var(--ps-width)));
+  }
+
+  .ps-panes > .ps-pane {
+    display: block;
+    min-width: 0;
+  }
+  .ps-panes > .ps-pane > :first-child {
+    margin-top: 0;
+  }
+
+  /* A short pane beside a tall board: center it on the board. */
+  .ps-panes > .ps-pane--middle {
+    align-self: center;
+  }
+
+  /* Keep the board in view while the other pane scrolls. */
+  .ps-panes > .ps-pane--sticky {
+    position: sticky;
+    top: var(--ps-space-5);
+  }
+}

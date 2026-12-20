@@ -4,6 +4,10 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **The two-pane frame holds on wide screens.** From 960px, an app's own plain rule could shift a pane: a top margin on the pane's first item pushed that pane down, and `display` on the container undid the side-by-side layout, because every Playset rule sat in the cascade layer. The frame (`.ps-panes`, `.ps-pane` and a pane's first item) now sits outside the layer, so it weighs in by specificity, and a more specific rule of yours still wins.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

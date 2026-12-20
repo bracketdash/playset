@@ -8,7 +8,7 @@ One stylesheet styles plain HTML and adds the parts games need: letter tiles, ke
 
 - **Neutral frame, colorful game.** The page stays slate and gray, so your board and pieces carry the color. One accent, used only for the main action, the suggestion, the selection and focus.
 - **Phone first.** A 352px column that fits a phone held upright, scaled up on bigger screens, with an opt-in two-pane layout for a board beside its panel.
-- **Plain HTML.** Real buttons and inputs. Everything sits in a cascade layer, so your own CSS always wins, and every component is an opt-in `ps-` class.
+- **Plain HTML.** Real buttons and inputs. Everything sits in a cascade layer, so your own CSS wins, and every component is an opt-in `ps-` class. (The two-pane frame for wide screens is the one exception, so a stray margin can't pull the panes apart.)
 - **Light and dark.** Follows the device, or a saved choice, with no flash.
 - **Accessible.** One focus ring, radio groups with arrow keys, a proper modal help window, reduced motion respected, and WCAG AA contrast in both themes, checked with axe.
 - **Typed.** TypeScript types, a custom elements manifest, and typings for React, Vue and Svelte templates.

@@ -408,6 +408,28 @@
           getComputedStyle(pane).display === (innerWidth >= 960 ? "block" : "contents") || innerWidth >= 960,
         );
         check("css: header tools sit at the right", getComputedStyle($(".ps-header__tools")).position === "absolute");
+        {
+          // An app's own plain rules, like ones real apps have: a heading with a top margin that
+          // starts a pane, and display: flex on the container. On wide screens the two-pane frame
+          // holds against them; on phones the app's margin still applies.
+          const style = document.createElement("style");
+          style.textContent = ".tp-head { margin-top: 40px; } .tp-flex { display: flex; }";
+          document.head.append(style);
+          const frame = document.createElement("main");
+          frame.className = "ps-app";
+          frame.innerHTML =
+            '<div class="ps-container ps-panes tp-flex"><div class="ps-pane"><p>Board</p></div>' +
+            '<div class="ps-pane"><h2 class="tp-head">Results</h2></div></div>';
+          $("#stage").append(frame);
+          const head = getComputedStyle(frame.querySelector(".tp-head")).marginTop;
+          const shown = getComputedStyle(frame.querySelector(".ps-container")).display;
+          if (innerWidth >= 960) {
+            check("css: a pane's first heading keeps no top margin, whatever the app's CSS", head === "0px", head);
+            check("css: the panes stay a grid when the app's CSS says flex", shown === "grid", shown);
+          } else check("css: on phones the app's own margin applies", head === "40px", head);
+          frame.remove();
+          style.remove();
+        }
       }
 
       run()

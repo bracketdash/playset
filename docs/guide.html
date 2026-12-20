@@ -160,7 +160,10 @@
               load. Adding Playset to a page never breaks its layout; it only fills in what you didn&#39;t set. Inside,
               <code>playset.tokens</code>, <code>playset.base</code> (plain elements) and
               <code>playset.components</code> come in that order. If you use layers yourself, name the order before
-              linking Playset: <code>@layer reset, playset, app;</code>
+              linking Playset: <code>@layer reset, playset, app;</code> One part sits outside the layer: the two-pane
+              frame on wide screens (<code>.ps-panes</code>). It weighs in by specificity instead, so a margin or
+              <code>display</code> of yours that happens to match a pane can&#39;t pull the panes apart, and a more
+              specific rule of yours still wins.
             </li>
             <li>
               <strong>Opt-in components.</strong> Every component is a class starting <code>ps-</code>, so it can&#39;t
