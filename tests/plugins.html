@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-ps-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Playset tests: plugins</title>
+    <link rel="stylesheet" href="../playset.css" />
+    <!-- The plugins load before Playset here, the awkward order: they queue themselves. -->
+    <script src="../plugins/words/playset-words.js"></script>
+    <script src="../plugins/utils/playset-utils.js"></script>
+    <script>
+      // A plugin of the page's own, which needs one that hasn't loaded yet either.
+      (window.PlaysetPlugins = window.PlaysetPlugins || []).push({
+        name: "tally",
+        version: "0.0.1",
+        requires: ["utils"],
+        install(Playset) {
+          class TallyMark extends Playset.Element {
+            static get usesChildren() {
+              return true;
+            }
+            setup() {
+              this.setups = (this.setups || 0) + 1;
+              this.count = this.children.length;
+              this.emit("ready", { count: this.count });
+            }
+          }
+          Playset.define("tally-mark", TallyMark);
+          Playset.define("tally-mark", TallyMark); // twice is fine
+          return { roll: () => Playset.dice.roll(6, Playset.random.seeded(4)) };
+        },
+      });
+    </script>
+    <script src="../playset.js"></script>
+  </head>
+  <body>
+    <div id="log">Running…</div>
+    <tally-mark id="tally"><i></i><i></i><i></i></tally-mark>
+    <script>
+      const results = { passed: 0, failed: 0, failures: [] };
+      const check = (name, ok, detail) => {
+        if (ok) results.passed++;
+        else {
+          results.failed++;
+          results.failures.push("plugins: " + name + (detail === undefined ? "" : " " + JSON.stringify(detail)));
+        }
+      };
+      const $ = (s) => document.querySelector(s);
+      let readyEvents = 0;
+      document.addEventListener("ready", () => readyEvents++);
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        try {
+          check(
+            "plugins that loaded before Playset are installed",
+            ["words", "utils", "tally"].every(Playset.has),
+            Object.keys(Playset.plugins),
+          );
+          check(
+            "each knows its version",
+            Playset.plugins.utils.version === PlaysetUtils.version && Playset.plugins.tally.version === "0.0.1",
+          );
+          check(
+            "utils: its groups are on Playset",
+            Playset.random === PlaysetUtils.random && typeof Playset.grid.arrow === "function",
+          );
+          check(
+            "a plugin can use the ones it requires",
+            Playset.tally.roll() === Playset.tally.roll() && Playset.tally.roll() >= 1,
+          );
+
+          // An element from a plugin, on Playset's base class.
+          const tally = $("#tally");
+          check("a plugin's element sets up once, with its children parsed", tally.setups === 1 && tally.count === 3, [
+            tally.setups,
+            tally.count,
+          ]);
+          check("and its events bubble", readyEvents === 1, readyEvents);
+          const later = document.createElement("tally-mark");
+          document.body.append(later);
+          later.remove();
+          document.body.append(later);
+          check("an element added later sets up once too", later.setups === 1 && later.count === 0);
+
+          // store, with the browser's real storage.
+          const { store } = Playset;
+          store.forget("ps-test-save");
+          check("store: nothing saved gives the fallback", store.read("ps-test-save", "none") === "none");
+          check("store: a save is written", store.write("ps-test-save", { level: 3 }) === true);
+          check("store: and read back", store.read("ps-test-save").level === 3);
+          localStorage.setItem("ps-test-save", "{broken");
+          check("store: a broken save gives the fallback", store.read("ps-test-save", 7) === 7);
+          store.forget("ps-test-save");
+          check("store: forget removes it", localStorage.getItem("ps-test-save") === null);
+
+          // words: nothing is loaded until asked for.
+          const { words } = Playset;
+          check("words: is Playset.words and the global", words === PlaysetWords);
+          check(
+            "words: no list is loaded with the page",
+            !words.has("enable") && words.names().length === 0,
+            words.names(),
+          );
+          check("words: it finds lists/ beside its own file", words.base.endsWith("/plugins/words/lists/"), words.base);
+          let threw = "";
+          try {
+            words.list("enable");
+          } catch (e) {
+            threw = e.message;
+          }
+          check(
+            "words: asking too soon says how to load it",
+            /Load lists\/enable\.js, or wait for Playset\.words\.load/.test(threw),
+            threw,
+          );
+          const both = await Promise.all([words.load("enable"), words.load("enable")]);
+          check(
+            "words: load fetches the list, once for two requests",
+            both[0] === both[1] &&
+              both[0].length > 170000 &&
+              document.querySelectorAll('script[src$="lists/enable.js"]').length === 1,
+          );
+          check(
+            "words: lookups work once it's loaded",
+            words.isWord("puzzle") &&
+              words.match("p?zzle").includes("puzzle") &&
+              words.anagrams("silent", "enable", { min: 6 }).includes("listen"),
+          );
+          check("words: a loaded list comes straight back", (await words.load("enable")) === words.list("enable"));
+          const own = await words.load("fruit", "fruit-list.js");
+          check("words: load takes the address of your own list", own.join() === "apple,fig,pear", own);
+          let missing = "";
+          await words.load("nowhere", "no-such-list.js").catch((e) => (missing = e.message));
+          check(
+            "words: a list that can't be fetched rejects, saying which",
+            /couldn't load the "nowhere" list from .*no-such-list\.js/.test(missing),
+            missing,
+          );
+          let wrong = "";
+          await words.load("vegetables", "fruit-list.js").catch((e) => (wrong = e.message));
+          check("words: so does a file that holds a different list", /isn't the "vegetables" list/.test(wrong), wrong);
+        } catch (e) {
+          check("no errors", false, String(e && e.stack));
+        }
+        document.getElementById("log").textContent =
+          `${results.passed} passed, ${results.failed} failed\n` + results.failures.join("\n");
+        window.testResults = results;
+      });
+    </script>
+  </body>
+</html>

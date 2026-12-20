@@ -30,3 +30,51 @@ seats.value = "manual";
 const props: CustomElements["ps-seats"] = { sides: "Red,Blue", onchange: (e) => e.detail.side };
 const choiceProps: CustomElements["ps-choice"] = { label: "Speed", value: "fast" };
 export { v, props, choiceProps };
+
+// Plugins: a plugin of your own, and what it adds.
+declare module "playset" {
+  interface PlaysetAPI {
+    confetti: { burst(pieces: number): void };
+  }
+}
+Playset.use({ name: "confetti", version: "1.0.0", requires: ["utils"], install: () => ({ burst() {} }) }).has(
+  "confetti",
+);
+Playset.confetti.burst(20);
+const pluginVersion: string = Playset.plugins.confetti.version;
+// @ts-expect-error: a plugin needs an install function
+Playset.use({ name: "broken" });
+class MyTimer extends Playset.Element {
+  setup() {
+    this.emit("tick", { left: 3 });
+  }
+}
+Playset.define("my-timer", MyTimer);
+
+// The utils plugin: on Playset, and as its own module.
+import utils, { random, grid, store, type UndoHistory } from "playset/utils";
+const shuffled: number[] = Playset.random.shuffle([1, 2, 3], random.seeded("today"));
+const pickOne: string | undefined = random.pick(["a", "b"]);
+const next: number = grid.arrow(4, "ArrowUp", 3, 3, { wrap: true, skip: (i) => i === 1 });
+const undo: UndoHistory<{ board: string }> = store.history(50, [], (s) => ({ board: String(s) }));
+undo.push({ board: "x" });
+const saved = store.read<{ level: number }>("save", { level: 1 }).level;
+const marks: ("green" | "yellow" | "gray")[] = Playset.codes.colors("crane", "trace");
+const [exact, near] = utils.codes.score("abcd", "abdc");
+const chance: number = Playset.dice.outcomes(2)[0].p;
+const pairs: string[][] = Playset.combos.combinations(["a", "b", "c"], 2);
+// @ts-expect-error: a seed is a number or text
+random.seeded(true);
+
+// The words plugin: its own package, and Playset.words once "playset-words/playset" is imported.
+import words, { isWord, type FlatTrie } from "playset-words";
+import "playset-words/playset";
+const real: boolean = isWord("zebra");
+const fits: string[] = Playset.words.match("h?ll?", "enable");
+const made: string[] = words.anagrams("tinsel", "enable", { min: 3 });
+const trie: FlatTrie = words.trie();
+words.load("enable").then((list) => list.length);
+words.add("pets", ["cat", "dog"]);
+const costs: Map<string, number> = words.wordCosts({ ranked: words.list("common") });
+// @ts-expect-error: no such format
+words.pack(["a"], "zip");

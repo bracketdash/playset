@@ -18,6 +18,25 @@ const edits = {
     [new RegExp(`const VERSION = "${VER}";`), `const VERSION = "${version}";`],
   ],
   "playset.d.ts": [[new RegExp(`Type definitions for Playset ${VER}`), `Type definitions for Playset ${version}`]],
+  "plugins/utils/playset-utils.js": [
+    [new RegExp(`Playset utils v${VER}`), `Playset utils v${version}`],
+    [new RegExp(`const VERSION = "${VER}";`), `const VERSION = "${version}";`],
+  ],
+  "plugins/utils/playset-utils.d.ts": [
+    [new RegExp(`Type definitions for Playset utils ${VER}`), `Type definitions for Playset utils ${version}`],
+  ],
+  // The words plugin is its own package, released with Playset under the same version.
+  "plugins/words/playset-words.js": [
+    [new RegExp(`Playset words v${VER}`), `Playset words v${version}`],
+    [new RegExp(`const VERSION = "${VER}";`), `const VERSION = "${version}";`],
+  ],
+  "plugins/words/playset-words.d.ts": [
+    [new RegExp(`Type definitions for Playset words ${VER}`), `Type definitions for Playset words ${version}`],
+  ],
+  "plugins/words/package.json": [
+    [new RegExp(`"version": "${VER}"`), `"version": "${version}"`],
+    [/"playset": "\^[\d.]+"/, `"playset": "^${major}.0.0"`],
+  ],
   "docs/index.html": [
     [new RegExp(`>v${VER}<`, "g"), `>v${version}<`],
     [new RegExp(`Playset v${VER}`, "g"), `Playset v${version}`],

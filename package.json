@@ -12,7 +12,8 @@
     "puzzles",
     "board-games",
     "dark-mode",
-    "no-build"
+    "no-build",
+    "plugins"
   ],
   "homepage": "https://github.com/bracketdash/playset#readme",
   "bugs": "https://github.com/bracketdash/playset/issues",
@@ -38,6 +39,12 @@
     "./playset.css": "./playset.css",
     "./css": "./playset.css",
     "./playset.js": "./playset.js",
+    "./utils": {
+      "types": "./plugins/utils/playset-utils.d.ts",
+      "import": "./plugins/utils/playset-utils.mjs",
+      "require": "./plugins/utils/playset-utils.js"
+    },
+    "./plugins/utils/playset-utils.js": "./plugins/utils/playset-utils.js",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json",
     "./types/jsx": {
@@ -55,6 +62,7 @@
     "playset.js",
     "playset.mjs",
     "playset.d.ts",
+    "plugins/utils",
     "types",
     "custom-elements.json",
     "CHANGELOG.md"
@@ -62,19 +70,22 @@
   "sideEffects": [
     "playset.js",
     "playset.mjs",
+    "plugins/utils/*.js",
+    "plugins/utils/*.mjs",
     "*.css"
   ],
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node tests/run.mjs",
-    "test:node": "node --test tests/node.test.mjs",
+    "test:node": "node --test tests/*.test.mjs",
     "analyze": "cem analyze && node tools/types.mjs && prettier --write --log-level warn custom-elements.json types",
     "check:manifest": "npm run analyze && git diff --exit-code -- custom-elements.json types",
     "check:types": "tsc -p tests/types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "site": "node tools/site.mjs",
-    "release": "release-it"
+    "release": "release-it",
+    "words": "node plugins/words/tools/build.mjs"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
@@ -88,5 +99,8 @@
     "svelte": "^5.62.0",
     "typescript": "^7.1.2",
     "vue": "^3.5.48"
-  }
+  },
+  "workspaces": [
+    "plugins/words"
+  ]
 }

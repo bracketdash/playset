@@ -21,6 +21,10 @@
  *   Playset.calm()                    true when the device asks for reduced motion
  *   Playset.SPEEDS                    ["Normal", "Fast", "Instant"]
  *
+ * Plugins add to Playset (helpers, word lists, a game engine, your own):
+ *   Playset.use(plugin)    Playset.has(name)    Playset.plugins
+ *   Playset.Element, Playset.define(tag, Class)   for plugins that add elements
+ *
  * The guide: https://bracketdash.github.io/playset/guide.html
  */
 (function (root) {
@@ -419,6 +423,77 @@
 
   const Playset = { version: VERSION, SPEEDS, calm, theme, choice, seats, confirm, help, fly, icons: ICONS };
 
+  /* ---------- plugins ---------- */
+
+  const installed = {}; // name → { name, version }
+  let waiting = []; // plugins queued before the plugins they need: [plugin, options]
+
+  /**
+   * Add a plugin: an object with a name and an install function.
+   *   Playset.use({
+   *     name: "confetti", version: "1.0.0",
+   *     requires: ["utils"],                 // optional: plugins that must be there first
+   *     install(Playset, options) { return { burst() {} }; },
+   *   });
+   *   Playset.confetti.burst();
+   * What install returns becomes Playset[name]; it can also add to Playset itself, but
+   * can't replace what's already there. Using a plugin a second time does nothing.
+   * Returns Playset, so calls chain.
+   *
+   * A plugin file loaded with a <script> doesn't need Playset to be there yet. It can queue itself:
+   *   (globalThis.PlaysetPlugins = globalThis.PlaysetPlugins || []).push(plugin);
+   * and it's installed as soon as Playset, and every plugin it requires, has loaded.
+   */
+  function use(plugin, options) {
+    if (!plugin || typeof plugin.name !== "string" || !plugin.name || typeof plugin.install !== "function")
+      throw new TypeError("Playset.use: a plugin is an object with a name and an install function.");
+    const { name } = plugin;
+    if (installed[name]) return Playset;
+    for (const need of plugin.requires || []) {
+      if (!installed[need])
+        throw new Error(`Playset: the "${name}" plugin needs the "${need}" plugin. Load "${need}" first.`);
+    }
+    const before = Object.assign({}, Playset);
+    const api = plugin.install(Playset, options);
+    for (const key of Object.keys(before)) {
+      if (Playset[key] !== before[key]) {
+        Playset[key] = before[key];
+        throw new Error(
+          `Playset: the "${name}" plugin tried to replace Playset.${key}. Plugins add; they don't replace.`,
+        );
+      }
+    }
+    if (api !== undefined) {
+      if (name in Playset)
+        throw new Error(`Playset: the "${name}" plugin can't be Playset.${name}: that name is taken.`);
+      Playset[name] = api;
+    }
+    installed[name] = Object.freeze({ name, version: String(plugin.version || "") });
+    retry();
+    return Playset;
+  }
+
+  /** Is the plugin with this name installed? */
+  const has = (name) => Object.prototype.hasOwnProperty.call(installed, name);
+
+  /** Install a queued plugin now, or keep it until the plugins it requires arrive. @ignore */
+  function queue(entry) {
+    const [plugin, options] = Array.isArray(entry) ? entry : [entry];
+    const ready = !plugin || !Array.isArray(plugin.requires) || plugin.requires.every(has);
+    if (ready) use(plugin, options);
+    else waiting.push([plugin, options]);
+  }
+
+  /** After an install: plugins that were waiting for it can go in now. @ignore */
+  function retry() {
+    const ready = waiting.filter(([plugin]) => plugin.requires.every(has));
+    if (!ready.length) return;
+    waiting = waiting.filter((entry) => !ready.includes(entry));
+    for (const [plugin, options] of ready) use(plugin, options);
+  }
+
+  Object.assign(Playset, { use, has, plugins: installed });
+
   // The classes are declared even without a DOM (in Node they extend a stand-in and
   // are never defined), so tools like the custom elements analyzer can read them.
   const BaseElement = root.HTMLElement || class {};
@@ -447,6 +522,9 @@
       if (early) document.addEventListener("DOMContentLoaded", go, { once: true });
       else go();
     }
+
+    /** Runs once, the first time the element is on the page. @ignore */
+    setup() {}
 
     /** @ignore */
     emit(name, detail) {
@@ -764,6 +842,48 @@
     }
   }
 
+  /**
+   * For plugins that add elements: the base class Playset's own elements use, and a
+   * define that's safe to call twice.
+   *   class MyTimer extends Playset.Element {
+   *     static get usesChildren() { return true; }   // wait until my children are parsed
+   *     setup() { … }                                // runs once, when I'm on the page
+   *   }
+   *   Playset.define("my-timer", MyTimer);
+   * Pick your own prefix: ps- is for Playset's elements.
+   */
+  function define(tag, Class) {
+    if (!hasDOM || !root.customElements || customElements.get(tag)) return;
+    const was = defining;
+    defining = true;
+    try {
+      customElements.define(tag, Class);
+    } finally {
+      defining = was;
+    }
+  }
+
+  Object.assign(Playset, { Element: PsElement, define });
+
   if (typeof module === "object" && module.exports) module.exports = Playset;
   root.Playset = Playset;
+
+  // Plugins that loaded first queued themselves: install them, and take later ones straight away.
+  const queued = Array.isArray(root.PlaysetPlugins) ? root.PlaysetPlugins : [];
+  root.PlaysetPlugins = { push: (...entries) => entries.forEach(queue) };
+  for (const entry of queued) {
+    try {
+      queue(entry);
+    } catch (e) {
+      console.error(e); // one bad plugin doesn't stop Playset or the others
+    }
+  }
+  if (hasDOM && root.addEventListener) {
+    root.addEventListener("load", () => {
+      for (const [plugin] of waiting) {
+        const missing = plugin.requires.filter((n) => !has(n)).join('", "');
+        console.error(`Playset: the "${plugin.name}" plugin is waiting for "${missing}", which never loaded.`);
+      }
+    });
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this);

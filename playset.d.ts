@@ -52,8 +52,36 @@ export interface Theme {
   toggle(): void;
 }
 
+/**
+ * A plugin: something that adds to Playset. A plugin's own types can describe what it adds
+ * by extending PlaysetAPI:
+ *
+ *   declare module "playset" {
+ *     interface PlaysetAPI { confetti: { burst(): void } }
+ *   }
+ */
+export interface PlaysetPlugin<Options = unknown> {
+  /** The plugin's name. What install returns becomes Playset[name]. */
+  name: string;
+  version?: string;
+  /** Names of plugins that must be installed first. */
+  requires?: string[];
+  /** Adds to Playset, or returns what becomes Playset[name]. */
+  install(Playset: PlaysetAPI, options?: Options): unknown;
+}
+
 export interface PlaysetAPI {
   version: string;
+  /** Install a plugin (once). Returns Playset, so calls chain. */
+  use<Options>(plugin: PlaysetPlugin<Options>, options?: Options): PlaysetAPI;
+  /** Is the plugin with this name installed? */
+  has(name: string): boolean;
+  /** The installed plugins, by name. */
+  plugins: Readonly<Record<string, { readonly name: string; readonly version: string }>>;
+  /** The base class of Playset's elements, for plugins that add their own: setup() runs once. */
+  Element: typeof PsElement;
+  /** Define a custom element, unless that tag is already defined. */
+  define(tag: string, Class: CustomElementConstructor): void;
   SPEEDS: ["Normal", "Fast", "Instant"];
   /** True when the device asks for reduced motion. */
   calm(): boolean;
@@ -109,6 +137,23 @@ export const confirm: PlaysetAPI["confirm"];
 export const help: PlaysetAPI["help"];
 export const fly: PlaysetAPI["fly"];
 export const icons: PlaysetAPI["icons"];
+export const use: PlaysetAPI["use"];
+export const has: PlaysetAPI["has"];
+export const plugins: PlaysetAPI["plugins"];
+export const define: PlaysetAPI["define"];
+
+/**
+ * The base class of Playset's elements. Extend it (as Playset.Element) for an element
+ * that sets itself up once, after its children have been parsed.
+ */
+export declare class PsElement extends HTMLElement {
+  /** Return true to wait until the element's children are parsed before setup(). */
+  static readonly usesChildren?: boolean;
+  /** Runs once, the first time the element is on the page. */
+  setup(): void;
+  /** Dispatches a bubbling CustomEvent. */
+  emit(name: string, detail?: unknown): void;
+}
 
 /* ---------- the elements ---------- */
 
@@ -289,6 +334,8 @@ export declare class PsSeats extends HTMLElement {
 declare global {
   interface Window {
     Playset: PlaysetAPI;
+    /** Where a plugin loaded by a <script> queues itself: PlaysetPlugins.push(plugin). */
+    PlaysetPlugins?: { push(...plugins: (PlaysetPlugin | [PlaysetPlugin, unknown])[]): unknown };
   }
   interface HTMLElementTagNameMap {
     "ps-theme-toggle": PsThemeToggle;

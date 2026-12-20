@@ -1,17 +1,17 @@
 // Run every check: npm test (or node tests/run.mjs).
 //
-//   1. The browser tests (tests/index.html, tests/head.html) in headless Chrome.
+//   1. The browser tests (tests/index.html, head.html and plugins.html) in headless Chrome.
 //   2. Accessibility: axe-core's WCAG 2.2 AA and best-practice rules on each docs page,
 //      light and dark, phone and desktop, with the help window open too. Any script
 //      error or missing file on those pages fails as well.
-//   3. The Node checks (tests/node.test.mjs).
+//   3. The Node checks (tests/*.test.mjs): the core, and the utils and words plugins.
 //
 // Node 22+ serves the repo itself and drives Chrome over the DevTools protocol, so the
 // only package it uses is axe-core. Chrome is found at the usual places, or set CHROME
 // to its path. Exits with code 1 if any check fails.
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,6 +126,7 @@ async function browser() {
       ["phone", 375, 812, "index.html"],
       ["desktop", 1440, 820, "index.html"],
       ["loaded in head", 1440, 820, "head.html"],
+      ["plugins", 1440, 820, "plugins.html"],
     ];
     for (const [label, width, height, page] of runs) {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
@@ -227,7 +228,10 @@ try {
   console.log("FAIL browser: " + e.message);
 }
 
-const node = spawnSync(process.execPath, ["--test", join(ROOT, "tests", "node.test.mjs")], { encoding: "utf8" });
+const tests = readdirSync(join(ROOT, "tests"))
+  .filter((f) => f.endsWith(".test.mjs"))
+  .map((f) => join(ROOT, "tests", f));
+const node = spawnSync(process.execPath, ["--test", ...tests], { encoding: "utf8" });
 const summary = (node.stdout.match(/^[#ℹ] (pass|fail) \d+$/gm) || []).map((l) => l.slice(2)).join(", ");
 console.log(`${node.status ? "FAIL" : "ok  "} node: ${summary}`);
 if (node.status) {
