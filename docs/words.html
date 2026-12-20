@@ -68,14 +68,15 @@
           <p>
             Get <a href="https://github.com/bracketdash/playset/tree/main/plugins/words">the plugin folder</a> from the
             repo and keep <code>lists/</code> beside <code>playset-words.js</code>, or link the script through jsDelivr:
-            <code>https://cdn.jsdelivr.net/gh/bracketdash/playset@1/plugins/words/playset-words.js</code>. It&#39;s then
+            <code>https://cdn.jsdelivr.net/npm/playset@1/plugins/words/playset-words.js</code>. It&#39;s then
             <code>Playset.words</code>.
           </p>
           <p>
-            Without Playset it&#39;s the global <code>PlaysetWords</code>. With npm it will be its own package,
-            <code>playset-words</code>, so the lists don&#39;t weigh down a project that doesn&#39;t use them. It
-            isn&#39;t on npm yet: until it is, copy the folder into your project.
+            Without Playset it&#39;s the global <code>PlaysetWords</code>. With npm it&#39;s its own package, so the
+            lists don&#39;t weigh down a project that doesn&#39;t use them:
           </p>
+          <pre><code>npm install playset-words
+</code></pre>
           <pre><code>import words from &quot;playset-words&quot;;
 // or: const words = require(&quot;playset-words&quot;);
 // In Node, a list loads itself when first used.
@@ -213,10 +214,10 @@ Playset.words.isWord(&quot;emu&quot;, &quot;animals&quot;); // true
 Playset.words.anagrams(&quot;godcat&quot;, &quot;animals&quot;); // [&quot;cat&quot;, &quot;dog&quot;]
 </code></pre>
           <p>
-            For a big list, pack it into a file with the tool in the plugin&#39;s folder. It needs Node, and takes a
+            For a big list, pack it into a file with the tool that comes with the package. It needs Node, and takes a
             text file with one word per line:
           </p>
-          <pre><code>node tools/pack.mjs pack animals.txt
+          <pre><code>npx playset-words pack animals.txt
 # animals.js: the &quot;animals&quot; list, 3 words, 0 KB as a trie
 </code></pre>
           <pre><code>&lt;script src=&quot;animals.js&quot; defer&gt;&lt;/script&gt;
@@ -225,8 +226,7 @@ Playset.words.anagrams(&quot;godcat&quot;, &quot;animals&quot;); // [&quot;cat&q
             or <code>await Playset.words.load(&quot;animals&quot;, &quot;lists/animals.js&quot;)</code>. Options:
             <code>--name</code> (otherwise the file&#39;s name), <code>--format</code>, <code>--out</code> and
             <code>--note</code> (a line for the file&#39;s comment, such as where the list came from).
-            <code>node tools/pack.mjs unpack animals.js</code> prints the words again. (Once the package is on npm, the
-            same tool is <code>npx playset-words</code>.)
+            <code>npx playset-words unpack animals.js</code> prints the words again.
           </p>
           <h3 id="formats">Formats</h3>
           <div class="sp-table">

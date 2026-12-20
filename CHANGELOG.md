@@ -4,6 +4,10 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Changed
+
+- **Playset is on npm**: `npm install playset`, and `npm install playset-words` for the words plugin. The docs now install from npm, and their CDN links use jsDelivr's npm address (`cdn.jsdelivr.net/npm/playset@1/…`).
+
 ## [1.0.2] - 2026-12-20
 
 ### Fixed

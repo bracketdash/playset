@@ -29,14 +29,14 @@ All you need is two files: no npm, no build step, no server.
 **Or link them** through jsDelivr, without downloading anything. `@1` serves the newest 1.x release.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bracketdash/playset@1/playset.css" />
-<script src="https://cdn.jsdelivr.net/gh/bracketdash/playset@1/playset.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+<script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js" defer></script>
 ```
 
-**In a project with a bundler** (Vite, webpack and so on). Playset isn't on npm yet, so for now npm installs it from GitHub:
+**In a project with a bundler** (Vite, webpack and so on):
 
 ```sh
-npm install github:bracketdash/playset
+npm install playset
 ```
 
 ```js

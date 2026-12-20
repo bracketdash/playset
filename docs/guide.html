@@ -122,9 +122,9 @@
             <a href="https://raw.githubusercontent.com/bracketdash/playset/main/playset.css">playset.css</a> and
             <a href="https://raw.githubusercontent.com/bracketdash/playset/main/playset.js">playset.js</a> and put them
             next to your page. That&#39;s all: no npm, build step or server, and the page works opened straight from
-            disk. To link them instead, jsDelivr serves them from GitHub:
-            <code>https://cdn.jsdelivr.net/gh/bracketdash/playset@1/playset.css</code> and the same for
-            <code>playset.js</code>. (<code>@1</code> is the newest 1.x release.)
+            disk. To link them instead, jsDelivr serves them from npm:
+            <code>https://cdn.jsdelivr.net/npm/playset@1/playset.css</code> and the same for <code>playset.js</code>.
+            (<code>@1</code> is the newest 1.x release.)
           </p>
           <pre><code class="language-html">&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot; data-ps-theme=&quot;auto&quot;&gt;
@@ -1113,10 +1113,9 @@
           <h2 id="7-frameworks-and-typescript">7. Frameworks and TypeScript</h2>
           <p>
             The elements are standard custom elements, so they work in any framework that renders HTML. Install it with
-            <code>npm install github:bracketdash/playset</code> (it isn&#39;t on npm yet), load the script once (<code
-              >import &quot;playset&quot;</code
-            >), then use the tags. Listen for their events the framework&#39;s way: <code>onchange</code> in React 19,
-            Preact and Solid, <code>@change</code> in Vue, <code>onchange</code> (or <code>on:change</code>) in Svelte.
+            <code>npm install playset</code>, load the script once (<code>import &quot;playset&quot;</code>), then use
+            the tags. Listen for their events the framework&#39;s way: <code>onchange</code> in React 19, Preact and
+            Solid, <code>@change</code> in Vue, <code>onchange</code> (or <code>on:change</code>) in Svelte.
           </p>
           <p>
             <strong>TypeScript</strong> comes with the package. <code>playset.d.ts</code> types the functions, each
