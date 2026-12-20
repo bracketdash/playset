@@ -59,7 +59,7 @@ comma-separated: value="manual,medium". */
 
 export type CustomElements = {
   /**
-   * A light / dark switch, saved in the browser.
+   * A light / dark / system switch, saved in the browser.
    * ---
    *
    *

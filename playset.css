@@ -609,6 +609,57 @@
     outline-color: var(--ps-header-text);
   }
 
+  /* A header button's tooltip: data-ps-tip="Light mode — click for dark" shows that text
+   under the button on hover (with a mouse) and keyboard focus. The theme and help buttons
+   set it themselves. It lines up with the button's right edge, as the tools sit at the right. */
+  .ps-header-btn[data-ps-tip] {
+    position: relative;
+  }
+
+  .ps-header-btn[data-ps-tip]::after {
+    background: var(--ps-header-bg);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: var(--ps-radius-sm);
+    box-shadow: var(--ps-shadow-raised);
+    color: var(--ps-header-text);
+    content: attr(data-ps-tip);
+    font-size: var(--ps-text-sm);
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.3;
+    opacity: 0;
+    padding: 5px 9px;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    text-transform: none;
+    top: calc(100% + 6px);
+    transform: translateY(-3px);
+    transition:
+      opacity var(--ps-ease),
+      transform var(--ps-ease),
+      visibility 0s linear 140ms;
+    visibility: hidden;
+    white-space: nowrap;
+    z-index: 30;
+  }
+
+  .ps-header-btn[data-ps-tip]:focus-visible::after {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .ps-header-btn[data-ps-tip]:hover::after {
+      opacity: 1;
+      transform: none;
+      transition-delay: 150ms;
+      visibility: visible;
+    }
+  }
+
   /* Keep the title centered: the same room on the left as the tools take on the right. */
   .ps-header:has(> .ps-header__tools) {
     padding-left: calc(var(--ps-header-tools, 2) * 36px + 12px);

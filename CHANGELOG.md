@@ -4,6 +4,15 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **A system mode for `<ps-theme-toggle>`**: it now moves through light, dark and system (follow the device), which is where everyone starts. Its icon shows the mode (a sun, a moon or a screen; `Playset.icons.monitor` is new), and `Playset.theme.next()` says which mode a tap moves to.
+- **Header button tooltips**: `data-ps-tip` on a `.ps-header-btn` shows a small tooltip under it on hover and keyboard focus. The theme toggle's says its mode and what a tap does next ("Light mode — click for dark"), and `<ps-help>`'s says its name. They replace the browser's slower `title` tooltips.
+
+### Changed
+
+- **`Playset.theme.toggle()`** moves on to the next mode, light, dark, then auto, instead of flipping between light and dark.
+
 ## [1.0.3] - 2026-12-20
 
 ### Changed

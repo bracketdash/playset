@@ -47,8 +47,11 @@ export interface Theme {
   storageKey: string;
   get(): ThemeMode;
   isDark(): boolean;
-  /** Set and save the mode, and fire "ps-themechange" on document. */
+  /** Set and save the mode ("auto" clears the saved choice), and fire "ps-themechange" on document. */
   set(mode: ThemeMode): void;
+  /** The mode a toggle moves to: light, then dark, then auto (the device's), then light again. */
+  next(): ThemeMode;
+  /** Move on to the next mode. */
   toggle(): void;
 }
 
@@ -122,7 +125,7 @@ export interface PlaysetAPI {
     to: Element,
     options?: { text?: string; dot?: string; ms?: number },
   ): Promise<void>;
-  icons: { moon: string; sun: string; question: string; cross: string };
+  icons: { moon: string; sun: string; monitor: string; question: string; cross: string };
 }
 
 declare const Playset: PlaysetAPI;
@@ -189,7 +192,7 @@ export type PsChoiceEventMap = WithChange<PsChoiceChangeDetail>;
 export type PsConfirmEventMap = HTMLElementEventMap & { confirm: CustomEvent<undefined> };
 export type PsSeatsEventMap = WithChange<PsSeatsChangeDetail>;
 
-/** <ps-theme-toggle>: a light / dark switch, saved in the browser. */
+/** <ps-theme-toggle>: a light / dark / system switch, saved in the browser. */
 export declare class PsThemeToggle extends HTMLElement {
   /** The button it draws. */
   readonly button: HTMLButtonElement | null;

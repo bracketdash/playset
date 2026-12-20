@@ -8,14 +8,14 @@
  *   import Playset from "playset";          // or "./playset.mjs"
  *
  * Elements (light DOM, so your CSS and playset.css reach inside them):
- *   <ps-theme-toggle>   a light / dark switch for the header
+ *   <ps-theme-toggle>   a light / dark / system switch for the header
  *   <ps-help>           a "?" button that opens its contents in a window
  *   <ps-choice>         a row of choices, one picked (a segmented control)
  *   <ps-confirm>        asks for a second tap before the button inside it acts
  *   <ps-seats>          who plays each side: a person, or an AI at Low, Mid or High
  *
  * Functions, for pages that build their own markup:
- *   Playset.theme          get, set and follow light / dark
+ *   Playset.theme          get, set and follow light / dark / system
  *   Playset.choice(el, o)  Playset.seats(el, o)  Playset.confirm(btn, o)  Playset.help(dialog)
  *   Playset.fly(layer, from, to, o)   a piece moving from one square to another
  *   Playset.calm()                    true when the device asks for reduced motion
@@ -62,6 +62,9 @@
     sun:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>' +
       '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    monitor:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 20.5h6M12 16.5v4"/></svg>',
     question:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
       '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/>' +
@@ -103,8 +106,13 @@
       }
       changed();
     },
+    /** The next mode, as the toggle cycles them: light, dark, then auto (the device's). */
+    next() {
+      return { light: "dark", dark: "auto", auto: "light" }[theme.get()];
+    },
+    /** Move on to the next mode. */
     toggle() {
-      theme.set(theme.isDark() ? "light" : "dark");
+      theme.set(theme.next());
     },
   };
 
@@ -533,11 +541,14 @@
   }
 
   /**
-   * A light / dark switch for the header: a moon (go dark) or a sun (go light). The
-   * choice is saved, so every page on the site shares it.
+   * A light / dark / system switch for the header. Each tap moves on: light, dark, then
+   * system (follow the device), which is where everyone starts. The icon shows the mode
+   * (a sun, a moon or a screen), and a tooltip says it and what a tap does next, such as
+   * "Light mode — click for dark". A light or dark choice is saved, so every page on the
+   * site shares it; system clears it.
    *
    * @tag ps-theme-toggle
-   * @summary A light / dark switch, saved in the browser.
+   * @summary A light / dark / system switch, saved in the browser.
    * @attr {string} storage-key - Where the choice is saved in localStorage. Default "ps-theme".
    * @fires {CustomEvent<{ theme: "auto" | "light" | "dark", dark: boolean }>} change - The theme was switched.
    */
@@ -550,11 +561,13 @@
       button.className = "ps-header-btn ps-theme-toggle";
       this.replaceChildren(button);
       this._button = button;
+      const name = { light: "light", dark: "dark", auto: "system" };
       const show = () => {
-        const on = theme.isDark();
-        button.innerHTML = on ? ICONS.sun : ICONS.moon;
-        button.setAttribute("aria-label", on ? "Switch to light mode" : "Switch to dark mode");
-        button.title = button.getAttribute("aria-label");
+        const mode = theme.get();
+        const label = `${name[mode][0].toUpperCase() + name[mode].slice(1)} mode — click for ${name[theme.next()]}`;
+        button.innerHTML = { light: ICONS.sun, dark: ICONS.moon, auto: ICONS.monitor }[mode];
+        button.setAttribute("aria-label", label);
+        button.dataset.psTip = label;
       };
       button.addEventListener("click", () => {
         theme.toggle();
@@ -609,7 +622,7 @@
       button.className = "ps-header-btn ps-help-toggle";
       button.setAttribute("aria-label", label);
       button.setAttribute("aria-haspopup", "dialog");
-      button.title = label;
+      button.dataset.psTip = label;
       button.innerHTML = ICONS.question;
       this.append(button, dialog);
       this._button = button;

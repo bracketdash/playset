@@ -291,36 +291,70 @@
         // ---------- theme ----------
         const toggle = $("#toggle");
         const html = document.documentElement;
+        const tip = () => toggle.button.dataset.psTip;
         check("theme: the toggle uses its storage key", Playset.theme.storageKey === "ps-test-theme");
         localStorage.removeItem("ps-test-theme");
-        html.dataset.psTheme = "light";
+        html.dataset.psTheme = "auto";
         document.dispatchEvent(new CustomEvent("ps-themechange"));
-        check("theme: a moon to go dark", toggle.button.getAttribute("aria-label") === "Switch to dark mode");
+        check(
+          "theme: system mode says so, and that a tap goes light",
+          tip() === "System mode — click for light" && toggle.button.getAttribute("aria-label") === tip(),
+          tip(),
+        );
+        check("theme: no title, so only one tooltip shows", !toggle.button.hasAttribute("title"));
         const themeEvents = events(toggle, "change");
         let docEvents = 0;
         document.addEventListener("ps-themechange", () => docEvents++);
         toggle.button.click();
         check(
-          "theme: a tap goes dark, saves it and says so",
+          "theme: a tap from system goes light, saves it and says so",
+          html.dataset.psTheme === "light" &&
+            localStorage.getItem("ps-test-theme") === "light" &&
+            themeEvents.length === 1 &&
+            themeEvents[0].theme === "light" &&
+            !themeEvents[0].dark &&
+            docEvents === 1 &&
+            tip() === "Light mode — click for dark",
+          tip(),
+        );
+        const lightBg = getComputedStyle(html).getPropertyValue("--ps-surface").trim();
+        toggle.button.click();
+        const darkBg = getComputedStyle(html).getPropertyValue("--ps-surface").trim();
+        check(
+          "theme: then dark, saved",
           html.dataset.psTheme === "dark" &&
             localStorage.getItem("ps-test-theme") === "dark" &&
-            themeEvents.length === 1 &&
-            themeEvents[0].dark &&
-            docEvents === 1,
+            themeEvents[1].dark &&
+            tip() === "Dark mode — click for system",
+          tip(),
         );
-        check("theme: then a sun to go light", toggle.button.getAttribute("aria-label") === "Switch to light mode");
-        const darkBg = getComputedStyle(html).getPropertyValue("--ps-surface").trim();
-        toggle.button.click();
-        const lightBg = getComputedStyle(html).getPropertyValue("--ps-surface").trim();
         check("theme: dark and light have different surfaces", darkBg && lightBg && darkBg !== lightBg, [
           darkBg,
           lightBg,
         ]);
-        Playset.theme.set("auto");
+        toggle.button.click();
         check(
-          "theme: auto clears the saved choice",
-          html.dataset.psTheme === "auto" && localStorage.getItem("ps-test-theme") === null,
+          "theme: then back to system, which clears the saved choice",
+          html.dataset.psTheme === "auto" &&
+            localStorage.getItem("ps-test-theme") === null &&
+            themeEvents[2].theme === "auto" &&
+            tip() === "System mode — click for light",
+          tip(),
         );
+        check(
+          "theme: each mode has its own icon",
+          new Set(["light", "dark", "auto"].map((m) => (Playset.theme.set(m), toggle.button.innerHTML))).size === 3,
+        );
+        {
+          // The tooltip hangs under the button, hidden until hover or focus.
+          const after = getComputedStyle(toggle.button, "::after");
+          check(
+            "theme: the tooltip shows the button's tip, hidden until hover or focus",
+            after.content.includes("click for") && after.visibility === "hidden" && after.position === "absolute",
+            [after.content, after.visibility, after.position],
+          );
+          check("help: the button's tooltip is its name", $("#about").button.dataset.psTip === "Help");
+        }
         Playset.theme.set("nonsense");
         check("theme: anything else means auto", Playset.theme.get() === "auto");
         html.dataset.psTheme = "light";

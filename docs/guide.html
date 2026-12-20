@@ -175,9 +175,9 @@
             <code>&lt;html&gt;</code> follows the device; <code>&quot;dark&quot;</code> or
             <code>&quot;light&quot;</code> forces one. Without the attribute the page is always light. The one-line
             script in <code>&lt;head&gt;</code> applies a saved choice before anything paints, so the page never flashes
-            the wrong theme; <code>&lt;ps-theme-toggle&gt;</code> saves the choice under <code>ps-theme</code>, so every
-            page on the same site shares it. Check your own board colors in dark too: anything you hard-code won&#39;t
-            change by itself.
+            the wrong theme; <code>&lt;ps-theme-toggle&gt;</code> saves a light or dark choice under
+            <code>ps-theme</code>, so every page on the same site shares it, and its system mode clears it again. Check
+            your own board colors in dark too: anything you hard-code won&#39;t change by itself.
           </p>
           <p>
             <strong><code>theme-color</code></strong> colors a phone&#39;s browser bar. Set it to the header&#39;s slate
@@ -876,7 +876,11 @@
             it&#39;s fine to load the script with <code>defer</code> or at the end of <code>&lt;body&gt;</code>.
           </p>
           <h3 id="ps-theme-toggle"><code>&lt;ps-theme-toggle&gt;</code></h3>
-          <p>A moon or sun button that switches light and dark and saves the choice.</p>
+          <p>
+            A button that moves through light, dark and system (follow the device), which is where everyone starts. Its
+            icon shows the mode, a sun, a moon or a screen, and a tooltip says it and what a tap does next, such as
+            &quot;Light mode — click for dark&quot;. A light or dark choice is saved; system clears it.
+          </p>
           <div class="sp-table">
             <table>
               <tbody>
@@ -1064,13 +1068,16 @@
                 <tr>
                   <td>
                     <code>Playset.theme.get()</code> / <code>.set(mode)</code> / <code>.toggle()</code> /
-                    <code>.isDark()</code>
+                    <code>.next()</code> / <code>.isDark()</code>
                   </td>
                   <td></td>
                   <td>
-                    Read and change light / dark. <code>set</code> saves the choice and fires
-                    <code>ps-themechange</code> on <code>document</code>. <code>theme.storageKey</code> is where
-                    it&#39;s saved.
+                    Read and change the mode: <code>&quot;light&quot;</code>, <code>&quot;dark&quot;</code> or
+                    <code>&quot;auto&quot;</code> (follow the device). <code>set</code> saves the choice (<code
+                      >&quot;auto&quot;</code
+                    >
+                    clears it) and fires <code>ps-themechange</code> on <code>document</code>. <code>toggle</code> moves
+                    on to <code>next()</code>: light, dark, auto. <code>theme.storageKey</code> is where it&#39;s saved.
                   </td>
                 </tr>
                 <tr>

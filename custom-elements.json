@@ -25,7 +25,7 @@
           "type": {
             "text": "object"
           },
-          "default": "{ storageKey: \"ps-theme\", get() { const m = hasDOM && document.documentElement.dataset.psTheme; return m === \"light\" || m === \"dark\" ? m : \"auto\"; }, isDark() { const m = theme.get(); return ( m === \"dark\" || (m === \"auto\" && !!(root.matchMedia && root.matchMedia(\"(prefers-color-scheme: dark)\").matches)) ); }, /** Set and save the mode, and tell the page (a \"ps-themechange\" event on document). */ set(mode) { if (!hasDOM) return; const m = mode === \"light\" || mode === \"dark\" ? mode : \"auto\"; document.documentElement.dataset.psTheme = m; try { if (m === \"auto\") localStorage.removeItem(theme.storageKey); else localStorage.setItem(theme.storageKey, m); } catch (e) { /* private browsing: still switches this page */ } changed(); }, toggle() { theme.set(theme.isDark() ? \"light\" : \"dark\"); }, }",
+          "default": "{ storageKey: \"ps-theme\", get() { const m = hasDOM && document.documentElement.dataset.psTheme; return m === \"light\" || m === \"dark\" ? m : \"auto\"; }, isDark() { const m = theme.get(); return ( m === \"dark\" || (m === \"auto\" && !!(root.matchMedia && root.matchMedia(\"(prefers-color-scheme: dark)\").matches)) ); }, /** Set and save the mode, and tell the page (a \"ps-themechange\" event on document). */ set(mode) { if (!hasDOM) return; const m = mode === \"light\" || mode === \"dark\" ? mode : \"auto\"; document.documentElement.dataset.psTheme = m; try { if (m === \"auto\") localStorage.removeItem(theme.storageKey); else localStorage.setItem(theme.storageKey, m); } catch (e) { /* private browsing: still switches this page */ } changed(); }, /** The next mode, as the toggle cycles them: light, dark, then auto (the device's). */ next() { return { light: \"dark\", dark: \"auto\", auto: \"light\" }[theme.get()]; }, /** Move on to the next mode. */ toggle() { theme.set(theme.next()); }, }",
           "description": "Light and dark. The mode is \"auto\" (follow the device), \"light\" or \"dark\", kept\non <html data-ps-theme> and saved in localStorage under theme.storageKey.\nTo avoid a flash of the wrong theme, put this line in <head> before the stylesheet:\n  <script>try{document.documentElement.dataset.psTheme=localStorage.getItem(\"ps-theme\")||\"auto\"}catch(e){document.documentElement.dataset.psTheme=\"auto\"}</script>"
         },
         {
@@ -103,7 +103,7 @@
         },
         {
           "kind": "class",
-          "description": "A light / dark switch for the header: a moon (go dark) or a sun (go light). The\nchoice is saved, so every page on the site shares it.",
+          "description": "A light / dark / system switch for the header. Each tap moves on: light, dark, then\nsystem (follow the device), which is where everyone starts. The icon shows the mode\n(a sun, a moon or a screen), and a tooltip says it and what a tap does next, such as\n\"Light mode — click for dark\". A light or dark choice is saved, so every page on the\nsite shares it; system clears it.",
           "name": "PsThemeToggle",
           "members": [
             {
@@ -140,7 +140,7 @@
           },
           "tagName": "ps-theme-toggle",
           "customElement": true,
-          "summary": "A light / dark switch, saved in the browser."
+          "summary": "A light / dark / system switch, saved in the browser."
         },
         {
           "kind": "class",

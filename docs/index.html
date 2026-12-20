@@ -466,11 +466,21 @@
                       ><button
                         type="button"
                         class="ps-header-btn ps-theme-toggle"
-                        aria-label="Switch to dark mode"
+                        aria-label="System mode — click for light"
                         tabindex="-1"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" />
+                          <rect
+                            x="3"
+                            y="4"
+                            width="18"
+                            height="12.5"
+                            rx="2"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
+                          <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 20.5h6M12 16.5v4" />
                         </svg>
                       </button>
                     </div>
@@ -478,9 +488,10 @@
                 </div>
                 <p class="sp-caption">
                   Tools at the right of the header: <code>&lt;ps-help&gt;</code> draws a "?" that opens its contents in
-                  a window, and <code>&lt;ps-theme-toggle&gt;</code> the light / dark switch. The title keeps to the
-                  middle (a long one wraps on a phone); set <code>--ps-header-tools</code> to the number of buttons if
-                  you add more. Tap the "?" here, or in this page's own header, to open this page's About window.
+                  a window, and <code>&lt;ps-theme-toggle&gt;</code> the light / dark / system switch. Hover either one
+                  for its tooltip. The title keeps to the middle (a long one wraps on a phone); set
+                  <code>--ps-header-tools</code> to the number of buttons if you add more. Tap the "?" here, or in this
+                  page's own header, to open this page's About window.
                 </p>
                 <details class="sp-code sp-code--static">
                   <summary>Markup</summary>
@@ -1195,7 +1206,7 @@
                 <tbody>
                   <tr>
                     <td><code>&lt;ps-theme-toggle&gt;</code></td>
-                    <td>A light / dark switch, saved in the browser</td>
+                    <td>A light / dark / system switch, saved in the browser</td>
                     <td><code>change</code></td>
                   </tr>
                   <tr>
@@ -1321,7 +1332,7 @@
         )
         .join("");
 
-      // The light / dark switch is the <ps-theme-toggle> in the header.
+      // The light / dark / system switch is the <ps-theme-toggle> in the header.
       // The swatches print each color's value, so redraw them whenever the theme changes.
       new MutationObserver(drawSwatches).observe(root, { attributes: true, attributeFilter: ["data-ps-theme"] });
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawSwatches);
