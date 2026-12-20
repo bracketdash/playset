@@ -1,0 +1,2411 @@
+/*!
+ * Playset v0.1.0: a calm, phone-first UI kit for games and puzzles on the web.
+ * https://github.com/bracketdash/playset · MIT License · (c) Michael Hatch
+ *
+ * <link rel="stylesheet" href="playset.css">
+ * <script src="playset.js" defer></script>   (optional: the interactive elements)
+ *
+ * - Plain CSS, no build step. Every value lives in a --ps-* custom property, so a
+ *   theme is a handful of overrides on :root.
+ * - Element defaults (button, select, input, ...) use :where(), so they weigh
+ *   nothing: any rule in your own stylesheet wins without a fight.
+ * - Everything else is an opt-in class prefixed ps-, so it never clashes with your
+ *   own .row, .tile or .board.
+ * - Dark mode is opt-in: <html data-ps-theme="auto"> follows the device, "dark" and
+ *   "light" force one. Without the attribute the page is always light.
+ *
+ * Contents
+ *    1. Tokens               10. Feedback: status, progress, panels, dialogs
+ *    2. Element defaults     11. Lists and tables
+ *    3. Page frame           12. Game pieces: tiles, keys, cells, dots, boards
+ *    4. Layout helpers       13. Thinking orb
+ *    5. Text                 14. Games: players, scores, facts, two taps, flights
+ *    6. Buttons              15. Gallery
+ *    7. Choosing             16. Phones
+ *    8. Numbers              17. Larger screens
+ *    9. Fields
+ *
+ * The guide is docs/guide.md; the specimen page is index.html.
+ */
+
+/* ======================================================================
+   1. Tokens
+   ====================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Neutrals: one cool slate hue from ink to page, so grays never clash. */
+  --ps-ink: #1d2733;           /* headings, letters on tiles */
+  --ps-text: #2f3b48;          /* body text */
+  --ps-muted: #5f6c7a;         /* labels, hints, secondary numbers (5.4:1 on white) */
+  --ps-faint: #98a3af;         /* placeholders, disabled, used-up */
+  --ps-line: #e2e6ea;          /* hairlines, panel borders */
+  --ps-line-strong: #c6cdd5;   /* control and tile borders */
+  --ps-surface: #ffffff;       /* page, panels, buttons */
+  --ps-surface-2: #f4f6f8;     /* sunken areas, hover */
+  --ps-surface-3: #e9edf1;     /* pressed, tracks */
+  --ps-surface-4: #dde2e8;     /* deeper tracks */
+
+  /* The one accent. Use it for the main action, the suggestion, selection and focus. */
+  --ps-accent: #36658c;
+  --ps-accent-hover: #2e5878;
+  --ps-accent-press: #274b67;
+  --ps-accent-soft: #e8f0f6;   /* selected / suggested fill */
+  --ps-accent-line: #a9c2d6;   /* selected / suggested outline */
+  --ps-accent-text: #ffffff;   /* text on accent */
+  --ps-accent-ink: #284d6a;    /* accent-colored text on soft fill */
+  --ps-ring: 0 0 0 3px rgb(54 101 140 / 0.28);
+
+  /* The header bar: calm slate rather than bright blue. */
+  --ps-header-bg: #28343f;
+  --ps-header-text: #ffffff;
+  --ps-header-muted: #a9b5c1;
+
+  /* Meaning. One of each, everywhere. */
+  --ps-success: #2b7a50;       /* solved, correct, complete */
+  --ps-success-soft: #e3f1e8;
+  --ps-warning: #a8780f;       /* present-but-elsewhere, caution */
+  --ps-warning-soft: #fbf1d9;
+  --ps-danger: #b73b34;        /* clash, wrong, remove */
+  --ps-danger-soft: #fbe8e6;
+  --ps-on-color: #ffffff;      /* text on a solid meaning color */
+
+  /* Game pieces and players: muted so they read on white and side by side. */
+  --ps-piece-red: #c9554c;
+  --ps-piece-orange: #d9823a;
+  --ps-piece-yellow: #e0b640;
+  --ps-piece-lime: #8dbd45;
+  --ps-piece-green: #4a9468;
+  --ps-piece-teal: #3d9797;
+  --ps-piece-blue: #4c7db0;
+  --ps-piece-purple: #8664a6;
+  --ps-piece-pink: #cf7799;
+  --ps-piece-dark: #353c44;
+  --ps-piece-light: #f3efe6;
+  --ps-wood: #f3ead7;          /* physical letter tiles */
+  --ps-wood-edge: #d9ccb0;
+  --ps-wood-ink: #2b2418;      /* letters and numbers on wood */
+
+  /* Type */
+  --ps-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ps-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Courier New", monospace;
+  --ps-text-xs: 12px;          /* labels, footers */
+  --ps-text-sm: 13px;          /* hints, meta */
+  --ps-text-md: 14px;          /* body, controls */
+  --ps-text-lg: 16px;          /* anything you type into (16px stops phones zooming in) */
+  --ps-text-xl: 18px;          /* section headings, tile letters */
+  --ps-text-2xl: 22px;         /* app title */
+  --ps-text-3xl: 28px;         /* big numbers */
+  --ps-leading: 1.45;
+  --ps-weight-medium: 500;
+  --ps-weight-bold: 600;
+
+  /* Space: a 4px step. */
+  --ps-space-1: 4px;
+  --ps-space-2: 8px;
+  --ps-space-3: 12px;
+  --ps-space-4: 16px;
+  --ps-space-5: 24px;
+  --ps-space-6: 32px;
+  --ps-space-7: 48px;
+
+  /* Shape: one family of corners, scaled to the size of the thing. */
+  --ps-radius-sm: 5px;         /* tiles, cells, chips inside things */
+  --ps-radius: 8px;            /* controls, app thumbnails */
+  --ps-radius-lg: 12px;        /* panels, trays */
+  --ps-radius-round: 999px;    /* pills, dots, switches */
+
+  /* Depth: hairline shadows only, never glossy. */
+  --ps-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --ps-shadow: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+  --ps-shadow-raised: 0 6px 16px rgb(16 24 40 / 0.10), 0 2px 4px rgb(16 24 40 / 0.05);
+
+  /* Size */
+  --ps-width: 352px;           /* the phone-first column everything is built for */
+  --ps-control-h: 34px;
+  --ps-control-h-sm: 28px;
+  --ps-tile: 40px;             /* letter tile; resize it per board */
+  --ps-cell: 36px;             /* number-grid cell */
+
+  /* Motion */
+  --ps-ease: 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Dark, on request. Pieces and meaning colors stay recognizable. */
+:root[data-ps-theme="dark"] {
+  color-scheme: dark;
+  --ps-ink: #eef2f6;
+  --ps-text: #d5dce3;
+  --ps-muted: #9aa6b2;
+  --ps-faint: #66727e;
+  --ps-line: #2c3640;
+  --ps-line-strong: #43505c;
+  --ps-surface: #161c22;
+  --ps-surface-2: #1e262e;
+  --ps-surface-3: #27313a;
+  --ps-surface-4: #313c46;
+  --ps-accent: #6f9cc2;
+  --ps-accent-hover: #82abce;
+  --ps-accent-press: #5d8ab0;
+  --ps-accent-soft: #1f3243;
+  --ps-accent-line: #3f6584;
+  --ps-accent-text: #0f1820;
+  --ps-accent-ink: #a9c8e2;
+  --ps-ring: 0 0 0 3px rgb(111 156 194 / 0.35);
+  --ps-header-bg: #0f1419;
+  --ps-header-text: #eef2f6;
+  --ps-header-muted: #8a97a4;
+  --ps-success: #5bb283;
+  --ps-success-soft: #19301f;
+  --ps-warning: #d4a43a;
+  --ps-warning-soft: #33290f;
+  --ps-danger: #e0766e;
+  --ps-danger-soft: #3a1d1b;
+  --ps-on-color: #0f1419;
+  --ps-piece-dark: #4a545e;
+  --ps-piece-light: #e6e1d6;
+  --ps-wood: #e4d8bd;
+  --ps-wood-edge: #b5a684;
+  --ps-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ps-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  --ps-shadow-raised: 0 6px 16px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ps-theme="auto"] {
+    color-scheme: dark;
+    --ps-ink: #eef2f6;
+    --ps-text: #d5dce3;
+    --ps-muted: #9aa6b2;
+    --ps-faint: #66727e;
+    --ps-line: #2c3640;
+    --ps-line-strong: #43505c;
+    --ps-surface: #161c22;
+    --ps-surface-2: #1e262e;
+    --ps-surface-3: #27313a;
+    --ps-surface-4: #313c46;
+    --ps-accent: #6f9cc2;
+    --ps-accent-hover: #82abce;
+    --ps-accent-press: #5d8ab0;
+    --ps-accent-soft: #1f3243;
+    --ps-accent-line: #3f6584;
+    --ps-accent-text: #0f1820;
+    --ps-accent-ink: #a9c8e2;
+    --ps-ring: 0 0 0 3px rgb(111 156 194 / 0.35);
+    --ps-header-bg: #0f1419;
+    --ps-header-text: #eef2f6;
+    --ps-header-muted: #8a97a4;
+    --ps-success: #5bb283;
+    --ps-success-soft: #19301f;
+    --ps-warning: #d4a43a;
+    --ps-warning-soft: #33290f;
+    --ps-danger: #e0766e;
+    --ps-danger-soft: #3a1d1b;
+    --ps-on-color: #0f1419;
+    --ps-piece-dark: #4a545e;
+    --ps-piece-light: #e6e1d6;
+    --ps-wood: #e4d8bd;
+    --ps-wood-edge: #b5a684;
+    --ps-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --ps-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    --ps-shadow-raised: 0 6px 16px rgb(0 0 0 / 0.45);
+  }
+}
+
+/* ======================================================================
+   2. Element defaults (zero specificity: your own rules always win)
+   ====================================================================== */
+
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(html) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(html, body) {
+  background: var(--ps-surface);
+  color: var(--ps-text);
+  font-family: var(--ps-font);
+  font-size: var(--ps-text-md);
+  line-height: var(--ps-leading);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where([hidden]) {
+  display: none !important;
+}
+
+::selection {
+  background: var(--ps-accent-soft);
+  color: var(--ps-ink);
+}
+
+:where(h2) {
+  color: var(--ps-ink);
+  font-size: var(--ps-text-xl);
+  font-weight: var(--ps-weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: var(--ps-space-5) 0 var(--ps-space-2);
+}
+
+:where(h3) {
+  color: var(--ps-ink);
+  font-size: var(--ps-text-lg);
+  font-weight: var(--ps-weight-bold);
+  line-height: 1.3;
+  margin: var(--ps-space-4) 0 var(--ps-space-2);
+}
+
+:where(p) {
+  margin: 0 0 var(--ps-space-3);
+}
+
+:where(a) {
+  color: var(--ps-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+:where(a:hover) {
+  color: var(--ps-accent-hover);
+}
+
+:where(small) {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-sm);
+}
+
+:where(strong, b) {
+  font-weight: var(--ps-weight-bold);
+}
+
+:where(code, kbd, pre) {
+  font-family: var(--ps-font-mono);
+  font-size: 0.92em;
+}
+
+:where(button, select, input, textarea) {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Buttons: white with a hairline border and the faintest lift. */
+:where(button) {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius);
+  box-shadow: var(--ps-shadow-sm);
+  color: var(--ps-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  gap: 6px;
+  height: var(--ps-control-h);
+  justify-content: center;
+  line-height: 1;
+  padding: 0 14px;
+  transition: background-color var(--ps-ease), border-color var(--ps-ease), box-shadow var(--ps-ease), color var(--ps-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+:where(button:hover:not(:disabled)) {
+  background: var(--ps-surface-2);
+}
+
+:where(button:active:not(:disabled)) {
+  background: var(--ps-surface-3);
+  box-shadow: none;
+}
+
+:where(button:disabled) {
+  box-shadow: none;
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* A plain button: a game square, piece or pit that the app's own CSS draws.
+   It keeps nothing of the look above (it starts out like a <div>), so turning a
+   tappable <div> into <button type="button" class="ps-plain"> changes nothing
+   you can see, but lets the keyboard reach it and gives it the focus ring. */
+:where(button.ps-plain) {
+  align-items: normal;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  cursor: auto;
+  display: block;
+  font: inherit;
+  gap: normal;
+  height: auto;
+  justify-content: normal;
+  letter-spacing: inherit;
+  line-height: inherit;
+  margin: 0;
+  min-width: 0;
+  opacity: 1;
+  padding: 0;
+  text-align: inherit;
+  transition: none;
+  user-select: auto;
+  white-space: inherit;
+}
+
+/* Text fields */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius);
+  color: var(--ps-ink);
+  font-size: var(--ps-text-lg);
+  min-height: var(--ps-control-h);
+  padding: 0 10px;
+  transition: border-color var(--ps-ease), box-shadow var(--ps-ease);
+}
+
+:where(textarea) {
+  display: block;
+  line-height: var(--ps-leading);
+  padding: var(--ps-space-2) 10px;
+  resize: vertical;
+  width: 100%;
+}
+
+/* Selects: one flat chevron instead of each browser's own arrow. */
+:where(select) {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ps-muted) 50%),
+    linear-gradient(135deg, var(--ps-muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  cursor: pointer;
+  font-size: var(--ps-text-lg); /* 16px, so phones don't zoom in when it opens */
+  padding-right: 28px;
+}
+
+:where(input:focus, select:focus, textarea:focus) {
+  border-color: var(--ps-accent);
+  box-shadow: var(--ps-ring);
+  outline: none;
+}
+
+:where(input:disabled, select:disabled, textarea:disabled) {
+  background-color: var(--ps-surface-2);
+  color: var(--ps-faint);
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--ps-faint);
+  opacity: 1;
+}
+
+:where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: var(--ps-accent);
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  cursor: pointer;
+  height: 16px;
+  margin: 0;
+  width: 16px;
+}
+
+/* One focus ring for everything you can tab to. */
+:where(button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, [tabindex]:focus-visible, input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 2px;
+}
+
+:where(fieldset) {
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius-lg);
+  margin: 0 0 var(--ps-space-3);
+  padding: var(--ps-space-2) var(--ps-space-3) var(--ps-space-3);
+}
+
+:where(legend) {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-weight: var(--ps-weight-bold);
+  letter-spacing: 0.05em;
+  padding: 0 var(--ps-space-1);
+  text-transform: uppercase;
+}
+
+:where(hr) {
+  border: 0;
+  border-top: 1px solid var(--ps-line);
+  margin: var(--ps-space-5) 0;
+}
+
+/* ======================================================================
+   3. Page frame: .ps-app > .ps-header + .ps-container
+   ====================================================================== */
+
+.ps-app {
+  max-width: 100%;
+  overflow-x: hidden;
+  /* clip trims sideways spill like hidden, but keeps position: sticky working. */
+  overflow-x: clip;
+}
+
+.ps-header {
+  align-items: center;
+  background: var(--ps-header-bg);
+  color: var(--ps-header-text);
+  display: flex;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--ps-space-2) 52px;
+  position: relative;
+  text-align: center;
+}
+
+.ps-header > h1 {
+  color: inherit;
+  font-size: var(--ps-text-2xl);
+  font-weight: var(--ps-weight-medium);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Optional: a quiet way home, at the left of the header. */
+.ps-header > .ps-home {
+  align-items: center;
+  border-radius: var(--ps-radius);
+  color: var(--ps-header-muted);
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  left: var(--ps-space-2);
+  position: absolute;
+  text-decoration: none;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: background-color var(--ps-ease), color var(--ps-ease);
+  width: 36px;
+}
+
+/* A chevron drawn in CSS, so it needs no icon font and matches every device. */
+.ps-header > .ps-home::before {
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  content: "";
+  height: 10px;
+  margin-left: 4px;
+  transform: rotate(45deg);
+  width: 10px;
+}
+
+.ps-header > .ps-home:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ps-header-text);
+}
+
+.ps-header > .ps-home:focus-visible {
+  outline-color: var(--ps-header-text);
+}
+
+/* Buttons at the right of the header: <div class="ps-header__tools"> holding
+   <ps-help>, <ps-theme-toggle> or your own .ps-header-btn buttons, in any number. */
+.ps-header__tools {
+  align-items: center;
+  display: flex;
+  gap: 0;
+  position: absolute;
+  right: var(--ps-space-2);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ps-header__tools > ps-help,
+.ps-header__tools > ps-theme-toggle {
+  display: contents;
+}
+
+/* A quiet 36px icon button for the header: the help and theme buttons use it. */
+.ps-header-btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--ps-radius);
+  box-shadow: none;
+  color: var(--ps-header-muted);
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  width: 36px;
+}
+
+.ps-header-btn svg {
+  height: 18px;
+  width: 18px;
+}
+
+.ps-help-toggle svg {
+  height: 20px;
+  width: 20px;
+}
+
+.ps-header-btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ps-header-text);
+}
+
+.ps-header-btn:active:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.ps-header-btn:focus-visible {
+  outline-color: var(--ps-header-text);
+}
+
+/* Keep the title centered: the same room on the left as the tools take on the right. */
+.ps-header:has(> .ps-header__tools) {
+  padding-left: calc(var(--ps-header-tools, 2) * 36px + 12px);
+  padding-right: calc(var(--ps-header-tools, 2) * 36px + 12px);
+}
+
+.ps-header:has(> .ps-header__tools) > h1 {
+  text-wrap: balance;
+}
+
+/* Optional: a second header line, such as a tagline. */
+.ps-header > .ps-subtitle {
+  color: var(--ps-header-muted);
+  font-size: var(--ps-text-md);
+  font-weight: 400;
+  margin: 2px 0 0;
+}
+
+.ps-header.ps-header--stacked {
+  flex-direction: column;
+  padding-bottom: var(--ps-space-3);
+  padding-top: var(--ps-space-3);
+}
+
+.ps-container {
+  margin: 0 auto;
+  max-width: calc(100% - 24px);
+  padding: var(--ps-space-5) 0 var(--ps-space-7);
+  width: var(--ps-width);
+}
+
+/* Optional footer line: credits, links, version. */
+.ps-footer {
+  border-top: 1px solid var(--ps-line);
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  line-height: 1.5;
+  margin-top: var(--ps-space-6);
+  padding-top: var(--ps-space-3);
+  text-align: center;
+}
+
+.ps-footer a { color: inherit; }
+.ps-footer > p { margin: 0; }
+.ps-footer > p + p { margin-top: var(--ps-space-1); }
+
+/* ======================================================================
+   4. Layout helpers
+   ====================================================================== */
+
+.ps-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-space-2);
+  justify-content: center;
+  margin: var(--ps-space-3) 0;
+}
+
+.ps-row--start { justify-content: flex-start; }
+.ps-row--end { justify-content: flex-end; }
+.ps-row--between { justify-content: space-between; }
+.ps-row--nowrap { flex-wrap: nowrap; }
+.ps-row--tight { gap: var(--ps-space-1); }
+
+.ps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-2);
+}
+
+.ps-grow { flex: 1 1 0; min-width: 0; }
+
+.ps-divider {
+  border: 0;
+  border-top: 1px solid var(--ps-line);
+  margin: var(--ps-space-5) 0;
+}
+
+/* Hide visually, keep for screen readers. */
+.ps-sr-only {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* ======================================================================
+   5. Text
+   ====================================================================== */
+
+/* A small heading over a group of controls: "Your dogs", "Suggestion". */
+.ps-label {
+  color: var(--ps-muted);
+  display: block;
+  font-size: var(--ps-text-xs);
+  font-weight: var(--ps-weight-bold);
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  margin: var(--ps-space-5) 0 var(--ps-space-2);
+  text-transform: uppercase;
+}
+
+.ps-label:first-child:not(.ps-pane > *) { margin-top: 0; } /* a pane on a phone is invisible */
+.ps-row > .ps-label { margin: 0; } /* beside its controls, not over them */
+
+/* One line of help under a control. */
+.ps-hint {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-sm);
+  line-height: 1.4;
+  margin: var(--ps-space-1) 0 var(--ps-space-3);
+}
+
+/* A lead-in paragraph at the top of an app: what it does, in one breath. */
+.ps-lead {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-md);
+  margin: 0 0 var(--ps-space-4);
+  text-align: center;
+}
+
+.ps-mono { font-family: var(--ps-font-mono); }
+.ps-muted { color: var(--ps-muted); }
+.ps-center { text-align: center; }
+.ps-nums { font-variant-numeric: tabular-nums; }
+
+/* A keyboard key, for shortcut hints. */
+.ps-kbd {
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--ps-text);
+  font-family: var(--ps-font);
+  font-size: 11px;
+  font-weight: var(--ps-weight-bold);
+  padding: 0 5px;
+}
+
+/* ======================================================================
+   6. Buttons
+   ====================================================================== */
+
+/* Use .ps-btn on anything that should look like a button (a <label> or an <a>,
+   say). Plain <button>s already look like this. */
+.ps-btn {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius);
+  box-shadow: var(--ps-shadow-sm);
+  color: var(--ps-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  gap: 6px;
+  height: var(--ps-control-h);
+  justify-content: center;
+  line-height: 1;
+  padding: 0 14px;
+  text-decoration: none;
+  transition: background-color var(--ps-ease), border-color var(--ps-ease), box-shadow var(--ps-ease), color var(--ps-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ps-btn:hover { background: var(--ps-surface-2); color: var(--ps-text); }
+.ps-btn:active { background: var(--ps-surface-3); box-shadow: none; }
+
+/* The one main action on a screen: Solve, Suggest, Go. */
+.ps-btn--primary,
+button.ps-btn--primary {
+  background: var(--ps-accent);
+  border-color: var(--ps-accent);
+  color: var(--ps-accent-text);
+  font-weight: var(--ps-weight-bold);
+  min-width: 80px;
+}
+
+.ps-btn--primary:hover:not(:disabled),
+button.ps-btn--primary:hover:not(:disabled) {
+  background: var(--ps-accent-hover);
+  border-color: var(--ps-accent-hover);
+  color: var(--ps-accent-text);
+}
+
+.ps-btn--primary:active:not(:disabled),
+button.ps-btn--primary:active:not(:disabled) {
+  background: var(--ps-accent-press);
+  border-color: var(--ps-accent-press);
+}
+
+/* Quiet: no box until you point at it. Clear, Reset, Copy. */
+.ps-btn--quiet,
+button.ps-btn--quiet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ps-muted);
+}
+
+.ps-btn--quiet:hover:not(:disabled),
+button.ps-btn--quiet:hover:not(:disabled) {
+  background: var(--ps-surface-2);
+  color: var(--ps-ink);
+}
+
+/* Destructive: remove, clear everything. */
+.ps-btn--danger,
+button.ps-btn--danger {
+  color: var(--ps-danger);
+}
+
+.ps-btn--danger:hover:not(:disabled),
+button.ps-btn--danger:hover:not(:disabled) {
+  background: var(--ps-danger-soft);
+  border-color: var(--ps-danger);
+  color: var(--ps-danger);
+}
+
+.ps-btn--sm,
+button.ps-btn--sm {
+  border-radius: calc(var(--ps-radius) - 2px);
+  font-size: var(--ps-text-sm);
+  height: var(--ps-control-h-sm);
+  padding: 0 10px;
+}
+
+/* Square, for a single symbol: ◀ ▶ × − + */
+.ps-btn--icon,
+button.ps-btn--icon {
+  min-width: 0;
+  padding: 0;
+  width: var(--ps-control-h);
+}
+
+.ps-btn--icon.ps-btn--sm,
+button.ps-btn--icon.ps-btn--sm {
+  width: var(--ps-control-h-sm);
+}
+
+.ps-btn--block,
+button.ps-btn--block {
+  width: 100%;
+}
+
+/* A button the app suggests pressing, such as the twist in Pentago: the accent, like
+   any other suggestion. */
+.ps-btn.is-suggested,
+button.is-suggested:not(.ps-plain) {
+  background: var(--ps-accent-soft);
+  border-color: var(--ps-accent);
+  box-shadow: 0 0 0 1px var(--ps-accent);
+  color: var(--ps-accent);
+}
+
+/* A button that reads as a link, inside a line of text:
+   "... or fill with a <button class="ps-btn--link">random puzzle</button>." */
+.ps-btn--link,
+button.ps-btn--link {
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  color: var(--ps-accent);
+  display: inline;
+  font: inherit;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  vertical-align: baseline;
+  white-space: normal;
+}
+
+.ps-btn--link:hover:not(:disabled),
+button.ps-btn--link:hover:not(:disabled) {
+  background: none;
+  color: var(--ps-accent-hover);
+  text-decoration-thickness: 2px;
+}
+
+.ps-btn--link:active:not(:disabled),
+button.ps-btn--link:active:not(:disabled) {
+  background: none;
+  color: var(--ps-accent-press);
+}
+
+/* A button that's on, for toggles: Edit board, Show key. */
+.ps-btn[aria-pressed="true"],
+:where(button[aria-pressed="true"]) {
+  background: var(--ps-accent-soft);
+  border-color: var(--ps-accent-line);
+  color: var(--ps-accent-ink);
+}
+
+.ps-btn.is-disabled,
+.ps-btn:disabled,
+button.ps-btn--primary:disabled {
+  box-shadow: none;
+  cursor: default;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Buttons joined into one bar: ◀ 2 of 5 ▶, Undo | Redo. */
+.ps-btn-group {
+  display: inline-flex;
+}
+
+.ps-btn-group > :is(button, .ps-btn) {
+  border-radius: 0;
+}
+
+.ps-btn-group > :is(button, .ps-btn) + :is(button, .ps-btn) {
+  margin-left: -1px;
+}
+
+.ps-btn-group > :first-child { border-radius: var(--ps-radius) 0 0 var(--ps-radius); }
+.ps-btn-group > :last-child { border-radius: 0 var(--ps-radius) var(--ps-radius) 0; }
+.ps-btn-group > :hover { position: relative; z-index: 1; }
+
+/* ======================================================================
+   7. Choosing: segmented control, chips, switch
+   ====================================================================== */
+
+/* One of a few: Short / Long, 4×4 / 5×5, Easy / Hard.
+   <div class="ps-segmented" role="radiogroup">
+     <button role="radio" aria-checked="true">Short</button> ... </div> */
+.ps-segmented {
+  background: var(--ps-surface-3);
+  border-radius: var(--ps-radius);
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+}
+
+.ps-segmented > button,
+.ps-segmented > label {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--ps-radius) - 3px);
+  box-shadow: none;
+  color: var(--ps-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1 1 0;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  height: calc(var(--ps-control-h) - 6px);
+  justify-content: center;
+  padding: 0 var(--ps-space-3);
+  position: relative;
+  transition: background-color var(--ps-ease), color var(--ps-ease), box-shadow var(--ps-ease);
+  white-space: nowrap;
+}
+
+.ps-segmented > button:hover:not(:disabled),
+.ps-segmented > label:hover {
+  background: transparent;
+  color: var(--ps-ink);
+}
+
+.ps-segmented > [aria-checked="true"],
+.ps-segmented > [aria-pressed="true"],
+.ps-segmented > .is-selected,
+.ps-segmented > label:has(input:checked) {
+  background: var(--ps-surface);
+  box-shadow: var(--ps-shadow);
+  color: var(--ps-ink);
+  cursor: default;
+}
+
+.ps-segmented > [aria-checked="true"]:hover:not(:disabled),
+.ps-segmented > [aria-pressed="true"]:hover:not(:disabled),
+.ps-segmented > .is-selected:hover,
+.ps-segmented > label:has(input:checked):hover {
+  background: var(--ps-surface);
+}
+
+.ps-segmented > label > input {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.ps-segmented > label:has(input:focus-visible) {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 1px;
+}
+
+.ps-segmented--block { display: flex; width: 100%; }
+
+/* Any number of: used combos, tags, filters.
+   <label class="ps-chip"><input type="checkbox"> Full house</label>
+   or <button class="ps-chip" aria-pressed="true">Full house</button> */
+.ps-chip {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius-round);
+  box-shadow: none;
+  color: var(--ps-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--ps-text-sm);
+  font-weight: var(--ps-weight-medium);
+  gap: 6px;
+  height: 30px;
+  padding: 0 var(--ps-space-3);
+  position: relative;
+  transition: background-color var(--ps-ease), border-color var(--ps-ease), color var(--ps-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ps-chip:hover { background: var(--ps-surface-2); }
+
+.ps-chip > input {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.ps-chip:has(input:checked),
+.ps-chip[aria-pressed="true"],
+.ps-chip.is-selected {
+  background: var(--ps-accent-soft);
+  border-color: var(--ps-accent-line);
+  color: var(--ps-accent-ink);
+}
+
+/* A small tick in front of a chosen chip, so the state doesn't rely on color. */
+.ps-chip:has(input:checked)::before,
+.ps-chip[aria-pressed="true"]::before,
+.ps-chip.is-selected::before {
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: "";
+  height: 9px;
+  margin: -3px 1px 0 -2px;
+  transform: rotate(45deg);
+  width: 5px;
+}
+
+.ps-chip:has(input:focus-visible) {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 2px;
+}
+
+/* Done / used: struck through, still clickable to undo. */
+.ps-chip.is-done,
+.ps-chip--done:has(input:checked) {
+  background: var(--ps-surface-2);
+  border-color: var(--ps-line);
+  color: var(--ps-faint);
+  text-decoration: line-through;
+}
+
+.ps-chip.is-done::before,
+.ps-chip--done:has(input:checked)::before { content: none; }
+
+.ps-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-space-2);
+}
+
+/* On / off: <label class="ps-switch"><input type="checkbox"> Allow self-mapping</label> */
+.ps-switch {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--ps-text-md);
+  gap: 10px;
+  user-select: none;
+}
+
+.ps-switch > input {
+  appearance: none;
+  background: var(--ps-surface-4);
+  border-radius: var(--ps-radius-round);
+  cursor: pointer;
+  flex: none;
+  height: 22px;
+  margin: 0;
+  position: relative;
+  transition: background-color var(--ps-ease);
+  width: 38px;
+}
+
+.ps-switch > input::after {
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  content: "";
+  height: 18px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition: transform var(--ps-ease);
+  width: 18px;
+}
+
+.ps-switch > input:checked { background: var(--ps-accent); }
+.ps-switch > input:checked::after { transform: translateX(16px); }
+.ps-switch > input:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 2px; }
+
+/* Plain checkbox or radio with its text. */
+.ps-check {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--ps-space-2);
+  user-select: none;
+}
+
+/* A short list of options, one per line, as one tidy group. */
+.ps-options {
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ps-options > label {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: var(--ps-space-2) var(--ps-space-3);
+}
+
+.ps-options > label + label { border-top: 1px solid var(--ps-line); }
+.ps-options > label:hover { background: var(--ps-surface-2); }
+
+/* ======================================================================
+   8. Numbers: stepper, plus/minus
+   ====================================================================== */
+
+/* − 3 +   <div class="ps-stepper"><button>−</button><output>3</output><button>+</button></div>
+   Add .ps-stepper--vertical for a stacked ▲ 3 ▼. */
+.ps-stepper {
+  align-items: stretch;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius);
+  box-shadow: var(--ps-shadow-sm);
+  display: inline-flex;
+  height: var(--ps-control-h);
+  overflow: hidden;
+  user-select: none;
+}
+
+.ps-stepper > button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ps-muted);
+  font-size: 0; /* the − and + are drawn below, so they sit dead center */
+  height: auto;
+  padding: 0;
+  position: relative;
+  width: 32px;
+}
+
+.ps-stepper > button::before,
+.ps-stepper > button:last-child::after {
+  background: currentColor;
+  border-radius: 1px;
+  content: "";
+  height: 2px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.ps-stepper > button:last-child::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.ps-stepper > button:hover:not(:disabled) { background: var(--ps-surface-2); color: var(--ps-ink); }
+
+.ps-stepper > output,
+.ps-stepper > input,
+.ps-stepper > .ps-stepper__value {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ps-ink);
+  display: flex;
+  font-size: var(--ps-text-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ps-weight-bold);
+  justify-content: center;
+  min-height: 0;
+  min-width: 36px;
+  padding: 0 var(--ps-space-1);
+  text-align: center;
+  width: 36px;
+}
+
+.ps-stepper > input::-webkit-inner-spin-button,
+.ps-stepper > input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ps-stepper > input { -moz-appearance: textfield; appearance: textfield; }
+.ps-stepper:focus-within { border-color: var(--ps-accent); box-shadow: var(--ps-ring); }
+
+.ps-stepper--vertical {
+  flex-direction: column;
+  height: auto;
+}
+
+.ps-stepper--vertical > button {
+  height: 24px;
+  width: 52px;
+}
+
+/* Stacked, the buttons are ▲ (more, on top) and ▼ (less): chevrons, drawn like the − and +. */
+.ps-stepper--vertical > button::before {
+  background: none;
+  border-left: 2px solid currentColor;
+  border-radius: 0;
+  border-top: 2px solid currentColor;
+  height: 8px;
+  transform: translate(-50%, -25%) rotate(45deg);
+  width: 8px;
+}
+
+.ps-stepper--vertical > button:last-child::before { transform: translate(-50%, -75%) rotate(225deg); }
+.ps-stepper--vertical > button:last-child::after { content: none; }
+
+.ps-stepper--vertical > output,
+.ps-stepper--vertical > input,
+.ps-stepper--vertical > .ps-stepper__value {
+  border-bottom: 1px solid var(--ps-line);
+  border-top: 1px solid var(--ps-line);
+  font-size: var(--ps-text-3xl);
+  height: 44px;
+  width: 52px;
+}
+
+/* Small − / + used beside rows (Wordle, Mastermind). */
+.ps-plusminus {
+  display: inline-flex;
+  gap: var(--ps-space-1);
+}
+
+.ps-plusminus > button {
+  font-size: 0; /* the − and + are drawn below, so they sit dead center */
+  height: var(--ps-control-h-sm);
+  padding: 0;
+  position: relative;
+  width: var(--ps-control-h-sm);
+}
+
+.ps-plusminus > button::before,
+.ps-plusminus > .ps-plus::after {
+  background: currentColor;
+  border-radius: 1px;
+  content: "";
+  height: 2px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.ps-plusminus > .ps-plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.ps-plusminus > .ps-plus { color: var(--ps-success); }
+.ps-plusminus > .ps-minus { color: var(--ps-danger); }
+
+/* ======================================================================
+   9. Fields
+   ====================================================================== */
+
+/* A label over its control, with optional help:
+   <label class="ps-field"><span class="ps-field__label">Word length</span><input>
+     <span class="ps-hint">Leave blank for any</span></label> */
+.ps-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 var(--ps-space-4);
+}
+
+.ps-field__label {
+  color: var(--ps-text);
+  font-size: var(--ps-text-sm);
+  font-weight: var(--ps-weight-medium);
+}
+
+.ps-field > .ps-hint { margin: 0; }
+.ps-field > .ps-hint.is-error { color: var(--ps-danger); }
+
+/* Label at the left, control at the right, on one line. */
+.ps-field--inline {
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+/* For boards typed as text: puzzles, letters in hand, hangman boards. */
+.ps-input-puzzle {
+  font-family: var(--ps-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ps-input-puzzle::placeholder {
+  font-family: var(--ps-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+input.is-invalid,
+textarea.is-invalid,
+select.is-invalid {
+  border-color: var(--ps-danger);
+}
+
+input.is-invalid:focus,
+textarea.is-invalid:focus,
+select.is-invalid:focus {
+  box-shadow: 0 0 0 3px var(--ps-danger-soft);
+}
+
+/* ======================================================================
+   10. Feedback: status line, progress, panel, notice
+   ====================================================================== */
+
+/* One line saying what's going on. Add a state: is-busy, is-done, is-error. */
+.ps-status {
+  align-items: center;
+  background: var(--ps-surface-2);
+  border-radius: var(--ps-radius);
+  color: var(--ps-text);
+  display: flex;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  gap: var(--ps-space-2);
+  justify-content: center;
+  margin: var(--ps-space-2) 0;
+  min-height: 38px;
+  padding: 6px var(--ps-space-3);
+  text-align: center;
+}
+
+.ps-status.is-busy { color: var(--ps-muted); }
+.ps-status.is-busy::before {
+  animation: ps-spin 0.8s linear infinite;
+  border: 2px solid var(--ps-line-strong);
+  border-radius: 50%;
+  border-top-color: var(--ps-accent);
+  content: "";
+  flex: none;
+  height: 14px;
+  width: 14px;
+}
+.ps-status.is-done { background: var(--ps-success-soft); color: var(--ps-success); }
+.ps-status.is-done::before {
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: "";
+  height: 11px;
+  margin: -3px 2px 0 0;
+  transform: rotate(45deg);
+  width: 6px;
+}
+.ps-status.is-error { background: var(--ps-danger-soft); color: var(--ps-danger); }
+.ps-status.is-quiet { background: transparent; color: var(--ps-muted); font-weight: 400; }
+
+@keyframes ps-spin { to { transform: rotate(360deg); } }
+
+/* A solver's thin status bar under the board: gray while waiting, the accent
+   pulsing while it works (is-busy), green when solved (is-done), red when it
+   can't be solved (is-error). Give it role="status" and a label if it's the only sign. */
+.ps-status-bar {
+  background: var(--ps-surface-3);
+  border-radius: var(--ps-radius-round);
+  height: 6px;
+  margin: var(--ps-space-3) 0 0;
+  transition: background-color var(--ps-ease);
+}
+
+.ps-status-bar.is-busy {
+  animation: ps-bar-pulse 1s ease-in-out infinite alternate;
+  background: var(--ps-accent);
+}
+
+.ps-status-bar.is-done { background: var(--ps-success); }
+.ps-status-bar.is-error { background: var(--ps-danger); }
+
+@keyframes ps-bar-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+/* A bar that fills: <div class="ps-progress"><span style="width: 40%"></span></div> */
+.ps-progress {
+  background: var(--ps-surface-3);
+  border-radius: var(--ps-radius-round);
+  height: 8px;
+  overflow: hidden;
+}
+
+.ps-progress > span {
+  background: var(--ps-accent);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ps-progress.is-done > span { background: var(--ps-success); }
+
+/* A labeled meter: name at the left, value at the right, bar below. */
+.ps-meter {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr auto;
+  margin: 0 0 var(--ps-space-3);
+}
+
+.ps-meter > :first-child { color: var(--ps-text); font-size: var(--ps-text-sm); font-weight: var(--ps-weight-medium); }
+.ps-meter > :nth-child(2) { color: var(--ps-muted); font-size: var(--ps-text-sm); font-variant-numeric: tabular-nums; }
+.ps-meter > .ps-progress { grid-column: 1 / -1; }
+
+/* A grouped box: the AI suggestion, a summary, an answer. */
+.ps-panel {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius-lg);
+  margin: var(--ps-space-3) 0;
+  padding: var(--ps-space-4);
+}
+
+.ps-panel > :last-child { margin-bottom: 0; }
+.ps-panel > .ps-label:first-child { margin-top: 0; }
+
+/* The panel that holds the app's advice: a soft accent fill. */
+.ps-panel--advice {
+  background: var(--ps-accent-soft);
+  border-color: transparent;
+  color: var(--ps-ink);
+}
+
+.ps-panel--advice > .ps-label { color: var(--ps-accent-ink); }
+
+.ps-panel--sunken {
+  background: var(--ps-surface-2);
+  border-color: transparent;
+}
+
+/* A big answer inside a panel: "Guess E", "Move the top-left cube". */
+.ps-answer {
+  color: var(--ps-ink);
+  font-size: var(--ps-text-xl);
+  font-weight: var(--ps-weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 0 0 2px;
+}
+
+/* A short message inside the flow. */
+.ps-notice {
+  background: var(--ps-surface-2);
+  border-left: 3px solid var(--ps-line-strong);
+  border-radius: 0 var(--ps-radius-sm) var(--ps-radius-sm) 0;
+  color: var(--ps-text);
+  font-size: var(--ps-text-sm);
+  margin: var(--ps-space-3) 0;
+  padding: var(--ps-space-2) var(--ps-space-3);
+}
+
+.ps-notice--success { background: var(--ps-success-soft); border-color: var(--ps-success); }
+.ps-notice--warning { background: var(--ps-warning-soft); border-color: var(--ps-warning); }
+.ps-notice--danger { background: var(--ps-danger-soft); border-color: var(--ps-danger); }
+
+/* Collapsible extras: rules, settings, the key. */
+.ps-details {
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius-lg);
+  margin: var(--ps-space-3) 0;
+}
+
+.ps-details > summary {
+  align-items: center;
+  border-radius: var(--ps-radius-lg);
+  color: var(--ps-ink);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  gap: 10px;
+  list-style: none;
+  min-height: 44px;
+  padding: 0 var(--ps-space-4);
+  user-select: none;
+}
+
+.ps-details > summary:hover { background: var(--ps-surface-2); }
+.ps-details > summary::-webkit-details-marker { display: none; }
+
+.ps-details > summary::after {
+  border-bottom: 2px solid var(--ps-muted);
+  border-right: 2px solid var(--ps-muted);
+  content: "";
+  height: 7px;
+  margin: -4px 2px 0 auto;
+  transform: rotate(45deg);
+  transition: transform var(--ps-ease);
+  width: 7px;
+}
+
+.ps-details[open] > summary { border-radius: var(--ps-radius-lg) var(--ps-radius-lg) 0 0; }
+.ps-details[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+
+.ps-details > :not(summary) {
+  margin-left: var(--ps-space-4);
+  margin-right: var(--ps-space-4);
+}
+
+.ps-details > summary + * { margin-top: var(--ps-space-2); }
+.ps-details > :last-child { margin-bottom: var(--ps-space-4); }
+
+/* A small count or tag: "3 left", "new". */
+.ps-badge {
+  align-items: center;
+  background: var(--ps-surface-3);
+  border-radius: var(--ps-radius-round);
+  color: var(--ps-text);
+  display: inline-flex;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ps-weight-bold);
+  height: 20px;
+  line-height: 1;
+  padding: 0 7px;
+}
+
+.ps-badge--accent { background: var(--ps-accent-soft); color: var(--ps-accent-ink); }
+.ps-badge--success { background: var(--ps-success-soft); color: var(--ps-success); }
+.ps-badge--warning { background: var(--ps-warning-soft); color: var(--ps-warning); }
+.ps-badge--danger { background: var(--ps-danger-soft); color: var(--ps-danger); }
+
+/* How to play: a window over nearly the whole page, explaining the game.
+   <dialog class="ps-help"><h2>How to play Kakuro</h2> … </dialog>
+   playset.js adds the "?" button to the header, puts the title in a bar
+   with a close button, and closes it on Esc, the close button or a tap
+   outside. Inside: <p>, <h3>, <ul> / <ol>, and <b> for names of things. */
+.ps-help {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius-lg);
+  box-shadow: var(--ps-shadow-raised);
+  color: var(--ps-text);
+  display: none;
+  flex-direction: column;
+  height: min(100% - 24px, 820px);
+  height: min(100dvh - 24px, 820px);
+  margin: auto;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  width: min(100% - 24px, 640px);
+}
+
+.ps-help[open] {
+  animation: ps-help-in 160ms ease-out;
+  display: flex;
+}
+
+.ps-help::backdrop {
+  background: rgb(16 24 40 / 0.55);
+}
+
+@keyframes ps-help-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* The page behind stays put while the window is open. */
+html:has(.ps-help[open]) {
+  overflow: hidden;
+}
+
+.ps-help__bar {
+  align-items: center;
+  border-bottom: 1px solid var(--ps-line);
+  display: flex;
+  flex: none;
+  gap: var(--ps-space-2);
+  min-height: 52px;
+  padding: var(--ps-space-2) var(--ps-space-2) var(--ps-space-2) var(--ps-space-5);
+}
+
+.ps-help__bar > h2 {
+  color: var(--ps-ink);
+  flex: 1;
+  font-size: var(--ps-text-xl);
+  font-weight: var(--ps-weight-bold);
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* The close button: a plain × drawn as SVG, 36px like the header's buttons. */
+.ps-help__close,
+button.ps-help__close {
+  background: transparent;
+  border: 0;
+  border-radius: var(--ps-radius);
+  box-shadow: none;
+  color: var(--ps-muted);
+  flex: none;
+  height: 36px;
+  padding: 0;
+  width: 36px;
+}
+
+.ps-help__close svg {
+  height: 18px;
+  width: 18px;
+}
+
+.ps-help__close:hover:not(:disabled) {
+  background: var(--ps-surface-2);
+  color: var(--ps-ink);
+}
+
+.ps-help__body {
+  flex: 1;
+  font-size: var(--ps-text-md);
+  line-height: 1.6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ps-space-4) var(--ps-space-5) var(--ps-space-6);
+}
+
+.ps-help__body > :first-child { margin-top: 0; }
+.ps-help__body > :last-child { margin-bottom: 0; }
+
+.ps-help__body p {
+  margin: 0 0 var(--ps-space-3);
+}
+
+.ps-help__body h3 {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-weight: var(--ps-weight-bold);
+  letter-spacing: 0.06em;
+  margin: var(--ps-space-5) 0 var(--ps-space-2);
+  text-transform: uppercase;
+}
+
+.ps-help__body ul,
+.ps-help__body ol {
+  margin: 0 0 var(--ps-space-3);
+  padding-left: 1.3em;
+}
+
+.ps-help__body li + li {
+  margin-top: var(--ps-space-1);
+}
+
+.ps-help__body b {
+  color: var(--ps-ink);
+  font-weight: var(--ps-weight-bold);
+}
+
+@media (min-width: 720px) {
+  .ps-help__body { font-size: 15px; }
+}
+
+@media (max-width: 380px) {
+  .ps-help__bar { padding-left: var(--ps-space-4); }
+  .ps-help__body { padding-left: var(--ps-space-4); padding-right: var(--ps-space-4); }
+}
+
+/* ======================================================================
+   11. Lists and tables
+   ====================================================================== */
+
+/* Ranked answers: words found, best moves. */
+.ps-results {
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius-lg);
+  list-style: none;
+  margin: var(--ps-space-3) 0;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.ps-results > li {
+  align-items: center;
+  display: flex;
+  gap: var(--ps-space-2);
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 6px var(--ps-space-4);
+}
+
+.ps-results > li + li { border-top: 1px solid var(--ps-line); }
+.ps-results > li.is-best { background: var(--ps-accent-soft); color: var(--ps-ink); font-weight: var(--ps-weight-bold); }
+.ps-results > li:is(button, [tabindex]),
+.ps-results > li.is-clickable { cursor: pointer; }
+.ps-results > li.is-clickable:hover { background: var(--ps-surface-2); }
+
+.ps-results .ps-results__meta {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* Several short results in columns (word lists). */
+.ps-results--columns {
+  column-gap: var(--ps-space-4);
+  columns: 3;
+  padding: var(--ps-space-3) var(--ps-space-4);
+}
+
+.ps-results--columns > li { display: block; min-height: 0; padding: 2px 0; }
+.ps-results--columns > li + li { border-top: 0; }
+
+.ps-table {
+  border-collapse: collapse;
+  font-size: var(--ps-text-md);
+  width: 100%;
+}
+
+.ps-table th {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-weight: var(--ps-weight-bold);
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.ps-table th,
+.ps-table td {
+  border-bottom: 1px solid var(--ps-line);
+  padding: 8px var(--ps-space-2);
+}
+
+.ps-table tr:last-child td { border-bottom: 0; }
+
+.ps-table td.ps-num,
+.ps-table th.ps-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ps-table tr.is-best td { background: var(--ps-accent-soft); color: var(--ps-ink); font-weight: var(--ps-weight-bold); }
+.ps-table tr.is-best td:first-child { border-radius: var(--ps-radius-sm) 0 0 var(--ps-radius-sm); }
+.ps-table tr.is-best td:last-child { border-radius: 0 var(--ps-radius-sm) var(--ps-radius-sm) 0; }
+.ps-table tr.is-done td { color: var(--ps-faint); text-decoration: line-through; }
+
+/* ======================================================================
+   12. Game pieces: letter tiles, keys, grid cells, dots
+   ====================================================================== */
+
+/* A letter in a box: Wordle guesses, Bananagrams board, word finder.
+   Works on <div>, <span> or <input>. */
+.ps-tile {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 2px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius-sm);
+  color: var(--ps-ink);
+  display: inline-flex;
+  flex: none;
+  font-family: var(--ps-font);
+  font-size: calc(var(--ps-tile) * 0.48);
+  font-weight: 700;
+  height: var(--ps-tile);
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background-color var(--ps-ease), border-color var(--ps-ease), color var(--ps-ease);
+  user-select: none;
+  width: var(--ps-tile);
+}
+
+input.ps-tile {
+  caret-color: transparent;
+  cursor: pointer;
+  min-height: 0;
+}
+
+input.ps-tile:focus { background: var(--ps-accent-soft); border-color: var(--ps-accent); box-shadow: none; }
+
+.ps-tile.is-empty { border-color: var(--ps-line); color: var(--ps-faint); }
+.ps-tile.is-filled { border-color: var(--ps-muted); }
+.ps-tile.is-correct { background: var(--ps-success); border-color: var(--ps-success); color: var(--ps-on-color); }
+.ps-tile.is-present { background: var(--ps-warning); border-color: var(--ps-warning); color: var(--ps-on-color); }
+.ps-tile.is-absent { background: var(--ps-muted); border-color: var(--ps-muted); color: var(--ps-surface); }
+.ps-tile.is-suggested { background: var(--ps-accent-soft); border-color: var(--ps-accent); color: var(--ps-accent-ink); }
+.ps-tile.is-error { background: var(--ps-danger-soft); border-color: var(--ps-danger); color: var(--ps-danger); }
+
+.ps-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-tile-gap, 5px);
+}
+
+/* A wooden-tile look for physical letter games (Bananagrams). */
+.ps-tile--wood {
+  background: var(--ps-wood);
+  border: 1px solid var(--ps-wood-edge);
+  box-shadow: 0 2px 0 var(--ps-wood-edge);
+  color: var(--ps-wood-ink);
+}
+
+/* A letter on a line, for fill-in puzzles (Cryptogram, Hangman board). */
+.ps-blank {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ps-line-strong);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ps-ink);
+  font-size: var(--ps-text-xl);
+  font-weight: 700;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+  text-transform: uppercase;
+  width: 22px;
+}
+
+input.ps-blank { caret-color: transparent; cursor: pointer; }
+.ps-blank:focus { background: var(--ps-accent-soft); border-bottom-color: var(--ps-accent); box-shadow: none; outline: none; }
+.ps-blank.is-hint { color: var(--ps-accent); font-weight: 500; }
+.ps-blank.is-error { background: var(--ps-danger-soft); border-bottom-color: var(--ps-danger); color: var(--ps-danger); }
+
+/* A whole alphabet you can tap: Hangman letters, Cryptogram key.
+   <div class="ps-keys"><button class="ps-key">A<small>12%</small></button>... */
+.ps-keys {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(var(--ps-keys-cols, 7), 1fr);
+}
+
+.ps-key {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius);
+  box-shadow: var(--ps-shadow-sm);
+  color: var(--ps-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ps-text-xl);
+  font-weight: 700;
+  gap: 1px;
+  height: auto;
+  justify-content: center;
+  line-height: 1.1;
+  min-height: 46px;
+  padding: var(--ps-space-1) 0;
+  text-transform: uppercase;
+}
+
+.ps-key > small {
+  color: var(--ps-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ps-weight-medium);
+  text-transform: none;
+}
+
+.ps-key:hover { background: var(--ps-surface-2); }
+
+/* Already used: on the board, or tried and missed. */
+.ps-key.is-used {
+  background: var(--ps-surface-2);
+  border-color: var(--ps-line);
+  box-shadow: none;
+  color: var(--ps-faint);
+  cursor: default;
+}
+
+.ps-key.is-crossed {
+  background: var(--ps-surface-2);
+  border-color: var(--ps-line);
+  box-shadow: none;
+  color: var(--ps-faint);
+  text-decoration: line-through;
+}
+
+/* The app's advice: one key at a time. */
+.ps-key.is-suggested {
+  background: var(--ps-accent);
+  border-color: var(--ps-accent);
+  color: var(--ps-accent-text);
+}
+
+.ps-key.is-suggested > small { color: inherit; opacity: 0.85; }
+
+/* A square of a puzzle grid: Skyscrapers, Pathfinder, Criss-Cross, Calendar.
+   <div class="ps-grid" style="--ps-cols: 5"> <div class="ps-cell">3</div> ... */
+.ps-grid {
+  display: grid;
+  gap: var(--ps-grid-gap, 3px);
+  grid-template-columns: repeat(var(--ps-cols, 5), var(--ps-cell));
+  justify-content: center;
+}
+
+.ps-cell {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius-sm);
+  box-shadow: none;
+  color: var(--ps-ink);
+  display: flex;
+  font-size: calc(var(--ps-cell) * 0.48);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ps-weight-bold);
+  height: var(--ps-cell);
+  justify-content: center;
+  padding: 0;
+  text-align: center;
+  transition: background-color var(--ps-ease), box-shadow var(--ps-ease);
+  width: var(--ps-cell);
+}
+
+input.ps-cell { min-height: 0; }
+.ps-cell:is(button, input, [tabindex]) { cursor: pointer; }
+.ps-cell:is(button, [tabindex]):hover { background: var(--ps-surface-2); }
+
+.ps-cell.is-blocked { background: var(--ps-piece-dark); border-color: var(--ps-piece-dark); }
+.ps-cell.is-given { background: var(--ps-surface-3); border-color: var(--ps-surface-3); }
+.ps-cell.is-solved { color: var(--ps-accent); font-weight: 500; }
+.ps-cell.is-suggested { background: var(--ps-accent-soft); border-color: var(--ps-accent); }
+.ps-cell.is-selected { border-color: var(--ps-accent); box-shadow: inset 0 0 0 1px var(--ps-accent); }
+.ps-cell.is-error { background: var(--ps-danger-soft); border-color: var(--ps-danger); color: var(--ps-danger); }
+.ps-cell.is-clue { background: transparent; border-color: transparent; color: var(--ps-muted); font-size: calc(var(--ps-cell) * 0.38); }
+
+/* A round piece or marker. Set --ps-dot to a piece color. */
+.ps-dot {
+  background: var(--ps-dot, var(--ps-piece-dark));
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  display: inline-block;
+  flex: none;
+  height: var(--ps-dot-size, 20px);
+  width: var(--ps-dot-size, 20px);
+}
+
+.ps-dot--hollow {
+  background: transparent;
+  border: 3px solid var(--ps-dot, var(--ps-piece-dark));
+  box-shadow: none;
+}
+
+.ps-dot--red { --ps-dot: var(--ps-piece-red); }
+.ps-dot--orange { --ps-dot: var(--ps-piece-orange); }
+.ps-dot--yellow { --ps-dot: var(--ps-piece-yellow); }
+.ps-dot--lime { --ps-dot: var(--ps-piece-lime); }
+.ps-dot--green { --ps-dot: var(--ps-piece-green); }
+.ps-dot--teal { --ps-dot: var(--ps-piece-teal); }
+.ps-dot--blue { --ps-dot: var(--ps-piece-blue); }
+.ps-dot--purple { --ps-dot: var(--ps-piece-purple); }
+.ps-dot--pink { --ps-dot: var(--ps-piece-pink); }
+.ps-dot--light { --ps-dot: var(--ps-piece-light); box-shadow: inset 0 0 0 1px var(--ps-line-strong); }
+
+/* A piece's states, for two-player boards. The ring sits just outside the piece, with a
+   gap in the color behind it: set --ps-ring-gap when the board isn't --ps-surface. */
+.ps-dot.is-suggested { box-shadow: 0 0 0 2px var(--ps-ring-gap, var(--ps-surface)), 0 0 0 4px var(--ps-accent); }
+.ps-dot.is-won { box-shadow: 0 0 0 2px var(--ps-ring-gap, var(--ps-surface)), 0 0 0 4px var(--ps-success); }
+
+/* Where a piece would go: a faint copy of it. With .is-suggested, the move the app suggests. */
+.ps-dot--ghost {
+  background: color-mix(in srgb, var(--ps-dot, var(--ps-piece-dark)) 38%, transparent);
+  box-shadow: none;
+}
+
+/* Whose turn it is, above a two-player board: <p class="ps-turn"><span class="ps-dot ps-dot--red"></span>Red to move</p>.
+   .is-over when the game has ended: "Red wins!" or "It's a draw." */
+.ps-turn {
+  align-items: center;
+  color: var(--ps-ink);
+  display: flex;
+  font-size: var(--ps-text-xl);
+  font-weight: var(--ps-weight-medium);
+  gap: 8px;
+  justify-content: center;
+  margin: 0 0 var(--ps-space-4);
+  min-height: 28px;
+  text-align: center;
+}
+
+.ps-turn > .ps-dot { --ps-dot-size: 18px; }
+.ps-turn.is-over { color: var(--ps-success); font-weight: var(--ps-weight-bold); }
+
+/* The board area: a soft sunken tray that frames a game board. */
+.ps-board {
+  background: var(--ps-surface-2);
+  border-radius: var(--ps-radius-lg);
+  display: flex;
+  justify-content: center;
+  margin: var(--ps-space-3) 0;
+  padding: var(--ps-space-4);
+}
+
+/* ======================================================================
+   13. Thinking orb (an AI, a solver, anything that "thinks")
+   ====================================================================== */
+
+.ps-orb {
+  background: var(--ps-surface-3);
+  border-radius: 50%;
+  flex: none;
+  height: 36px;
+  overflow: hidden;
+  position: relative;
+  transition: background-color 0.6s ease, transform 0.6s ease;
+  width: 36px;
+}
+
+.ps-orb::before {
+  animation: ps-spin 3s linear infinite paused;
+  background: conic-gradient(from 0deg, var(--ps-accent), var(--ps-accent-press), var(--ps-accent-hover), var(--ps-accent));
+  border-radius: 50%;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 0.6s ease;
+}
+
+.ps-orb.is-active {
+  animation: ps-pulse 3s ease-in-out infinite;
+  background: var(--ps-accent);
+}
+
+.ps-orb.is-active::before {
+  animation-play-state: running;
+  opacity: 0.6;
+}
+
+@keyframes ps-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-orb.is-active,
+  .ps-orb::before,
+  .ps-status.is-busy::before,
+  .ps-status-bar.is-busy,
+  .ps-help[open] { animation: none; }
+  :where(*), :where(*)::before, :where(*)::after { transition-duration: 0s !important; }
+}
+
+/* ======================================================================
+   14. Games: who plays each side, scores, facts, two-tap buttons, flying pieces
+   ====================================================================== */
+
+/* ======================================================================
+   14.1 Players: who plays each side
+   ====================================================================== */
+
+/* Who plays each side, drawn with the system's own parts: "P1", Manual (a person plays that side),
+   then Low, Mid and High under an "AI" label, and an orb that turns while that side
+   thinks. The sizes match the bar's. Playset.seats() draws it.
+
+   <div class="ps-seats">
+     <div class="ps-seat">
+       <span class="ps-seat__who">P1</span>
+       <div class="ps-segmented ps-seat__manual">…Manual…</div>
+       <div class="ps-seat__levels"><span class="ps-seat__label">AI</span>
+         <div class="ps-segmented">…Low Mid High…</div></div>
+       <span class="ps-orb"></span>
+     </div>
+   </div> */
+.ps-seats {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-2);
+  margin: var(--ps-space-3) 0;
+  padding-top: 18px; /* room for the label over the first row's levels */
+  user-select: none;
+}
+
+.ps-seat {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.ps-seat__who {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+  min-width: 20px;
+}
+
+.ps-seat .ps-segmented { padding: 2px; }
+
+.ps-seat .ps-segmented > button {
+  border-radius: calc(var(--ps-radius) - 2px);
+  font-size: 14px;
+  font-weight: 500;
+  height: 30px;
+  padding: 0 8px;
+}
+
+/* Manual is a different kind of choice from the efforts, not a lesser one, so it
+   stands apart as an outline. */
+.ps-seat__manual {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--ps-line-strong);
+}
+
+.ps-seat__levels { position: relative; }
+
+.ps-seat__label {
+  align-items: center;
+  bottom: calc(100% + 3px);
+  color: var(--ps-muted);
+  display: flex;
+  font-size: 11px;
+  font-weight: var(--ps-weight-bold);
+  gap: 6px;
+  left: 4px;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  position: absolute;
+  right: 4px;
+}
+
+.ps-seat__label::before,
+.ps-seat__label::after {
+  border-top: 1px solid var(--ps-line-strong);
+  content: "";
+  flex: 1;
+}
+
+.ps-seat + .ps-seat .ps-seat__label { display: none; }
+
+.ps-seat > .ps-orb { height: 28px; margin-left: 4px; width: 28px; }
+
+/* ======================================================================
+   14.2 Scores: a meter per side
+   ====================================================================== */
+
+/* Name and score on one line, a bar in the player's color below, and an
+   optional striped piece after it for what they'll score next. A line of
+   small facts can follow. .is-turn marks the side to move.
+
+   <div class="ps-score is-turn" style="--ps-dot: var(--ps-piece-blue)">
+     <span class="ps-dot"></span><b>P1</b><span class="ps-score__value">12 / 20</span>
+     <div class="ps-score__bar"><span style="width: 60%"></span><span class="is-next" style="width: 10%"></span></div>
+     <small>8 tiles · 14 troops · +4 next turn</small>
+   </div> */
+.ps-scores {
+  display: grid;
+  gap: var(--ps-space-3);
+  margin: var(--ps-space-3) 0;
+}
+
+.ps-score {
+  align-items: center;
+  column-gap: var(--ps-space-2);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  row-gap: 6px;
+}
+
+.ps-score > .ps-dot { --ps-dot-size: 14px; }
+.ps-score > b { color: var(--ps-text); font-size: var(--ps-text-md); font-weight: var(--ps-weight-medium); }
+.ps-score.is-turn > b { color: var(--ps-ink); font-weight: var(--ps-weight-bold); }
+
+.ps-score__value {
+  color: var(--ps-text);
+  font-size: var(--ps-text-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ps-weight-medium);
+}
+
+.ps-score__bar {
+  background: var(--ps-surface-3);
+  border-radius: var(--ps-radius-round);
+  display: flex;
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+}
+
+.ps-score__bar > span {
+  background: var(--ps-dot, var(--ps-accent));
+  flex: none;
+  transition: width 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ps-score__bar > .is-next {
+  background: repeating-linear-gradient(-45deg, var(--ps-dot, var(--ps-accent)) 0 3px, transparent 3px 6px);
+  opacity: 0.55;
+}
+
+.ps-score > small {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-variant-numeric: tabular-nums;
+  grid-column: 1 / -1;
+}
+
+/* ======================================================================
+   14.3 Facts: round, moves left, and so on
+   ====================================================================== */
+
+/* A centered line of small labeled numbers under the turn line.
+   <dl class="ps-facts"><div><dt>Round</dt><dd>3 / 30</dd></div>…</dl> */
+.ps-facts {
+  color: var(--ps-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--ps-text-sm);
+  gap: var(--ps-space-1) var(--ps-space-4);
+  justify-content: center;
+  margin: calc(-1 * var(--ps-space-2)) 0 var(--ps-space-3);
+  min-height: 19px;
+}
+
+.ps-facts > div { display: flex; gap: 5px; }
+.ps-facts dt, .ps-facts dd { margin: 0; }
+.ps-facts dd { color: var(--ps-ink); font-variant-numeric: tabular-nums; font-weight: var(--ps-weight-medium); }
+.ps-facts .is-used dd { color: var(--ps-faint); text-decoration: line-through; }
+
+/* ======================================================================
+   14.4 Two-tap buttons
+   ====================================================================== */
+
+/* Playset.confirm(button, ...) asks for a second tap before something that
+   throws work away, such as starting over mid-game; while it waits the
+   button says so in the danger color. No pop-up window. */
+.ps-confirming,
+.ps-confirming.ps-btn--primary,
+.ps-confirming:hover:not(:disabled),
+.ps-confirming.ps-btn--primary:hover:not(:disabled) {
+  background: var(--ps-danger-soft);
+  border-color: var(--ps-danger);
+  color: var(--ps-danger);
+}
+
+/* ======================================================================
+   14.5 Movement on the board
+   ====================================================================== */
+
+/* A piece in flight from one square to another (Playset.fly): a dot in the
+   player's color with a number on it. */
+.ps-flyer {
+  align-items: center;
+  background: var(--ps-dot, var(--ps-piece-dark));
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ps-surface), var(--ps-shadow-raised);
+  color: var(--ps-on-color);
+  display: flex;
+  font-size: var(--ps-text-sm);
+  font-weight: var(--ps-weight-bold);
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-score__bar > span { transition: none; }
+}
+/* ======================================================================
+   15. Gallery: a grid of picture cards (a list of games, levels or puzzles)
+   ====================================================================== */
+
+.ps-gallery {
+  display: grid;
+  gap: var(--ps-space-5) var(--ps-space-4);
+  grid-template-columns: repeat(2, 1fr);
+  user-select: none;
+}
+
+.ps-gallery__item {
+  border-radius: var(--ps-radius);
+  color: var(--ps-ink);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  gap: 8px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ps-gallery__item > img {
+  aspect-ratio: var(--ps-gallery-ratio, 4 / 5);
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius);
+  box-shadow: var(--ps-shadow-sm);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  transition: border-color var(--ps-ease);
+  width: 100%;
+}
+
+.ps-gallery__item:hover { color: var(--ps-accent); }
+
+/* Pointing at a card just darkens its frame and tints its name: no movement. */
+.ps-gallery__item:hover > img { border-color: var(--ps-line-strong); }
+.ps-gallery__item:active > img { border-color: var(--ps-accent-line); }
+
+.ps-gallery__item:focus-visible { outline: none; }
+.ps-gallery__item:focus-visible > img { outline: 2px solid var(--ps-accent); outline-offset: 3px; }
+
+.ps-gallery__item > small {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-weight: 400;
+  line-height: 1.35;
+  margin-top: -6px;
+}
+
+/* ======================================================================
+   16. Phones
+   ====================================================================== */
+
+@media (max-width: 380px) {
+  .ps-header > h1 { font-size: 20px; }
+  .ps-results--columns { columns: 2; }
+}
+
+/* ======================================================================
+   17. Larger screens
+   Phones get exactly the layout above: nothing here applies below 720px.
+   From a small tablet up the app column grows with the screen. Everything
+   in .ps-container is scaled with zoom, so boards, tiles, text and targets
+   keep the proportions they were tuned to. Each step needs both width and
+   height, so a board never outgrows a short laptop window.
+   ====================================================================== */
+
+:root {
+  --ps-zoom: 1;                /* how much the app column is scaled */
+  --ps-gutter: var(--ps-space-7); /* space between panes, before zoom */
+}
+
+@media (min-width: 720px) and (min-height: 600px) { :root { --ps-zoom: 1.15; } }
+@media (min-width: 1024px) and (min-height: 720px) { :root { --ps-zoom: 1.25; } }
+@media (min-width: 1280px) and (min-height: 800px) { :root { --ps-zoom: 1.4; } }
+@media (min-width: 1600px) and (min-height: 940px) { :root { --ps-zoom: 1.5; } }
+@media (min-width: 2400px) and (min-height: 1300px) { :root { --ps-zoom: 1.75; } }
+
+.ps-app > .ps-container {
+  zoom: var(--ps-zoom);
+}
+
+@media (min-width: 720px) and (min-height: 600px) {
+  .ps-header { min-height: 56px; }
+  .ps-header > h1 { font-size: 24px; }
+}
+
+/* Two panes. Opt in with <div class="container ps-panes"> holding two
+   <div class="ps-pane">. On phones and narrow tablets a pane is
+   display: contents, so the page is the same single column it always was.
+   From 960px the panes sit side by side, each one app column wide. To let
+   a pane grow when there's room (a long list of results, say), set
+   --ps-pane-1 or --ps-pane-2 on the container to its widest width. */
+.ps-pane { display: contents; }
+
+@media (min-width: 960px) {
+  .ps-app > .ps-container.ps-panes {
+    align-items: start;
+    column-gap: var(--ps-gutter);
+    display: grid;
+    grid-template-columns:
+      minmax(var(--ps-width), var(--ps-pane-1, var(--ps-width)))
+      minmax(var(--ps-width), var(--ps-pane-2, var(--ps-width)));
+    justify-content: center;
+    max-width: none;
+    padding-left: var(--ps-space-4);
+    padding-right: var(--ps-space-4);
+    width: auto;
+  }
+
+  /* Until the second pane has something to show (results not in yet),
+     the first one stays centered on its own. */
+  .ps-app > .ps-container.ps-panes:not(:has(> .ps-pane + .ps-pane > :not([hidden]))) {
+    grid-template-columns: minmax(var(--ps-width), var(--ps-pane-1, var(--ps-width)));
+  }
+
+  .ps-panes > .ps-pane { display: block; min-width: 0; }
+  .ps-panes > .ps-pane > :first-child { margin-top: 0; }
+
+  /* A short pane beside a tall board: center it on the board. */
+  .ps-panes > .ps-pane--middle { align-self: center; }
+
+  /* Keep the board in view while the other pane scrolls. */
+  .ps-panes > .ps-pane--sticky { position: sticky; top: var(--ps-space-5); }
+}

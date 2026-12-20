@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-ps-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#28343f" />
+    <title>Tic-Tac-Toe: a Playset example</title>
+    <script>try{document.documentElement.dataset.psTheme=localStorage.getItem("ps-theme")||"auto"}catch(e){}</script>
+    <link rel="stylesheet" href="../playset.css" />
+    <style>
+      /* The board is the game's own; everything around it is Playset's. */
+      .board {
+        --ps-ring-gap: var(--ps-surface-3);
+        aspect-ratio: 1;
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 0 auto;
+        max-width: 300px;
+        width: 100%;
+      }
+
+      .square {
+        align-items: center;
+        background: var(--ps-surface);
+        border-radius: var(--ps-radius);
+        box-shadow: var(--ps-shadow-sm);
+        display: flex;
+        justify-content: center;
+      }
+
+      .square:not(:disabled):hover { background: var(--ps-surface-2); }
+      .square .ps-dot { --ps-dot-size: 56%; }
+    </style>
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <a class="ps-home" href="../index.html" aria-label="Playset"></a>
+        <h1>Tic-Tac-Toe</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Tic-Tac-Toe</h2>
+            <p>Two players take turns putting their pieces on a 3 by 3 board. Blue goes first.</p>
+            <h3>The goal</h3>
+            <p>Get three of your pieces in a row: across, down or corner to corner.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>The middle square is in the most lines.</li>
+              <li>If both players play well, every game is a draw.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+
+      <div class="ps-container ps-panes">
+        <div class="ps-pane ps-pane--sticky">
+          <p class="ps-turn" id="turn" aria-live="polite"></p>
+          <div class="ps-board"><div class="board" id="board"></div></div>
+          <p class="ps-hint ps-center" id="hint"></p>
+        </div>
+        <div class="ps-pane ps-pane--middle">
+          <ps-seats id="seats" sides="Blue,Orange" value="manual,medium"></ps-seats>
+          <div class="ps-row">
+            <span class="ps-label">Speed</span>
+            <ps-choice id="speed" label="Speed" value="Normal"><option>Normal</option><option>Fast</option><option>Instant</option></ps-choice>
+          </div>
+          <div class="ps-row">
+            <ps-confirm id="again" again="Tap again to start over"><button type="button">New game</button></ps-confirm>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../playset.js"></script>
+    <script>
+      const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+      const COLORS = ["blue", "orange"];
+      const NAMES = ["Blue", "Orange"];
+      const $ = (id) => document.getElementById(id);
+
+      let board = Array(9).fill(null);   // null, 0 or 1
+      let turn = 0;
+      let thinkingTimer = null;
+
+      const winner = (b) => {
+        for (const line of LINES) if (b[line[0]] !== null && line.every((i) => b[i] === b[line[0]])) return { side: b[line[0]], line };
+        return null;
+      };
+      const full = (b) => b.every((x) => x !== null);
+
+      // The AI: a full search at High, a shallow one at Mid, and some luck at Low.
+      function score(b, side, depth) {
+        const w = winner(b);
+        if (w) return w.side === side ? 10 - depth : depth - 10;
+        if (full(b)) return 0;
+        const mover = depth % 2 === 0 ? side : 1 - side;
+        let best = mover === side ? -Infinity : Infinity;
+        for (let i = 0; i < 9; i++) if (b[i] === null) {
+          b[i] = mover;
+          const s = score(b, side, depth + 1);
+          b[i] = null;
+          best = mover === side ? Math.max(best, s) : Math.min(best, s);
+        }
+        return best;
+      }
+      function aiMove(level) {
+        const open = board.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0);
+        if (level === "low" && Math.random() < 0.6) return open[Math.floor(Math.random() * open.length)];
+        let best = -Infinity, picks = [];
+        for (const i of open) {
+          board[i] = turn;
+          const s = level === "medium" && open.length > 6 ? 0 : score(board, turn, 1);
+          board[i] = null;
+          if (s > best) { best = s; picks = [i]; } else if (s === best) picks.push(i);
+        }
+        return picks[Math.floor(Math.random() * picks.length)];
+      }
+
+      function draw() {
+        const w = winner(board);
+        const over = !!w || full(board);
+        const seat = $("seats").value[turn];
+        $("board").innerHTML = board.map((x, i) => {
+          const piece = x === null ? "" : `<span class="ps-dot ps-dot--${COLORS[x]}${w && w.line.includes(i) ? " is-won" : ""}"></span>`;
+          const label = x === null ? `Empty square ${i + 1}` : `${NAMES[x]} on square ${i + 1}`;
+          return `<button type="button" class="ps-plain square" data-i="${i}" aria-label="${label}"${x !== null || over || seat !== "manual" ? " disabled" : ""}>${piece}</button>`;
+        }).join("");
+        const t = $("turn");
+        t.classList.toggle("is-over", over);
+        t.innerHTML = w ? `<span class="ps-dot ps-dot--${COLORS[w.side]}"></span>${NAMES[w.side]} wins!`
+          : over ? "It's a draw."
+          : `<span class="ps-dot ps-dot--${COLORS[turn]}"></span>${NAMES[turn]} to move`;
+        $("hint").textContent = over ? "Tap New game to play again." : seat === "manual" ? "Tap a square." : "";
+        $("again").shouldAsk = () => !over && board.some((x) => x !== null);
+        think();
+      }
+
+      function play(i) {
+        board[i] = turn;
+        turn = 1 - turn;
+        draw();
+      }
+
+      // When the side to move is an AI, its orb turns while it "thinks".
+      function think() {
+        clearTimeout(thinkingTimer);
+        const seats = $("seats");
+        const level = seats.value[turn];
+        if (level === "manual" || winner(board) || full(board)) { seats.thinking(-1); return; }
+        seats.thinking(turn);
+        const ms = { Normal: 600, Fast: 200, Instant: 0 }[$("speed").value] ?? 600;
+        thinkingTimer = setTimeout(() => play(aiMove(level)), ms);
+      }
+
+      $("board").addEventListener("click", (e) => {
+        const sq = e.target.closest(".square");
+        if (sq && !sq.disabled) play(+sq.dataset.i);
+      });
+      $("seats").addEventListener("change", draw);
+      $("again").addEventListener("confirm", () => {
+        board = Array(9).fill(null);
+        turn = 0;
+        draw();
+      });
+
+      draw();
+    </script>
+  </body>
+</html>

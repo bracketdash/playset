@@ -1,0 +1,62 @@
+{
+  "name": "playset",
+  "version": "0.1.0",
+  "description": "A calm, phone-first UI kit for games and puzzles on the web: one stylesheet, a few custom elements, light and dark. No build step, no dependencies.",
+  "keywords": [
+    "css",
+    "ui-kit",
+    "design-system",
+    "web-components",
+    "custom-elements",
+    "games",
+    "puzzles",
+    "board-games",
+    "dark-mode",
+    "no-build"
+  ],
+  "homepage": "https://github.com/bracketdash/playset#readme",
+  "bugs": "https://github.com/bracketdash/playset/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bracketdash/playset.git"
+  },
+  "license": "MIT",
+  "author": "Michael Hatch",
+  "main": "playset.js",
+  "module": "playset.mjs",
+  "types": "playset.d.ts",
+  "style": "playset.css",
+  "unpkg": "playset.js",
+  "jsdelivr": "playset.js",
+  "customElements": "custom-elements.json",
+  "exports": {
+    ".": {
+      "types": "./playset.d.ts",
+      "import": "./playset.mjs",
+      "require": "./playset.js"
+    },
+    "./playset.css": "./playset.css",
+    "./css": "./playset.css",
+    "./playset.js": "./playset.js",
+    "./custom-elements.json": "./custom-elements.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "playset.css",
+    "playset.js",
+    "playset.mjs",
+    "playset.d.ts",
+    "custom-elements.json",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "playset.js",
+    "playset.mjs",
+    "*.css"
+  ],
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "test:node": "node --test tests/node.test.mjs",
+    "start": "node tools/serve.mjs"
+  }
+}

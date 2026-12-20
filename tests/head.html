@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-ps-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Playset tests: loaded in head</title>
+    <link rel="stylesheet" href="../playset.css" />
+    <!-- Loaded in <head> without defer: the elements below are parsed after it. -->
+    <script src="../playset.js"></script>
+  </head>
+  <body>
+    <div id="log">Running…</div>
+    <ps-choice id="choice" value="b"><option value="a">A</option><option value="b">B</option></ps-choice>
+    <ps-confirm id="confirm"><button type="button">Go</button></ps-confirm>
+    <ps-help id="help"><h2>How to play</h2><p>Body.</p></ps-help>
+    <ps-seats id="seats" value="low,manual"></ps-seats>
+    <script>
+      const results = { passed: 0, failed: 0, failures: [] };
+      const check = (name, ok) => { if (ok) results.passed++; else { results.failed++; results.failures.push("head: " + name); } };
+      const $ = (s) => document.querySelector(s);
+      // Before the page has finished: elements with no children of their own are ready.
+      check("seats set up as soon as they're parsed", $("#seats").value.join() === "low,manual" && !!$("#seats .ps-seat"));
+      document.addEventListener("DOMContentLoaded", () => {
+        check("choice set up once its options were parsed", $("#choice").value === "b" && $("#choice").querySelectorAll('[role="radio"]').length === 2);
+        check("confirm found its button", !!$("#confirm").button);
+        check("help built its window", !!$("#help").dialog && $("#help").button.getAttribute("aria-label") === "How to play");
+        document.getElementById("log").textContent = `${results.passed} passed, ${results.failed} failed\n` + results.failures.join("\n");
+        window.testResults = results;
+      });
+    </script>
+  </body>
+</html>

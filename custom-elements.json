@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "README.md",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "playset.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "PsThemeToggle",
+          "tagName": "ps-theme-toggle",
+          "customElement": true,
+          "description": "A light / dark switch, saved in the browser.",
+          "attributes": [
+            { "name": "storage-key", "type": { "text": "string" }, "default": "\"ps-theme\"", "description": "Where the choice is saved in localStorage." }
+          ],
+          "members": [
+            { "kind": "field", "name": "button", "type": { "text": "HTMLButtonElement" }, "readonly": true }
+          ],
+          "events": [
+            { "name": "change", "type": { "text": "CustomEvent<{ theme: string, dark: boolean }>" }, "description": "The theme was switched." }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "PsHelp",
+          "tagName": "ps-help",
+          "customElement": true,
+          "description": "A \"?\" button that opens its contents (an <h2> title first) in a window.",
+          "attributes": [
+            { "name": "label", "type": { "text": "string" }, "description": "The button's name. Without it, a title starting \"How to play\" gives \"How to play\", any other \"Help\"." }
+          ],
+          "members": [
+            { "kind": "method", "name": "open" },
+            { "kind": "method", "name": "close" },
+            { "kind": "field", "name": "dialog", "type": { "text": "HTMLDialogElement | null" }, "readonly": true },
+            { "kind": "field", "name": "button", "type": { "text": "HTMLButtonElement" }, "readonly": true }
+          ],
+          "events": [
+            { "name": "open", "type": { "text": "CustomEvent" } },
+            { "name": "close", "type": { "text": "CustomEvent" } }
+          ],
+          "slots": [
+            { "name": "", "description": "The window's contents: an <h2> title, then <p>, <h3>, <ul> and so on." }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "PsChoice",
+          "tagName": "ps-choice",
+          "customElement": true,
+          "description": "A row of <option>s, one picked: a segmented radio group with arrow keys.",
+          "attributes": [
+            { "name": "label", "type": { "text": "string" }, "description": "The group's accessible name." },
+            { "name": "value", "type": { "text": "string" }, "description": "The picked option's value.", "fieldName": "value" }
+          ],
+          "members": [
+            { "kind": "field", "name": "value", "type": { "text": "string" }, "attribute": "value" }
+          ],
+          "events": [
+            { "name": "change", "type": { "text": "CustomEvent<{ value: string }>" }, "description": "A person picked an option." }
+          ],
+          "slots": [
+            { "name": "", "description": "<option value=\"…\"> elements, one per choice; disabled ones can't be picked." }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "PsConfirm",
+          "tagName": "ps-confirm",
+          "customElement": true,
+          "description": "Asks for a second tap before the button inside it acts.",
+          "attributes": [
+            { "name": "again", "type": { "text": "string" }, "default": "\"Tap again to be sure\"", "description": "What the button says while it waits for the second tap." },
+            { "name": "ms", "type": { "text": "number" }, "default": "4000", "description": "How long it waits." }
+          ],
+          "members": [
+            { "kind": "field", "name": "shouldAsk", "type": { "text": "(() => boolean) | null" }, "description": "When it returns false (nothing to lose), one tap confirms." },
+            { "kind": "method", "name": "reset" },
+            { "kind": "field", "name": "button", "type": { "text": "HTMLButtonElement" }, "readonly": true }
+          ],
+          "events": [
+            { "name": "confirm", "type": { "text": "CustomEvent" }, "description": "The second tap (or the only one, when shouldAsk says so)." }
+          ],
+          "slots": [
+            { "name": "", "description": "One <button>." }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "PsSeats",
+          "tagName": "ps-seats",
+          "customElement": true,
+          "description": "Who plays each side: a person, or an AI at Low, Mid or High, with an orb per side.",
+          "attributes": [
+            { "name": "sides", "type": { "text": "string" }, "default": "\"P1,P2\"", "description": "Comma-separated side names; the first moves first." },
+            { "name": "value", "type": { "text": "string" }, "description": "Comma-separated, per side: \"manual\" or a level id." },
+            { "name": "levels", "type": { "text": "string" }, "default": "\"low:Low,medium:Mid,high:High\"", "description": "Comma-separated id:name pairs." },
+            { "name": "manual", "type": { "text": "string" }, "default": "\"Manual\"" },
+            { "name": "label", "type": { "text": "string" }, "default": "\"AI\"" }
+          ],
+          "members": [
+            { "kind": "field", "name": "value", "type": { "text": "string[]" } },
+            { "kind": "method", "name": "thinking", "parameters": [{ "name": "side", "type": { "text": "number" } }], "description": "Turn that side's orb; -1 stops it." }
+          ],
+          "events": [
+            { "name": "change", "type": { "text": "CustomEvent<{ side: number, value: string, values: string[] }>" } }
+          ]
+        }
+      ],
+      "exports": [
+        { "kind": "custom-element-definition", "name": "ps-theme-toggle", "declaration": { "name": "PsThemeToggle", "module": "playset.js" } },
+        { "kind": "custom-element-definition", "name": "ps-help", "declaration": { "name": "PsHelp", "module": "playset.js" } },
+        { "kind": "custom-element-definition", "name": "ps-choice", "declaration": { "name": "PsChoice", "module": "playset.js" } },
+        { "kind": "custom-element-definition", "name": "ps-confirm", "declaration": { "name": "PsConfirm", "module": "playset.js" } },
+        { "kind": "custom-element-definition", "name": "ps-seats", "declaration": { "name": "PsSeats", "module": "playset.js" } }
+      ]
+    }
+  ]
+}
