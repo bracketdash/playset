@@ -430,6 +430,20 @@
           frame.remove();
           style.remove();
         }
+        {
+          // A switch on its own after a label's text, outside a .ps-options list, sits level with the words.
+          const row = document.createElement("div");
+          row.className = "ps-row";
+          row.innerHTML = '<label>Show the best move <span class="ps-switch"><input type="checkbox"></span></label>';
+          $("#stage").append(row);
+          const words = document.createRange();
+          words.selectNodeContents(row.querySelector("label").firstChild);
+          const t = words.getBoundingClientRect();
+          const q = row.querySelector("input").getBoundingClientRect();
+          const off = (q.top + q.bottom) / 2 - (t.top + t.bottom) / 2;
+          check("css: a switch after a label's text is level with it", Math.abs(off) <= 1.5, off);
+          row.remove();
+        }
       }
 
       run()

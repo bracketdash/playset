@@ -4,6 +4,10 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **A switch after a label's text sits level with it.** `<label>Text <span class="ps-switch"><input type="checkbox"></span></label>` outside a `.ps-options` list put the switch about 6px above the middle of the words. The switch now takes one line's height and centers in it, at any font size.
+
 ## [1.1.1] - 2026-12-20
 
 ### Fixed

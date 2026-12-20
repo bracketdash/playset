@@ -1206,6 +1206,14 @@
     gap: 10px;
     user-select: none;
   }
+  /* The switch alone after a label's text: <label>Show the odds <span class="ps-switch"><input
+   type="checkbox"></span></label>. With no text of its own it would sit on the baseline, above
+   the middle of the words, so it takes one line's height and centers in it. */
+  :not(label).ps-switch {
+    font-size: inherit;
+    height: 1lh;
+    vertical-align: top;
+  }
 
   .ps-switch > input {
     appearance: none;
