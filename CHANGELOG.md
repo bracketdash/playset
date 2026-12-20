@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
 ### Added
 
 - **A system mode for `<ps-theme-toggle>`**: it now moves through light, dark and system (follow the device), which is where everyone starts. Its icon shows the mode (a sun, a moon or a screen; `Playset.icons.monitor` is new), and `Playset.theme.next()` says which mode a tap moves to.
@@ -55,7 +57,8 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bracketdash/playset/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/bracketdash/playset/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/bracketdash/playset/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/bracketdash/playset/compare/v1.0.0...v1.0.1
