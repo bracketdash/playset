@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-20
+
 ### Fixed
 
 - **A switch after a label's text sits level with it.** `<label>Text <span class="ps-switch"><input type="checkbox"></span></label>` outside a `.ps-options` list put the switch about 6px above the middle of the words. The switch now takes one line's height and centers in it, at any font size.
@@ -67,7 +69,8 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/bracketdash/playset/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/bracketdash/playset/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/bracketdash/playset/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/bracketdash/playset/compare/v1.0.2...v1.0.3
