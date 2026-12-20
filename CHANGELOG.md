@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-20
+
 ### Fixed
 
 - `npm install github:bracketdash/playset` works again. In 1.0.0 the root package listed the words plugin as a workspace, which made npm try to build the package after cloning it, and fail.
@@ -26,5 +28,6 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/bracketdash/playset/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/bracketdash/playset/releases/tag/v1.0.0
