@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20
+
 The first release.
 
 ### Added
@@ -19,3 +21,6 @@ The first release.
 - A custom elements manifest generated from the source, and typings made from it for JSX (React, Preact, Solid), Vue and Svelte (`playset/types/jsx`, `/vue`, `/svelte`).
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
+
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/bracketdash/playset/releases/tag/v1.0.0
