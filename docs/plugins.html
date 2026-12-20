@@ -119,7 +119,7 @@
           <pre><code>// app.js
 const deck = Playset.random.shuffle([...cards]);
 Playset.has(&quot;utils&quot;); // true
-Playset.plugins.utils.version; // &quot;1.0.2&quot;
+Playset.plugins.utils.version; // &quot;1.0.3&quot;
 </code></pre>
           <p>With a bundler, import the plugin and it installs itself:</p>
           <pre><code>import Playset from &quot;playset&quot;;
@@ -135,7 +135,7 @@ Playset.random.pick([&quot;heads&quot;, &quot;tails&quot;]);
           </p>
           <pre><code>const confetti = {
   name: &quot;confetti&quot;,
-  version: &quot;1.0.2&quot;,
+  version: &quot;1.0.3&quot;,
   requires: [&quot;utils&quot;], // optional: plugins that must be installed first
   install(Playset, options) {
     const colors = (options &amp;&amp; options.colors) || [&quot;red&quot;, &quot;gold&quot;];
@@ -249,7 +249,7 @@ export const confetti: PlaysetPlugin&lt;{ colors?: string[] }&gt;;
           </p>
 
           <p class="ps-footer">
-            Playset v1.0.2 · MIT License · <a href="https://github.com/bracketdash/playset">GitHub</a>
+            Playset v1.0.3 · MIT License · <a href="https://github.com/bracketdash/playset">GitHub</a>
           </p>
         </article>
       </div>
