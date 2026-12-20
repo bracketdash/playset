@@ -75,7 +75,8 @@
 
       async function run() {
         // ---------- the library ----------
-        check("Playset is global, with a version", window.Playset && Playset.version === "0.1.0");
+        const pkg = await (await fetch("../package.json")).json();
+        check("Playset is global, with the package's version", window.Playset && Playset.version === pkg.version);
         for (const n of ["ps-theme-toggle", "ps-help", "ps-choice", "ps-confirm", "ps-seats"])
           check(n + " is defined", !!customElements.get(n));
         check("SPEEDS", JSON.stringify(Playset.SPEEDS) === '["Normal","Fast","Instant"]');
