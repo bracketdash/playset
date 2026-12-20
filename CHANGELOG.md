@@ -4,6 +4,10 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- `npm install github:bracketdash/playset` works again. In 1.0.0 the root package listed the words plugin as a workspace, which made npm try to build the package after cloning it, and fail.
+
 ## [1.0.0] - 2026-12-20
 
 The first release.

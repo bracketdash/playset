@@ -59,7 +59,7 @@ CI fails if Prettier would change anything, if `custom-elements.json` or `types/
 npm run release            # asks which version; or: npm run release -- minor
 ```
 
-release-it runs every check, bumps the version in `package.json`, writes it into the files that show it, the plugins and `plugins/words/package.json` included (`tools/version.mjs`), moves the "Unreleased" notes in `CHANGELOG.md` under the new version, commits, tags `vX.Y.Z`, pushes and makes the GitHub release. Publishing to npm is off until Playset goes on npm. Then it's two packages, published in this order after `npm login`: `npm publish` for `playset`, and `npm publish -w playset-words` for the words plugin (or set `"publish": true` under `npm` in `.release-it.json` for the first, and add the second to its `after:release` hook). It needs a clean `main` and a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token) npm run release`). Add `--dry-run` to see what it would do.
+release-it runs every check, bumps the version in `package.json`, writes it into the files that show it, the plugins and `plugins/words/package.json` included (`tools/version.mjs`), moves the "Unreleased" notes in `CHANGELOG.md` under the new version, commits, tags `vX.Y.Z`, pushes and makes the GitHub release. Publishing to npm is off until Playset goes on npm. Then it's two packages, published in this order after `npm login`: `npm publish` for `playset`, and `npm publish ./plugins/words` for the words plugin (or set `"publish": true` under `npm` in `.release-it.json` for the first, and add the second to its `after:release` hook). It needs a clean `main` and a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token) npm run release`). Add `--dry-run` to see what it would do.
 
 ## Writing style
 

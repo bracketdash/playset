@@ -120,6 +120,13 @@ test("the version matches everywhere", () => {
   assert.ok(changelog.includes(`## [${pkg.version}]`) || changelog.includes("## [Unreleased]"), "CHANGELOG.md");
 });
 
+test("the package installs from GitHub without a build", () => {
+  // npm prepares a git dependency that has workspaces or a prepare script, and that can fail.
+  assert.equal(pkg.workspaces, undefined);
+  for (const script of ["prepare", "prepack", "install", "postinstall", "build"])
+    assert.equal(pkg.scripts[script], undefined, script);
+});
+
 test("the plugins have the same version as Playset", () => {
   const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
   for (const [file, name] of [

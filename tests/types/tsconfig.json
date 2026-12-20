@@ -9,7 +9,9 @@
     "skipLibCheck": false,
     "types": [],
     "paths": {
-      "playset": ["../../playset.d.ts"]
+      "playset": ["../../playset.d.ts"],
+      "playset-words": ["../../plugins/words/playset-words.d.ts"],
+      "playset-words/playset": ["../../plugins/words/playset.d.ts"]
     }
   },
   "files": ["check.ts", "svelte.ts", "vue.ts"]
