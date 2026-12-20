@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-ps-theme="light">
   <head>
     <meta charset="utf-8" />
@@ -6,9 +6,20 @@
     <title>Playset tests</title>
     <link rel="stylesheet" href="../playset.css" />
     <style>
-      #log { font: 13px/1.5 var(--ps-font-mono); margin: 16px; white-space: pre-wrap; }
-      #log .fail { color: var(--ps-danger); }
-      #stage { left: -9999px; position: absolute; top: 0; width: 375px; }
+      #log {
+        font: 13px/1.5 var(--ps-font-mono);
+        margin: 16px;
+        white-space: pre-wrap;
+      }
+      #log .fail {
+        color: var(--ps-danger);
+      }
+      #stage {
+        left: -9999px;
+        position: absolute;
+        top: 0;
+        width: 375px;
+      }
     </style>
   </head>
   <body>
@@ -26,8 +37,15 @@
       <header class="ps-header" id="header">
         <h1>Test</h1>
         <div class="ps-header__tools">
-          <ps-help id="help"><h2>How to play Test</h2><p>Body.</p><input id="help-input" /></ps-help>
-          <ps-help id="about"><h2>About this page</h2><p>Body.</p></ps-help>
+          <ps-help id="help"
+            ><h2>How to play Test</h2>
+            <p>Body.</p>
+            <input id="help-input"
+          /></ps-help>
+          <ps-help id="about"
+            ><h2>About this page</h2>
+            <p>Body.</p></ps-help
+          >
           <ps-theme-toggle id="toggle" storage-key="ps-test-theme"></ps-theme-toggle>
         </div>
       </header>
@@ -38,59 +56,102 @@
       const lines = [];
       function check(name, ok, info) {
         if (ok) results.passed++;
-        else { results.failed++; results.failures.push(name + (info === undefined ? "" : " (" + JSON.stringify(info) + ")")); }
+        else {
+          results.failed++;
+          results.failures.push(name + (info === undefined ? "" : " (" + JSON.stringify(info) + ")"));
+        }
         lines.push((ok ? "ok   " : "FAIL ") + name + (ok || info === undefined ? "" : "  " + JSON.stringify(info)));
       }
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const $ = (s, root = document) => root.querySelector(s);
       const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-      const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
-      const events = (el, name) => { const got = []; el.addEventListener(name, (e) => got.push(e.detail)); return got; };
+      const key = (el, k) =>
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+      const events = (el, name) => {
+        const got = [];
+        el.addEventListener(name, (e) => got.push(e.detail));
+        return got;
+      };
 
       async function run() {
         // ---------- the library ----------
         check("Playset is global, with a version", window.Playset && Playset.version === "0.1.0");
-        for (const n of ["ps-theme-toggle", "ps-help", "ps-choice", "ps-confirm", "ps-seats"]) check(n + " is defined", !!customElements.get(n));
+        for (const n of ["ps-theme-toggle", "ps-help", "ps-choice", "ps-confirm", "ps-seats"])
+          check(n + " is defined", !!customElements.get(n));
         check("SPEEDS", JSON.stringify(Playset.SPEEDS) === '["Normal","Fast","Instant"]');
         check("calm() is a boolean", typeof Playset.calm() === "boolean");
 
         // ---------- ps-choice ----------
         const choice = $("#choice");
         const radios = $$('[role="radio"]', choice);
-        check("choice: a named radio group of its options", choice.getAttribute("role") === "radiogroup" && choice.getAttribute("aria-label") === "Speed" && radios.length === 4 && choice.classList.contains("ps-segmented"));
-        check("choice: the value attribute picks", choice.value === "fast" && radios[1].getAttribute("aria-checked") === "true" && radios[0].getAttribute("aria-checked") === "false");
+        check(
+          "choice: a named radio group of its options",
+          choice.getAttribute("role") === "radiogroup" &&
+            choice.getAttribute("aria-label") === "Speed" &&
+            radios.length === 4 &&
+            choice.classList.contains("ps-segmented"),
+        );
+        check(
+          "choice: the value attribute picks",
+          choice.value === "fast" &&
+            radios[1].getAttribute("aria-checked") === "true" &&
+            radios[0].getAttribute("aria-checked") === "false",
+        );
         check("choice: one tab stop, on the pick", radios.map((r) => r.tabIndex).join() === "-1,0,-1,-1");
         check("choice: disabled options stay disabled", radios[2].disabled);
         check("choice: names are escaped", radios[3].textContent === "<b>" && !$("b", choice));
         const picks = events(choice, "change");
         radios[0].click();
-        check("choice: a tap picks and fires change", choice.value === "normal" && picks.length === 1 && picks[0].value === "normal" && choice.getAttribute("value") === "normal");
+        check(
+          "choice: a tap picks and fires change",
+          choice.value === "normal" &&
+            picks.length === 1 &&
+            picks[0].value === "normal" &&
+            choice.getAttribute("value") === "normal",
+        );
         radios[0].click();
         check("choice: tapping the pick again fires nothing", picks.length === 1);
         radios[2].click();
         check("choice: a disabled option can't be picked", choice.value === "normal");
         radios[0].focus();
         key(radios[0], "ArrowRight");
-        check("choice: arrow keys move and pick, skipping disabled", choice.value === "fast" && document.activeElement === radios[1]);
+        check(
+          "choice: arrow keys move and pick, skipping disabled",
+          choice.value === "fast" && document.activeElement === radios[1],
+        );
         key(radios[1], "ArrowRight");
         check("choice: past a disabled option to the next", choice.value === "<b>");
         key(radios[3], "ArrowRight");
         check("choice: arrows wrap around", choice.value === "normal");
         choice.value = "fast";
-        check("choice: setting value shows it without firing change", radios[1].getAttribute("aria-checked") === "true" && picks.length === 4);
+        check(
+          "choice: setting value shows it without firing change",
+          radios[1].getAttribute("aria-checked") === "true" && picks.length === 4,
+        );
         const late = document.createElement("ps-choice");
         late.innerHTML = '<option value="a">A</option><option value="b">B</option>';
         $("#stage").append(late);
-        check("choice: one made later sets up, picking the first by default", late.value === "a" && $$('[role="radio"]', late).length === 2);
+        check(
+          "choice: one made later sets up, picking the first by default",
+          late.value === "a" && $$('[role="radio"]', late).length === 2,
+        );
 
         // ---------- ps-confirm ----------
         const confirm = $("#confirm");
         const button = confirm.button;
         const confirmed = events(confirm, "confirm");
         button.click();
-        check("confirm: the first tap asks again, in red", button.textContent === "Tap again to clear" && button.classList.contains("ps-confirming") && confirmed.length === 0);
+        check(
+          "confirm: the first tap asks again, in red",
+          button.textContent === "Tap again to clear" &&
+            button.classList.contains("ps-confirming") &&
+            confirmed.length === 0,
+        );
         button.click();
-        check("confirm: the second tap confirms and puts the button back", confirmed.length === 1 && button.textContent === "Clear" && !button.classList.contains("ps-confirming"));
+        check(
+          "confirm: the second tap confirms and puts the button back",
+          confirmed.length === 1 && button.textContent === "Clear" && !button.classList.contains("ps-confirming"),
+        );
         button.click();
         await sleep(220);
         check("confirm: after ms it goes back by itself", button.textContent === "Clear" && confirmed.length === 1);
@@ -105,41 +166,101 @@
         // ---------- ps-seats ----------
         const seats = $("#seats");
         const rows = $$(".ps-seat", seats);
-        check("seats: a row per side, each a named radio group", rows.length === 2 && rows.every((r) => r.getAttribute("role") === "radiogroup") && rows[0].getAttribute("aria-label") === "P1, player 1, who moves first");
-        check("seats: Manual, then Low, Mid and High, and an orb", $$('[role="radio"]', rows[0]).map((b) => b.textContent).join() === "Manual,Low,Mid,High" && $$(".ps-orb", seats).length === 2);
-        check("seats: the value attribute picks", JSON.stringify(seats.value) === '["manual","medium"]' && $('[data-id="medium"]', rows[1]).getAttribute("aria-checked") === "true");
+        check(
+          "seats: a row per side, each a named radio group",
+          rows.length === 2 &&
+            rows.every((r) => r.getAttribute("role") === "radiogroup") &&
+            rows[0].getAttribute("aria-label") === "P1, player 1, who moves first",
+        );
+        check(
+          "seats: Manual, then Low, Mid and High, and an orb",
+          $$('[role="radio"]', rows[0])
+            .map((b) => b.textContent)
+            .join() === "Manual,Low,Mid,High" && $$(".ps-orb", seats).length === 2,
+        );
+        check(
+          "seats: the value attribute picks",
+          JSON.stringify(seats.value) === '["manual","medium"]' &&
+            $('[data-id="medium"]', rows[1]).getAttribute("aria-checked") === "true",
+        );
         const seatPicks = events(seats, "change");
         $('[data-id="high"]', rows[0]).click();
-        check("seats: a tap picks and fires change", seatPicks.length === 1 && seatPicks[0].side === 0 && seatPicks[0].value === "high" && JSON.stringify(seatPicks[0].values) === '["high","medium"]');
+        check(
+          "seats: a tap picks and fires change",
+          seatPicks.length === 1 &&
+            seatPicks[0].side === 0 &&
+            seatPicks[0].value === "high" &&
+            JSON.stringify(seatPicks[0].values) === '["high","medium"]',
+        );
         check("seats: one pick per row", $$('[aria-checked="true"]', rows[0]).length === 1);
         seats.thinking(1);
-        check("seats: thinking(side) turns that orb", $$(".ps-orb", seats).map((o) => o.classList.contains("is-active")).join() === "false,true");
+        check(
+          "seats: thinking(side) turns that orb",
+          $$(".ps-orb", seats)
+            .map((o) => o.classList.contains("is-active"))
+            .join() === "false,true",
+        );
         seats.thinking(-1);
         check("seats: thinking(-1) stops them", !$(".ps-orb.is-active", seats));
         seats.value = ["low", "manual"];
-        check("seats: setting value shows it without firing change", JSON.stringify(seats.value) === '["low","manual"]' && seatPicks.length === 1);
+        check(
+          "seats: setting value shows it without firing change",
+          JSON.stringify(seats.value) === '["low","manual"]' && seatPicks.length === 1,
+        );
         const seats3 = $("#seats3");
-        check("seats: own sides, levels and words", $$(".ps-seat", seats3).length === 3 && $$('[role="radio"]', $(".ps-seat", seats3)).map((b) => b.textContent).join() === "Human,Easy,Hard" && $(".ps-seat__label", seats3).textContent === "CPU" && JSON.stringify(seats3.value) === '["manual","manual","manual"]');
+        check(
+          "seats: own sides, levels and words",
+          $$(".ps-seat", seats3).length === 3 &&
+            $$('[role="radio"]', $(".ps-seat", seats3))
+              .map((b) => b.textContent)
+              .join() === "Human,Easy,Hard" &&
+            $(".ps-seat__label", seats3).textContent === "CPU" &&
+            JSON.stringify(seats3.value) === '["manual","manual","manual"]',
+        );
 
         // ---------- ps-help ----------
         const help = $("#help");
-        check("help: a ? button that names the window", help.button.getAttribute("aria-label") === "How to play" && help.button.getAttribute("aria-haspopup") === "dialog");
+        check(
+          "help: a ? button that names the window",
+          help.button.getAttribute("aria-label") === "How to play" &&
+            help.button.getAttribute("aria-haspopup") === "dialog",
+        );
         check("help: other titles give Help", $("#about").button.getAttribute("aria-label") === "Help");
-        check("help: the title goes in a bar with a close button", $(".ps-help__bar h2", help.dialog).textContent === "How to play Test" && !!$(".ps-help__close", help.dialog) && !!$(".ps-help__body p", help.dialog));
-        check("help: the window is labeled by its title", help.dialog.getAttribute("aria-labelledby") === $("h2", help.dialog).id);
-        check("help: the two windows' titles get different ids", $("h2", help.dialog).id !== $("h2", $("#about").dialog).id);
-        const opened = events(help, "open"), closed = events(help, "close");
+        check(
+          "help: the title goes in a bar with a close button",
+          $(".ps-help__bar h2", help.dialog).textContent === "How to play Test" &&
+            !!$(".ps-help__close", help.dialog) &&
+            !!$(".ps-help__body p", help.dialog),
+        );
+        check(
+          "help: the window is labeled by its title",
+          help.dialog.getAttribute("aria-labelledby") === $("h2", help.dialog).id,
+        );
+        check(
+          "help: the two windows' titles get different ids",
+          $("h2", help.dialog).id !== $("h2", $("#about").dialog).id,
+        );
+        const opened = events(help, "open"),
+          closed = events(help, "close");
         help.button.click();
-        check("help: the button opens it, focus on the close button", help.dialog.open && document.activeElement === $(".ps-help__close", help.dialog) && opened.length === 1);
+        check(
+          "help: the button opens it, focus on the close button",
+          help.dialog.open && document.activeElement === $(".ps-help__close", help.dialog) && opened.length === 1,
+        );
         let reached = false;
-        const spy = () => { reached = true; };
+        const spy = () => {
+          reached = true;
+        };
         document.addEventListener("keydown", spy);
         key($("#help-input"), "a");
         document.removeEventListener("keydown", spy);
         check("help: keys typed in it don't reach the page", !reached);
         $(".ps-help__close", help.dialog).click();
         await sleep(50); // the dialog's close event comes a moment later
-        check("help: the close button closes it, focus back on the ?", !help.dialog.open && document.activeElement === help.button && closed.length === 1);
+        check(
+          "help: the close button closes it, focus back on the ?",
+          !help.dialog.open && document.activeElement === help.button && closed.length === 1,
+        );
 
         // ---------- theme ----------
         const toggle = $("#toggle");
@@ -153,14 +274,27 @@
         let docEvents = 0;
         document.addEventListener("ps-themechange", () => docEvents++);
         toggle.button.click();
-        check("theme: a tap goes dark, saves it and says so", html.dataset.psTheme === "dark" && localStorage.getItem("ps-test-theme") === "dark" && themeEvents.length === 1 && themeEvents[0].dark && docEvents === 1);
+        check(
+          "theme: a tap goes dark, saves it and says so",
+          html.dataset.psTheme === "dark" &&
+            localStorage.getItem("ps-test-theme") === "dark" &&
+            themeEvents.length === 1 &&
+            themeEvents[0].dark &&
+            docEvents === 1,
+        );
         check("theme: then a sun to go light", toggle.button.getAttribute("aria-label") === "Switch to light mode");
         const darkBg = getComputedStyle(html).getPropertyValue("--ps-surface").trim();
         toggle.button.click();
         const lightBg = getComputedStyle(html).getPropertyValue("--ps-surface").trim();
-        check("theme: dark and light have different surfaces", darkBg && lightBg && darkBg !== lightBg, [darkBg, lightBg]);
+        check("theme: dark and light have different surfaces", darkBg && lightBg && darkBg !== lightBg, [
+          darkBg,
+          lightBg,
+        ]);
         Playset.theme.set("auto");
-        check("theme: auto clears the saved choice", html.dataset.psTheme === "auto" && localStorage.getItem("ps-test-theme") === null);
+        check(
+          "theme: auto clears the saved choice",
+          html.dataset.psTheme === "auto" && localStorage.getItem("ps-test-theme") === null,
+        );
         Playset.theme.set("nonsense");
         check("theme: anything else means auto", Playset.theme.get() === "auto");
         html.dataset.psTheme = "light";
@@ -171,36 +305,73 @@
         await Playset.fly($("#stage"), radios[0], radios[1], { ms: 0 });
         check("fly: ms 0 lands at once", performance.now() - t0 < 50 && !$(".ps-flyer"));
         const flight = Playset.fly($("#stage"), radios[0], radios[1], { text: "3", ms: 60 });
-        check("fly: a dot flies while it moves", Playset.calm() || ($(".ps-flyer") && $(".ps-flyer").textContent === "3"));
+        check(
+          "fly: a dot flies while it moves",
+          Playset.calm() || ($(".ps-flyer") && $(".ps-flyer").textContent === "3"),
+        );
         await flight;
         check("fly: and is gone once it lands", !$(".ps-flyer"));
 
         // ---------- the functions ----------
         const el = document.createElement("div");
         const picked = [];
-        const ctl = Playset.choice(el, { options: [{ id: 1, name: "One" }, { id: 2, name: "Two" }], value: 3, onPick: (id) => picked.push(id) });
-        check("choice(): with no match the first button still takes Tab", $$("button", el).map((b) => b.tabIndex).join() === "0,-1");
+        const ctl = Playset.choice(el, {
+          options: [
+            { id: 1, name: "One" },
+            { id: 2, name: "Two" },
+          ],
+          value: 3,
+          onPick: (id) => picked.push(id),
+        });
+        check(
+          "choice(): with no match the first button still takes Tab",
+          $$("button", el)
+            .map((b) => b.tabIndex)
+            .join() === "0,-1",
+        );
         $$("button", el)[1].click();
         check("choice(): onPick gets the id", picked.join() === "2" && ctl.get() === 2);
 
         // ---------- the stylesheet ----------
         const css = (n) => getComputedStyle(html).getPropertyValue(n).trim();
         check("css: the tokens are there", css("--ps-accent") === "#36658c" && css("--ps-width") === "352px");
-        check("css: buttons are 34px tall", Math.round(button.getBoundingClientRect().height) === 34, button.getBoundingClientRect().height);
+        check(
+          "css: buttons are 34px tall",
+          Math.round(button.getBoundingClientRect().height) === 34,
+          button.getBoundingClientRect().height,
+        );
         const pane = document.createElement("div");
         pane.className = "ps-pane";
         $("#stage").append(pane);
-        check("css: panes", getComputedStyle(pane).display === (innerWidth >= 960 ? "block" : "contents") || innerWidth >= 960);
+        check(
+          "css: panes",
+          getComputedStyle(pane).display === (innerWidth >= 960 ? "block" : "contents") || innerWidth >= 960,
+        );
         check("css: header tools sit at the right", getComputedStyle($(".ps-header__tools")).position === "absolute");
-        check("css: no classes left from before", ![...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /\.hl-|--hl-/.test(r.cssText)); } catch (e) { return false; } }));
+        check(
+          "css: no classes left from before",
+          ![...document.styleSheets].some((s) => {
+            try {
+              return [...s.cssRules].some((r) => /\.hl-|--hl-/.test(r.cssText));
+            } catch (e) {
+              return false;
+            }
+          }),
+        );
       }
 
-      run().catch((e) => check("ran without throwing", false, String(e && e.stack || e))).finally(() => {
-        const log = document.getElementById("log");
-        log.innerHTML = lines.map((l) => (l.startsWith("FAIL") ? `<span class="fail">${l.replace(/</g, "&lt;")}</span>` : l.replace(/</g, "&lt;"))).join("\n")
-          + `\n\n${results.passed} passed, ${results.failed} failed`;
-        window.testResults = results;
-      });
+      run()
+        .catch((e) => check("ran without throwing", false, String((e && e.stack) || e)))
+        .finally(() => {
+          const log = document.getElementById("log");
+          log.innerHTML =
+            lines
+              .map((l) =>
+                l.startsWith("FAIL") ? `<span class="fail">${l.replace(/</g, "&lt;")}</span>` : l.replace(/</g, "&lt;"),
+              )
+              .join("\n") + `\n\n${results.passed} passed, ${results.failed} failed`;
+          window.testResults = results;
+        });
     </script>
   </body>
 </html>

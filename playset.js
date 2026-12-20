@@ -21,7 +21,7 @@
  *   Playset.calm()                    true when the device asks for reduced motion
  *   Playset.SPEEDS                    ["Normal", "Fast", "Instant"]
  *
- * The guide is docs/guide.md.
+ * The guide: https://bracketdash.github.io/playset/guide.html
  */
 (function (root) {
   "use strict";
@@ -32,7 +32,8 @@
 
   /* ---------- small helpers ---------- */
 
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const esc = (s) =>
+    String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /** True when the device asks for less motion: skip flights and flashes, keep pauses short. */
   const calm = () => !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -54,12 +55,15 @@
 
   const ICONS = {
     moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
-      + '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
-    question: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-      + '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/>'
-      + '<circle cx="12" cy="17.1" r="1.15" fill="currentColor"/></svg>',
-    cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
+    sun:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>' +
+      '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    question:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+      '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/>' +
+      '<circle cx="12" cy="17.1" r="1.15" fill="currentColor"/></svg>',
+    cross:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
   /* ---------- theme ---------- */
@@ -78,7 +82,9 @@
     },
     isDark() {
       const m = theme.get();
-      return m === "dark" || (m === "auto" && !!(root.matchMedia && root.matchMedia("(prefers-color-scheme: dark)").matches));
+      return (
+        m === "dark" || (m === "auto" && !!(root.matchMedia && root.matchMedia("(prefers-color-scheme: dark)").matches))
+      );
     },
     /** Set and save the mode, and tell the page (a "ps-themechange" event on document). */
     set(mode) {
@@ -88,10 +94,14 @@
       try {
         if (m === "auto") localStorage.removeItem(theme.storageKey);
         else localStorage.setItem(theme.storageKey, m);
-      } catch (e) { /* private browsing: still switches this page */ }
+      } catch (e) {
+        /* private browsing: still switches this page */
+      }
       changed();
     },
-    toggle() { theme.set(theme.isDark() ? "light" : "dark"); },
+    toggle() {
+      theme.set(theme.isDark() ? "light" : "dark");
+    },
   };
 
   function changed() {
@@ -109,7 +119,11 @@
     // Without the head line, pick up a saved choice now (the page may flash once).
     if (!html.dataset.psTheme) {
       let saved = null;
-      try { saved = localStorage.getItem(theme.storageKey); } catch (e) { /* none */ }
+      try {
+        saved = localStorage.getItem(theme.storageKey);
+      } catch (e) {
+        /* none */
+      }
       if (saved === "light" || saved === "dark") html.dataset.psTheme = saved;
     }
     // Follow the device (while on auto) and other tabs.
@@ -133,7 +147,12 @@
     el.classList.add("ps-segmented");
     el.setAttribute("role", "radiogroup");
     if (label) el.setAttribute("aria-label", label);
-    el.innerHTML = options.map((o, i) => `<button type="button" role="radio" data-i="${i}"${o.disabled ? " disabled" : ""}>${esc(o.name)}</button>`).join("");
+    el.innerHTML = options
+      .map(
+        (o, i) =>
+          `<button type="button" role="radio" data-i="${i}"${o.disabled ? " disabled" : ""}>${esc(o.name)}</button>`,
+      )
+      .join("");
     const buttons = [...el.children];
     let current = value;
     const set = (id) => {
@@ -163,7 +182,11 @@
 
   /* ---------- seats ---------- */
 
-  const LEVELS = [{ id: "low", name: "Low" }, { id: "medium", name: "Mid" }, { id: "high", name: "High" }];
+  const LEVELS = [
+    { id: "low", name: "Low" },
+    { id: "medium", name: "Mid" },
+    { id: "high", name: "High" },
+  ];
 
   /**
    * Who plays each side: "P1", Manual (a person plays that side), then Low, Mid and
@@ -179,7 +202,9 @@
    */
   function seats(el, { sides, levels = LEVELS, manual = "Manual", label = "AI", value = [], onPick }) {
     el.classList.add("ps-seats");
-    el.innerHTML = sides.map((s, i) => `
+    el.innerHTML = sides
+      .map(
+        (s, i) => `
       <div class="ps-seat" role="radiogroup" aria-label="${esc(s.name)}, player ${i + 1}${i === 0 ? ", who moves first" : ""}">
         <span class="ps-seat__who" aria-hidden="true">${esc(s.name)}</span>
         <div class="ps-segmented ps-seat__manual"><button type="button" role="radio" data-side="${i}" data-id="manual">${esc(manual)}</button></div>
@@ -187,14 +212,19 @@
           <div class="ps-segmented">${levels.map((l) => `<button type="button" role="radio" data-side="${i}" data-id="${esc(l.id)}" aria-label="${esc(label)}, ${esc(l.name)}">${esc(l.name)}</button>`).join("")}</div>
         </div>
         <span class="ps-orb" aria-hidden="true"></span>
-      </div>`).join("");
+      </div>`,
+      )
+      .join("");
     const rows = [...el.querySelectorAll(".ps-seat")];
     let current = sides.map((_, i) => (value[i] === undefined ? "manual" : String(value[i])));
-    const show = () => rows.forEach((row, i) => row.querySelectorAll('[role="radio"]').forEach((b) => {
-      const on = b.dataset.id === current[i];
-      b.setAttribute("aria-checked", on);
-      b.tabIndex = on ? 0 : -1;
-    }));
+    const show = () =>
+      rows.forEach((row, i) =>
+        row.querySelectorAll('[role="radio"]').forEach((b) => {
+          const on = b.dataset.id === current[i];
+          b.setAttribute("aria-checked", on);
+          b.tabIndex = on ? 0 : -1;
+        }),
+      );
     const set = (values) => {
       current = sides.map((_, i) => (values[i] === undefined ? current[i] : String(values[i])));
       show();
@@ -212,7 +242,8 @@
     });
     rows.forEach((row) => arrows(row, pick));
     show();
-    const thinking = (side) => rows.forEach((row, i) => row.querySelector(".ps-orb").classList.toggle("is-active", i === side));
+    const thinking = (side) =>
+      rows.forEach((row, i) => row.querySelector(".ps-orb").classList.toggle("is-active", i === side));
     return { set, get: () => current.slice(), thinking };
   }
 
@@ -251,7 +282,11 @@
       button.textContent = typeof again === "function" ? again() : again;
       timer = setTimeout(reset, ms);
     });
-    button.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== button) reset(); }, 0));
+    button.addEventListener("blur", () =>
+      setTimeout(() => {
+        if (document.activeElement !== button) reset();
+      }, 0),
+    );
     return { reset };
   }
 
@@ -291,12 +326,16 @@
     // A tap on the dimmed page lands on the dialog itself. Only a press that starts
     // there too counts, so selecting text and letting go outside doesn't close it.
     let downOutside = false;
-    dialog.addEventListener("pointerdown", (e) => { downOutside = e.target === dialog; });
+    dialog.addEventListener("pointerdown", (e) => {
+      downOutside = e.target === dialog;
+    });
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog && downOutside) dialog.close();
       downOutside = false;
     });
-    dialog.addEventListener("close", () => { if (opener) opener.focus(); });
+    dialog.addEventListener("close", () => {
+      if (opener) opener.focus();
+    });
     dialog.addEventListener("keydown", (e) => e.stopPropagation());
 
     return {
@@ -307,7 +346,9 @@
         body.scrollTop = 0;
         close.focus();
       },
-      close() { dialog.close(); },
+      close() {
+        dialog.close();
+      },
     };
   }
 
@@ -330,7 +371,10 @@
     el.className = "ps-flyer";
     el.textContent = text;
     if (dot) el.style.setProperty("--ps-dot", dot);
-    const at = (r) => [(r.left - box.left + r.width / 2) / zoom - size / 2, (r.top - box.top + r.height / 2) / zoom - size / 2];
+    const at = (r) => [
+      (r.left - box.left + r.width / 2) / zoom - size / 2,
+      (r.top - box.top + r.height / 2) / zoom - size / 2,
+    ];
     const [x0, y0] = at(a);
     const [x1, y1] = at(b);
     Object.assign(el.style, { left: x0 + "px", top: y0 + "px", width: size + "px", height: size + "px" });
@@ -345,14 +389,20 @@
       };
       // A page in the background may hold animations back: land on time anyway.
       setTimeout(done, ms + 80);
-      if (!el.animate) { done(); return; }
+      if (!el.animate) {
+        done();
+        return;
+      }
       const dx = x1 - x0;
       const dy = y1 - y0;
-      const anim = el.animate([
-        { transform: "translate(0, 0) scale(0.8)" },
-        { transform: `translate(${dx / 2}px, ${dy / 2 - size / 3}px) scale(1.1)`, offset: 0.5 },
-        { transform: `translate(${dx}px, ${dy}px) scale(1)` },
-      ], { duration: ms, easing: "cubic-bezier(0.4, 0, 0.3, 1)" });
+      const anim = el.animate(
+        [
+          { transform: "translate(0, 0) scale(0.8)" },
+          { transform: `translate(${dx / 2}px, ${dy / 2 - size / 3}px) scale(1.1)`, offset: 0.5 },
+          { transform: `translate(${dx}px, ${dy}px) scale(1)` },
+        ],
+        { duration: ms, easing: "cubic-bezier(0.4, 0, 0.3, 1)" },
+      );
       anim.onfinish = done;
       anim.oncancel = done;
     });
@@ -362,182 +412,346 @@
 
   const Playset = { version: VERSION, SPEEDS, calm, theme, choice, seats, confirm, help, fly, icons: ICONS };
 
+  // The classes are declared even without a DOM (in Node they extend a stand-in and
+  // are never defined), so tools like the custom elements analyzer can read them.
+  const BaseElement = root.HTMLElement || class {};
+
+  // True while this script defines the elements. Elements already on the page are
+  // upgraded right then, with all their children parsed, so they can set up at once.
+  let defining = false;
+
+  /**
+   * Base: runs setup() once, after the element's children have been parsed.
+   * @ignore
+   */
+  class PsElement extends BaseElement {
+    /** @ignore */
+    connectedCallback() {
+      if (this._ready) return;
+      const go = () => {
+        if (this._ready || !this.isConnected) return;
+        this._ready = true;
+        this.setup();
+      };
+      // An element the parser has only just opened (playset.js loaded in <head>
+      // without defer) has no children yet: one that needs them waits for the page.
+      const early =
+        document.readyState === "loading" && !defining && this.constructor.usesChildren && !this.childNodes.length;
+      if (early) document.addEventListener("DOMContentLoaded", go, { once: true });
+      else go();
+    }
+
+    /** @ignore */
+    emit(name, detail) {
+      this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
+    }
+  }
+
+  /**
+   * A light / dark switch for the header: a moon (go dark) or a sun (go light). The
+   * choice is saved, so every page on the site shares it.
+   *
+   * @tag ps-theme-toggle
+   * @summary A light / dark switch, saved in the browser.
+   * @attr {string} storage-key - Where the choice is saved in localStorage. Default "ps-theme".
+   * @fires {CustomEvent<{ theme: "auto" | "light" | "dark", dark: boolean }>} change - The theme was switched.
+   */
+  class PsThemeToggle extends PsElement {
+    /** @ignore */
+    setup() {
+      if (this.hasAttribute("storage-key")) theme.storageKey = this.getAttribute("storage-key");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ps-header-btn ps-theme-toggle";
+      this.replaceChildren(button);
+      this._button = button;
+      const show = () => {
+        const on = theme.isDark();
+        button.innerHTML = on ? ICONS.sun : ICONS.moon;
+        button.setAttribute("aria-label", on ? "Switch to light mode" : "Switch to dark mode");
+        button.title = button.getAttribute("aria-label");
+      };
+      button.addEventListener("click", () => {
+        theme.toggle();
+        this.emit("change", { theme: theme.get(), dark: theme.isDark() });
+      });
+      this._show = show;
+      document.addEventListener("ps-themechange", show);
+      show();
+    }
+
+    /** @ignore */
+    disconnectedCallback() {
+      if (this._show) document.removeEventListener("ps-themechange", this._show);
+    }
+
+    /**
+     * The button it draws.
+     * @type {HTMLButtonElement | null}
+     * @readonly
+     */
+    get button() {
+      return this._button || null;
+    }
+  }
+
+  /**
+   * A "?" button that opens its contents in a window. Put an <h2> first: it becomes the
+   * title, in a bar with a close button, and the rest scrolls under it.
+   *
+   * @tag ps-help
+   * @summary A "?" button that opens its contents in a help window.
+   * @attr {string} label - The button's name. Without it, a title starting "How to play" gives "How to play", any other "Help".
+   * @slot - The window's contents: an <h2> title, then paragraphs, lists and so on.
+   * @fires {CustomEvent} open - The window opened.
+   * @fires {CustomEvent} close - The window closed.
+   */
+  class PsHelp extends PsElement {
+    /** @ignore */
+    static get usesChildren() {
+      return true;
+    }
+
+    /** @ignore */
+    setup() {
+      const dialog = document.createElement("dialog");
+      dialog.append(...this.childNodes);
+      const title = dialog.querySelector("h2");
+      const label =
+        this.getAttribute("label") || (title && /^\s*How to play/i.test(title.textContent) ? "How to play" : "Help");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ps-header-btn ps-help-toggle";
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.title = label;
+      button.innerHTML = ICONS.question;
+      this.append(button, dialog);
+      this._button = button;
+      this._win = help(dialog, { opener: button });
+      button.addEventListener("click", () => this.open());
+      dialog.addEventListener("close", () => this.emit("close"));
+    }
+
+    /** Open the window. */
+    open() {
+      if (this._win) {
+        this._win.open();
+        this.emit("open");
+      }
+    }
+
+    /** Close the window. */
+    close() {
+      if (this._win) this._win.close();
+    }
+
+    /**
+     * The window.
+     * @type {HTMLDialogElement | null}
+     * @readonly
+     */
+    get dialog() {
+      return this._win ? this._win.dialog : null;
+    }
+
+    /**
+     * The "?" button.
+     * @type {HTMLButtonElement | null}
+     * @readonly
+     */
+    get button() {
+      return this._button || null;
+    }
+  }
+
+  /**
+   * A row of choices, one picked: a segmented radio group with arrow keys, built from
+   * the <option>s inside it.
+   *
+   * @tag ps-choice
+   * @summary A row of choices, one picked.
+   * @attr {string} label - The group's accessible name.
+   * @slot - <option value="…"> elements, one per choice. Disabled ones can't be picked.
+   * @fires {CustomEvent<{ value: string }>} change - A person picked an option. Setting `value` doesn't fire it.
+   */
+  class PsChoice extends PsElement {
+    /** @ignore */
+    static get observedAttributes() {
+      return ["value"];
+    }
+
+    /** @ignore */
+    static get usesChildren() {
+      return true;
+    }
+
+    /** @ignore */
+    setup() {
+      const options = [...this.querySelectorAll("option")].map((o) => ({
+        id: o.hasAttribute("value") ? o.value : o.textContent.trim(),
+        name: o.textContent.trim(),
+        disabled: o.disabled,
+      }));
+      const start = this.getAttribute("value") ?? (options.find((o) => !o.disabled) || {}).id;
+      this._ctl = choice(this, {
+        label: this.getAttribute("label"),
+        options,
+        value: start,
+        onPick: (id) => {
+          this._quiet = true;
+          this.setAttribute("value", id);
+          this._quiet = false;
+          this.emit("change", { value: id });
+        },
+      });
+    }
+
+    /** @ignore */
+    attributeChangedCallback(name, old, now) {
+      if (this._ctl && !this._quiet) this._ctl.set(now);
+    }
+
+    /**
+     * The picked option's value.
+     * @type {string}
+     * @attr value
+     */
+    get value() {
+      return this._ctl ? this._ctl.get() : this.getAttribute("value");
+    }
+
+    set value(v) {
+      this.setAttribute("value", v);
+    }
+  }
+
+  /**
+   * Wraps a button and asks for a second tap before it acts. The first tap turns it red
+   * and asks again; the second fires `confirm`. After `ms` without a second tap, or if
+   * focus leaves, it goes back to how it was.
+   *
+   * @tag ps-confirm
+   * @summary Asks for a second tap before the button inside it acts.
+   * @attr {string} again - What the button says while it waits. Default "Tap again to be sure".
+   * @attr {number} ms - How long it waits, in milliseconds. Default 4000.
+   * @slot - One <button>.
+   * @fires {CustomEvent} confirm - The second tap, or the only one when `shouldAsk` returns false.
+   */
+  class PsConfirm extends PsElement {
+    constructor() {
+      super();
+      /**
+       * When it returns false (there's nothing to lose), one tap confirms. Not `when`:
+       * browsers now give every element a built-in when() method.
+       * @type {(() => boolean) | null}
+       */
+      this.shouldAsk = null;
+    }
+
+    /** @ignore */
+    static get usesChildren() {
+      return true;
+    }
+
+    /** @ignore */
+    setup() {
+      const button = this.querySelector("button");
+      if (!button) return;
+      this._button = button;
+      this._ctl = confirm(button, {
+        again: () => this.getAttribute("again") || "Tap again to be sure",
+        ms: +this.getAttribute("ms") || 4000,
+        when: () => (typeof this.shouldAsk === "function" ? !!this.shouldAsk() : true),
+        onConfirm: () => this.emit("confirm"),
+      });
+    }
+
+    /** Put the button back at once. */
+    reset() {
+      if (this._ctl) this._ctl.reset();
+    }
+
+    /**
+     * The button it wraps.
+     * @type {HTMLButtonElement | null}
+     * @readonly
+     */
+    get button() {
+      return this._button || null;
+    }
+  }
+
+  /**
+   * Who plays each side: Manual (a person) or the AI at a level, with an orb per side
+   * that turns while that side thinks.
+   *
+   * @tag ps-seats
+   * @summary Who plays each side: a person, or an AI at Low, Mid or High.
+   * @attr {string} sides - Comma-separated side names; the first moves first. Default "P1,P2".
+   * @attr {string} levels - Comma-separated id:name pairs. Default "low:Low,medium:Mid,high:High".
+   * @attr {string} manual - The word for a person playing. Default "Manual".
+   * @attr {string} label - The heading over the levels. Default "AI".
+   * @fires {CustomEvent<{ side: number, value: string, values: string[] }>} change - A person picked who plays a side. Setting `value` doesn't fire it.
+   */
+  class PsSeats extends PsElement {
+    /** @ignore */
+    setup() {
+      const list = (a) =>
+        (this.getAttribute(a) || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      const sides = (list("sides").length ? list("sides") : ["P1", "P2"]).map((name) => ({ name }));
+      const levels = list("levels").length
+        ? list("levels").map((l) => {
+            const [id, name] = l.split(":");
+            return { id, name: name || id };
+          })
+        : undefined;
+      this._ctl = seats(this, {
+        sides,
+        levels,
+        manual: this.getAttribute("manual") || "Manual",
+        label: this.getAttribute("label") || "AI",
+        value: list("value"),
+        onPick: (side, value) => this.emit("change", { side, value, values: this._ctl.get() }),
+      });
+    }
+
+    /**
+     * Who plays each side: "manual" or a level id, one per side. As an attribute,
+     * comma-separated: value="manual,medium".
+     * @type {string[]}
+     * @attr value
+     */
+    get value() {
+      return this._ctl ? this._ctl.get() : (this.getAttribute("value") || "").split(",");
+    }
+
+    set value(v) {
+      if (this._ctl) this._ctl.set(v);
+      else this.setAttribute("value", v.join(","));
+    }
+
+    /**
+     * Turn that side's orb while its AI thinks; -1 stops every orb.
+     * @param {number} side
+     */
+    thinking(side) {
+      if (this._ctl) this._ctl.thinking(side);
+    }
+  }
+
   if (hasDOM && root.customElements && root.HTMLElement) {
-    // True while this script defines the elements. Elements already on the page are
-    // upgraded right then, with all their children parsed, so they can set up at once.
-    let defining = false;
-
-    /** Base: runs setup() once, after the element's children have been parsed. */
-    class PsElement extends HTMLElement {
-      connectedCallback() {
-        if (this._ready) return;
-        const go = () => {
-          if (this._ready || !this.isConnected) return;
-          this._ready = true;
-          this.setup();
-        };
-        // An element the parser has only just opened (playset.js loaded in <head>
-        // without defer) has no children yet: one that needs them waits for the page.
-        const early = document.readyState === "loading" && !defining && this.constructor.usesChildren && !this.childNodes.length;
-        if (early) document.addEventListener("DOMContentLoaded", go, { once: true });
-        else go();
-      }
-      emit(name, detail) {
-        this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
-      }
-    }
-
-    /** <ps-theme-toggle storage-key="ps-theme">: a moon (go dark) or a sun (go light). */
-    class PsThemeToggle extends PsElement {
-      setup() {
-        if (this.hasAttribute("storage-key")) theme.storageKey = this.getAttribute("storage-key");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "ps-header-btn ps-theme-toggle";
-        this.replaceChildren(button);
-        this.button = button;
-        const show = () => {
-          const on = theme.isDark();
-          button.innerHTML = on ? ICONS.sun : ICONS.moon;
-          button.setAttribute("aria-label", on ? "Switch to light mode" : "Switch to dark mode");
-          button.title = button.getAttribute("aria-label");
-        };
-        button.addEventListener("click", () => {
-          theme.toggle();
-          this.emit("change", { theme: theme.get(), dark: theme.isDark() });
-        });
-        this._show = show;
-        document.addEventListener("ps-themechange", show);
-        show();
-      }
-      disconnectedCallback() {
-        if (this._show) document.removeEventListener("ps-themechange", this._show);
-      }
-    }
-
-    /**
-     * <ps-help label="How to play">…</ps-help>: its contents (an <h2> title first) go in
-     * a window that a "?" button opens. Without `label`, a title starting "How to play"
-     * gives "How to play", any other gives "Help".
-     */
-    class PsHelp extends PsElement {
-      static get usesChildren() { return true; }
-      setup() {
-        const dialog = document.createElement("dialog");
-        dialog.append(...this.childNodes);
-        const title = dialog.querySelector("h2");
-        const label = this.getAttribute("label")
-          || (title && /^\s*How to play/i.test(title.textContent) ? "How to play" : "Help");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "ps-header-btn ps-help-toggle";
-        button.setAttribute("aria-label", label);
-        button.setAttribute("aria-haspopup", "dialog");
-        button.title = label;
-        button.innerHTML = ICONS.question;
-        this.append(button, dialog);
-        this.button = button;
-        this._win = help(dialog, { opener: button });
-        button.addEventListener("click", () => this.open());
-        dialog.addEventListener("close", () => this.emit("close"));
-      }
-      open() { if (this._win) { this._win.open(); this.emit("open"); } }
-      close() { if (this._win) this._win.close(); }
-      get dialog() { return this._win ? this._win.dialog : null; }
-    }
-
-    /**
-     * <ps-choice label="Speed" value="fast">
-     *   <option value="normal">Normal</option><option value="fast">Fast</option>
-     * </ps-choice>
-     * `value` is the picked option's value; picking one fires "change" (detail.value).
-     */
-    class PsChoice extends PsElement {
-      static get observedAttributes() { return ["value"]; }
-      static get usesChildren() { return true; }
-      setup() {
-        const options = [...this.querySelectorAll("option")].map((o) => ({
-          id: o.hasAttribute("value") ? o.value : o.textContent.trim(),
-          name: o.textContent.trim(),
-          disabled: o.disabled,
-        }));
-        const start = this.getAttribute("value") ?? (options.find((o) => !o.disabled) || {}).id;
-        this._ctl = choice(this, {
-          label: this.getAttribute("label"),
-          options,
-          value: start,
-          onPick: (id) => {
-            this._quiet = true;
-            this.setAttribute("value", id);
-            this._quiet = false;
-            this.emit("change", { value: id });
-          },
-        });
-      }
-      attributeChangedCallback(name, old, now) {
-        if (this._ctl && !this._quiet) this._ctl.set(now);
-      }
-      get value() { return this._ctl ? this._ctl.get() : this.getAttribute("value"); }
-      set value(v) { this.setAttribute("value", v); }
-    }
-
-    /**
-     * <ps-confirm again="Tap again to start over" ms="4000"><button>New game</button></ps-confirm>
-     * The first tap turns the button red and asks again; the second fires "confirm".
-     * Set el.shouldAsk = () => boolean to skip the question when there's nothing to lose.
-     * (Not `when`: browsers now give every element a built-in when() method.)
-     */
-    class PsConfirm extends PsElement {
-      static get usesChildren() { return true; }
-      setup() {
-        const button = this.querySelector("button");
-        if (!button) return;
-        this.button = button;
-        this._ctl = confirm(button, {
-          again: () => this.getAttribute("again") || "Tap again to be sure",
-          ms: +this.getAttribute("ms") || 4000,
-          when: () => (typeof this.shouldAsk === "function" ? !!this.shouldAsk() : true),
-          onConfirm: () => this.emit("confirm"),
-        });
-      }
-      reset() { if (this._ctl) this._ctl.reset(); }
-    }
-
-    /**
-     * <ps-seats sides="P1,P2" value="manual,medium"></ps-seats>
-     * Optional: levels="low:Low,medium:Mid,high:High", manual="Manual", label="AI".
-     * A pick fires "change" (detail: { side, value, values }). el.thinking(side) turns
-     * that side's orb; el.thinking(-1) stops it. el.value is the array of choices.
-     */
-    class PsSeats extends PsElement {
-      setup() {
-        const list = (a) => (this.getAttribute(a) || "").split(",").map((s) => s.trim()).filter(Boolean);
-        const sides = (list("sides").length ? list("sides") : ["P1", "P2"]).map((name) => ({ name }));
-        const levels = list("levels").length
-          ? list("levels").map((l) => { const [id, name] = l.split(":"); return { id, name: name || id }; })
-          : undefined;
-        this._ctl = seats(this, {
-          sides,
-          levels,
-          manual: this.getAttribute("manual") || "Manual",
-          label: this.getAttribute("label") || "AI",
-          value: list("value"),
-          onPick: (side, value) => this.emit("change", { side, value, values: this._ctl.get() }),
-        });
-      }
-      get value() { return this._ctl ? this._ctl.get() : (this.getAttribute("value") || "").split(","); }
-      set value(v) { if (this._ctl) this._ctl.set(v); else this.setAttribute("value", v.join(",")); }
-      thinking(side) { if (this._ctl) this._ctl.thinking(side); }
-    }
-
-    const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
+    // Written out in full (not in a loop) so tools can see which class is which tag.
     defining = true;
     try {
-      define("ps-theme-toggle", PsThemeToggle);
-      define("ps-help", PsHelp);
-      define("ps-choice", PsChoice);
-      define("ps-confirm", PsConfirm);
-      define("ps-seats", PsSeats);
+      if (!customElements.get("ps-theme-toggle")) customElements.define("ps-theme-toggle", PsThemeToggle);
+      if (!customElements.get("ps-help")) customElements.define("ps-help", PsHelp);
+      if (!customElements.get("ps-choice")) customElements.define("ps-choice", PsChoice);
+      if (!customElements.get("ps-confirm")) customElements.define("ps-confirm", PsConfirm);
+      if (!customElements.get("ps-seats")) customElements.define("ps-seats", PsSeats);
     } finally {
       defining = false;
     }

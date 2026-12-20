@@ -1,6 +1,10 @@
 // Type definitions for Playset 0.1.0
+// Framework typings for the elements (React and other JSX, Vue, Svelte) are in types/,
+// generated from custom-elements.json.
 
 export type ThemeMode = "auto" | "light" | "dark";
+
+/* ---------- the functions ---------- */
 
 export interface ChoiceOption {
   id: string | number;
@@ -54,28 +58,42 @@ export interface PlaysetAPI {
   /** True when the device asks for reduced motion. */
   calm(): boolean;
   theme: Theme;
-  choice(el: HTMLElement, options: {
-    label?: string;
-    options: ChoiceOption[];
-    value?: string | number;
-    onPick?(id: string | number): void;
-  }): ChoiceControl;
-  seats(el: HTMLElement, options: {
-    sides: { name: string }[];
-    levels?: SeatLevel[];
-    manual?: string;
-    label?: string;
-    value?: string[];
-    onPick?(side: number, id: string): void;
-  }): SeatsControl;
-  confirm(button: HTMLButtonElement, options: {
-    again?: string | (() => string);
-    ms?: number;
-    when?(): boolean;
-    onConfirm(): void;
-  }): ConfirmControl;
+  choice(
+    el: HTMLElement,
+    options: {
+      label?: string | null;
+      options: ChoiceOption[];
+      value?: string | number;
+      onPick?(id: string | number): void;
+    },
+  ): ChoiceControl;
+  seats(
+    el: HTMLElement,
+    options: {
+      sides: { name: string }[];
+      levels?: SeatLevel[];
+      manual?: string;
+      label?: string;
+      value?: string[];
+      onPick?(side: number, id: string): void;
+    },
+  ): SeatsControl;
+  confirm(
+    button: HTMLButtonElement,
+    options: {
+      again?: string | (() => string);
+      ms?: number;
+      when?(): boolean;
+      onConfirm(): void;
+    },
+  ): ConfirmControl;
   help(dialog: HTMLDialogElement, options?: { opener?: HTMLElement | null }): HelpControl;
-  fly(layer: HTMLElement, from: Element, to: Element, options?: { text?: string; dot?: string; ms?: number }): Promise<void>;
+  fly(
+    layer: HTMLElement,
+    from: Element,
+    to: Element,
+    options?: { text?: string; dot?: string; ms?: number },
+  ): Promise<void>;
   icons: { moon: string; sun: string; question: string; cross: string };
 }
 
@@ -92,43 +110,194 @@ export const help: PlaysetAPI["help"];
 export const fly: PlaysetAPI["fly"];
 export const icons: PlaysetAPI["icons"];
 
-export interface PsThemeToggleElement extends HTMLElement {
-  readonly button: HTMLButtonElement;
+/* ---------- the elements ---------- */
+
+/** The detail of <ps-theme-toggle>'s change event. */
+export interface PsThemeChangeDetail {
+  theme: ThemeMode;
+  dark: boolean;
 }
 
-export interface PsHelpElement extends HTMLElement {
-  readonly button: HTMLButtonElement;
-  readonly dialog: HTMLDialogElement | null;
-  open(): void;
-  close(): void;
-}
-
-export interface PsChoiceElement extends HTMLElement {
+/** The detail of <ps-choice>'s change event. */
+export interface PsChoiceChangeDetail {
   value: string;
 }
 
-export interface PsConfirmElement extends HTMLElement {
-  readonly button: HTMLButtonElement;
-  /** When it returns false (nothing to lose), one tap confirms. */
-  shouldAsk: (() => boolean) | null;
-  reset(): void;
+/** The detail of <ps-seats>' change event. */
+export interface PsSeatsChangeDetail {
+  /** Which side changed, from 0. */
+  side: number;
+  /** What it changed to: "manual" or a level id. */
+  value: string;
+  /** Every side's choice. */
+  values: string[];
 }
 
-export interface PsSeatsElement extends HTMLElement {
+type Listener<T, E> = (this: T, ev: E) => any;
+
+/** Events of <ps-theme-toggle>, <ps-choice> and <ps-seats>: the DOM's, with their own change. */
+type WithChange<D> = Omit<HTMLElementEventMap, "change"> & { change: CustomEvent<D> };
+
+export type PsThemeToggleEventMap = WithChange<PsThemeChangeDetail>;
+export type PsHelpEventMap = HTMLElementEventMap & { open: CustomEvent<undefined>; close: CustomEvent<undefined> };
+export type PsChoiceEventMap = WithChange<PsChoiceChangeDetail>;
+export type PsConfirmEventMap = HTMLElementEventMap & { confirm: CustomEvent<undefined> };
+export type PsSeatsEventMap = WithChange<PsSeatsChangeDetail>;
+
+/** <ps-theme-toggle>: a light / dark switch, saved in the browser. */
+export declare class PsThemeToggle extends HTMLElement {
+  /** The button it draws. */
+  readonly button: HTMLButtonElement | null;
+  addEventListener<K extends keyof PsThemeToggleEventMap>(
+    type: K,
+    listener: Listener<PsThemeToggle, PsThemeToggleEventMap[K]>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof PsThemeToggleEventMap>(
+    type: K,
+    listener: Listener<PsThemeToggle, PsThemeToggleEventMap[K]>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+/** <ps-help>: a "?" button that opens its contents in a help window. */
+export declare class PsHelp extends HTMLElement {
+  /** The window. */
+  readonly dialog: HTMLDialogElement | null;
+  /** The "?" button. */
+  readonly button: HTMLButtonElement | null;
+  /** Open the window. */
+  open(): void;
+  /** Close the window. */
+  close(): void;
+  addEventListener<K extends keyof PsHelpEventMap>(
+    type: K,
+    listener: Listener<PsHelp, PsHelpEventMap[K]>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof PsHelpEventMap>(
+    type: K,
+    listener: Listener<PsHelp, PsHelpEventMap[K]>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+/** <ps-choice>: a row of choices, one picked. */
+export declare class PsChoice extends HTMLElement {
+  /** The picked option's value. Setting it doesn't fire change. */
+  value: string;
+  addEventListener<K extends keyof PsChoiceEventMap>(
+    type: K,
+    listener: Listener<PsChoice, PsChoiceEventMap[K]>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof PsChoiceEventMap>(
+    type: K,
+    listener: Listener<PsChoice, PsChoiceEventMap[K]>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+/** <ps-confirm>: asks for a second tap before the button inside it acts. */
+export declare class PsConfirm extends HTMLElement {
+  /** When it returns false (there's nothing to lose), one tap confirms. */
+  shouldAsk: (() => boolean) | null;
+  /** The button it wraps. */
+  readonly button: HTMLButtonElement | null;
+  /** Put the button back at once. */
+  reset(): void;
+  addEventListener<K extends keyof PsConfirmEventMap>(
+    type: K,
+    listener: Listener<PsConfirm, PsConfirmEventMap[K]>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof PsConfirmEventMap>(
+    type: K,
+    listener: Listener<PsConfirm, PsConfirmEventMap[K]>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+/** <ps-seats>: who plays each side, a person or an AI at a level. */
+export declare class PsSeats extends HTMLElement {
+  /** Who plays each side: "manual" or a level id. Setting it doesn't fire change. */
   value: string[];
+  /** Turn that side's orb while its AI thinks; -1 stops every orb. */
   thinking(side: number): void;
+  addEventListener<K extends keyof PsSeatsEventMap>(
+    type: K,
+    listener: Listener<PsSeats, PsSeatsEventMap[K]>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof PsSeatsEventMap>(
+    type: K,
+    listener: Listener<PsSeats, PsSeatsEventMap[K]>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
 }
 
 declare global {
-  interface Window { Playset: PlaysetAPI; }
+  interface Window {
+    Playset: PlaysetAPI;
+  }
   interface HTMLElementTagNameMap {
-    "ps-theme-toggle": PsThemeToggleElement;
-    "ps-help": PsHelpElement;
-    "ps-choice": PsChoiceElement;
-    "ps-confirm": PsConfirmElement;
-    "ps-seats": PsSeatsElement;
+    "ps-theme-toggle": PsThemeToggle;
+    "ps-help": PsHelp;
+    "ps-choice": PsChoice;
+    "ps-confirm": PsConfirm;
+    "ps-seats": PsSeats;
   }
   interface DocumentEventMap {
-    "ps-themechange": CustomEvent<{ theme: ThemeMode; dark: boolean }>;
+    "ps-themechange": CustomEvent<PsThemeChangeDetail>;
   }
 }

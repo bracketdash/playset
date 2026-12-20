@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Playset guide</title>
+    <meta
+      name="description"
+      content="Everything in Playset, the UI kit for games and puzzles, with the reasons behind it: tokens, components, custom elements, the JavaScript API and theming."
+    />
+    <meta name="theme-color" content="#28343f" />
+    <script>
+      try {
+        document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto";
+      } catch (e) {
+        document.documentElement.dataset.psTheme = "auto";
+      }
+    </script>
+    <link rel="stylesheet" href="../playset.css" />
+    <link rel="stylesheet" href="assets/docs.css" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <script src="../playset.js" defer></script>
+    <script src="assets/docs.js" defer></script>
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Playset</h1>
+        <div class="ps-header__tools ps-header__tools--one" style="--ps-header-tools: 1">
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+
+      <div class="sp-layout">
+        <nav class="sp-nav" aria-label="Sections">
+          <h2 class="sp-nav-heading">Pages</h2>
+          <div class="sp-pages">
+            <a href="index.html">Components</a>
+            <a href="guide.html" class="is-page" aria-current="page">Guide</a>
+            <a href="examples/tic-tac-toe.html">Example game</a>
+          </div>
+          <h2 class="sp-nav-heading">Guide</h2>
+          <a href="#1-principles">Principles</a>
+          <a href="#2-setting-up-a-page">Setting up a page</a>
+          <a href="#3-tokens">Tokens</a>
+          <a href="#4-components">Components</a>
+          <a href="#5-custom-elements">Custom elements</a>
+          <a href="#6-javascript-api">JavaScript API</a>
+          <a href="#7-frameworks-and-typescript">Frameworks and TypeScript</a>
+          <a href="#8-theming">Theming</a>
+          <a href="#9-accessibility">Accessibility</a>
+          <a href="#10-a-checklist-for-a-page">A checklist for a page</a>
+        </nav>
+
+        <article class="sp-main sp-prose">
+          <div class="sp-intro">
+            <h1>The Playset guide</h1>
+            <p>
+              Everything in Playset, with the reasons behind it. The <a href="index.html">components page</a> shows each
+              part live, in light and dark, with its markup.
+            </p>
+          </div>
+          <h2 id="1-principles">1. Principles</h2>
+          <p>
+            Playset grew out of a collection of small puzzle and game apps. They share a few habits, and the kit is
+            built to make them easy:
+          </p>
+          <ul>
+            <li>
+              <strong>One job per screen.</strong> Type in or tap out what&#39;s in front of you; the page says what to
+              do next.
+            </li>
+            <li><strong>Little chrome.</strong> No menus, settings pages or onboarding. The board is the interface.</li>
+            <li>
+              <strong>Hidden depth.</strong> A page can run a serious solver or game AI, but none of that needs to show:
+              one suggestion, a few odds, or &quot;Solved!&quot;.
+            </li>
+          </ul>
+          <p>And the design follows from them:</p>
+          <ol>
+            <li>
+              <strong>Familiar first.</strong> Pages that do the same thing look and work the same way, so learning one
+              teaches the rest.
+            </li>
+            <li>
+              <strong>Neutral frame, colorful game.</strong> The page is grays. Color goes on the pieces and on the one
+              thing the page wants you to do.
+            </li>
+            <li>
+              <strong>One accent, used sparingly.</strong> A calm steel blue (<code>--ps-accent</code>), only for the
+              main action, the current suggestion, what&#39;s selected, and focus. Everything else is gray.
+            </li>
+            <li>
+              <strong>Color means the same thing everywhere.</strong> Green: right, solved or done. Amber: close, or
+              present elsewhere. Red: wrong, a clash, or remove. Accent: &quot;try this&quot;.
+            </li>
+            <li>
+              <strong>Quiet until needed.</strong> Hints are small and gray. Extras (rules, keys, settings) fold away in
+              a <code>details</code> box. Status messages take one line.
+            </li>
+            <li>
+              <strong>Touchable and keyboardable.</strong> Controls are at least 34px tall (28px small); list rows and
+              keys are 44px. Every control is a real <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code> or
+              <code>&lt;select&gt;</code>, and shows the same focus ring.
+            </li>
+            <li>
+              <strong>Fits a 375px phone.</strong> The column is 352px and never wider than the screen minus 24px.
+              Nothing spills past the edge.
+            </li>
+            <li>
+              <strong>Grows on bigger screens.</strong> Phones keep exactly the 352px column; nothing for bigger screens
+              applies below 720px wide. On a tablet or computer the column scales up, and a page with a board and a
+              panel can set them side by side.
+            </li>
+          </ol>
+          <h2 id="2-setting-up-a-page">2. Setting up a page</h2>
+          <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot; data-ps-theme=&quot;auto&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#28343f&quot; /&gt;
+    &lt;script&gt;try{document.documentElement.dataset.psTheme=localStorage.getItem(&quot;ps-theme&quot;)||&quot;auto&quot;}catch(e){}&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;playset.css&quot; /&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot; /&gt;   &lt;!-- your own: it wins over Playset --&gt;
+    &lt;script src=&quot;playset.js&quot; defer&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;main class=&quot;ps-app&quot;&gt;
+      &lt;header class=&quot;ps-header&quot;&gt;
+        &lt;h1&gt;My Game&lt;/h1&gt;
+        &lt;div class=&quot;ps-header__tools&quot;&gt;&lt;ps-theme-toggle&gt;&lt;/ps-theme-toggle&gt;&lt;/div&gt;
+      &lt;/header&gt;
+      &lt;div class=&quot;ps-container&quot;&gt; … &lt;/div&gt;
+    &lt;/main&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+          <p>How the stylesheet is built:</p>
+          <ul>
+            <li>
+              <strong>Tokens.</strong> Every value is a <code>--ps-*</code> custom property on <code>:root</code>.
+              Override one for the whole page, or on one element (<code>.my-board { --ps-cell: 44px }</code>).
+            </li>
+            <li>
+              <strong>A cascade layer.</strong> Everything is inside <code>@layer playset</code>, so any rule of yours
+              that isn&#39;t in a layer wins, however specific Playset&#39;s rule is and in whatever order the files
+              load. Adding Playset to a page never breaks its layout; it only fills in what you didn&#39;t set. Inside,
+              <code>playset.tokens</code>, <code>playset.base</code> (plain elements) and
+              <code>playset.components</code> come in that order. If you use layers yourself, name the order before
+              linking Playset: <code>@layer reset, playset, app;</code>
+            </li>
+            <li>
+              <strong>Opt-in components.</strong> Every component is a class starting <code>ps-</code>, so it can&#39;t
+              clash with your own <code>.row</code>, <code>.tile</code> or <code>.board</code>.
+            </li>
+            <li>
+              <strong>No build step.</strong> Plain CSS and one plain script; pages work opened straight from disk.
+            </li>
+          </ul>
+          <p>
+            <strong>Dark mode</strong> is opt-in. <code>data-ps-theme=&quot;auto&quot;</code> on
+            <code>&lt;html&gt;</code> follows the device; <code>&quot;dark&quot;</code> or
+            <code>&quot;light&quot;</code> forces one. Without the attribute the page is always light. The one-line
+            script in <code>&lt;head&gt;</code> applies a saved choice before anything paints, so the page never flashes
+            the wrong theme; <code>&lt;ps-theme-toggle&gt;</code> saves the choice under <code>ps-theme</code>, so every
+            page on the same site shares it. Check your own board colors in dark too: anything you hard-code won&#39;t
+            change by itself.
+          </p>
+          <p>
+            <strong><code>theme-color</code></strong> colors a phone&#39;s browser bar. Set it to the header&#39;s slate
+            (<code>#28343f</code>); <code>playset.js</code> keeps it matched to the header as the theme changes.
+          </p>
+          <h2 id="3-tokens">3. Tokens</h2>
+          <h3 id="color">Color</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Light</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>--ps-ink</code></td>
+                  <td><code>#1d2733</code></td>
+                  <td>Headings, letters on tiles</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-text</code></td>
+                  <td><code>#2f3b48</code></td>
+                  <td>Body text</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-muted</code></td>
+                  <td><code>#5f6c7a</code></td>
+                  <td>Labels, hints, secondary numbers</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-faint</code></td>
+                  <td><code>#98a3af</code></td>
+                  <td>Placeholders, disabled, used up</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-line</code></td>
+                  <td><code>#e2e6ea</code></td>
+                  <td>Hairlines, panel borders</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-line-strong</code></td>
+                  <td><code>#c6cdd5</code></td>
+                  <td>Control and tile borders</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-surface</code></td>
+                  <td><code>#ffffff</code></td>
+                  <td>Page, panels, buttons, empty tiles</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-surface-2/3/4</code></td>
+                  <td><code>#f4f6f8</code> / <code>#e9edf1</code> / <code>#dde2e8</code></td>
+                  <td>Hover and sunken trays / pressed and tracks / switch track</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-accent</code></td>
+                  <td><code>#36658c</code></td>
+                  <td>Main action, suggestion, selection, focus</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-accent-hover</code> / <code>-press</code></td>
+                  <td><code>#2e5878</code> / <code>#274b67</code></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>--ps-accent-soft</code> / <code>-line</code> / <code>-ink</code></td>
+                  <td><code>#e8f0f6</code> / <code>#a9c2d6</code> / <code>#284d6a</code></td>
+                  <td>Suggested or selected fill, its outline, its text</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-ring</code></td>
+                  <td>3px accent halo</td>
+                  <td>Focus on text fields</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-header-bg</code></td>
+                  <td><code>#28343f</code></td>
+                  <td>
+                    The header bar; <code>--ps-header-text</code> and <code>--ps-header-muted</code> for text on it
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>--ps-success</code> / <code>-soft</code></td>
+                  <td><code>#2b7a50</code> / <code>#e3f1e8</code></td>
+                  <td>Right, solved, done</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-warning</code> / <code>-soft</code> / <code>-ink</code></td>
+                  <td><code>#a8780f</code> / <code>#fbf1d9</code> / <code>#7d5a0a</code></td>
+                  <td>Present elsewhere, caution; <code>-ink</code> for amber text on the soft fill</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-danger</code> / <code>-soft</code></td>
+                  <td><code>#b73b34</code> / <code>#fbe8e6</code></td>
+                  <td>Wrong, clash, remove</td>
+                </tr>
+                <tr>
+                  <td><code>--ps-on-color</code></td>
+                  <td><code>#ffffff</code></td>
+                  <td>Text on solid green, amber or red</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>Piece colors</strong>, for players, dice, pegs and markers: <code>--ps-piece-red</code>,
+            <code>-orange</code>, <code>-yellow</code>, <code>-lime</code>, <code>-green</code>, <code>-teal</code>,
+            <code>-blue</code>, <code>-purple</code>, <code>-pink</code>, <code>-dark</code> and <code>-light</code>.
+            They&#39;re muted, so they sit together on white without buzzing, and each has a dark-mode value that stays
+            recognizable. <code>--ps-wood</code> and <code>--ps-wood-edge</code> color wooden tiles and boards, and
+            <code>--ps-wood-ink</code> the letters on them (it stays dark in dark mode, since the wood stays light).
+          </p>
+          <h3 id="type">Type</h3>
+          <ul>
+            <li>
+              <strong>Font:</strong> <code>--ps-font</code>, the system UI font (San Francisco, Segoe UI or Roboto).
+              <strong>Mono:</strong> <code>--ps-font-mono</code>, for typed puzzle text.
+            </li>
+            <li>
+              <strong>Sizes:</strong> 12 / 13 / 14 / 16 / 18 / 22 / 28px (<code>--ps-text-xs</code>, <code>-sm</code>,
+              <code>-md</code>, <code>-lg</code>, <code>-xl</code>, <code>-2xl</code>, <code>-3xl</code>). Line height
+              <code>--ps-leading</code>, 1.45. Body and controls are 14px; anything you type into is 16px, which stops
+              phones zooming in; the page title is 22px.
+            </li>
+            <li>
+              <strong>Weights:</strong> 400 text; 500 controls and the title; 600 headings, labels, main buttons and
+              answers; 700 only for letters on tiles.
+            </li>
+          </ul>
+          <h3 id="space-shape-size">Space, shape, size</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>Values</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Space</td>
+                  <td>4 / 8 / 12 / 16 / 24 / 32 / 48px (<code>--ps-space-1</code> … <code>-7</code>)</td>
+                </tr>
+                <tr>
+                  <td>Corners</td>
+                  <td>
+                    5px tiles and cells (<code>--ps-radius-sm</code>), 8px controls (<code>--ps-radius</code>), 12px
+                    panels and trays (<code>--ps-radius-lg</code>), round pills and dots
+                    (<code>--ps-radius-round</code>)
+                  </td>
+                </tr>
+                <tr>
+                  <td>Depth</td>
+                  <td>
+                    <code>--ps-shadow-sm</code> on buttons and keys, <code>--ps-shadow</code> on raised things,
+                    <code>--ps-shadow-raised</code> on the rare thing that floats. Hairlines, never glossy.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Column</td>
+                  <td><code>--ps-width: 352px</code>, never wider than the screen minus 24px</td>
+                </tr>
+                <tr>
+                  <td>Larger screens</td>
+                  <td>
+                    <code>--ps-zoom</code> scales the column: 1.15 from 720×600, 1.25 from 1024×720, 1.4 from 1280×800,
+                    1.5 from 1600×940, 1.75 from 2400×1300. <code>--ps-gutter: 48px</code> between panes.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Controls</td>
+                  <td>
+                    34px (<code>--ps-control-h</code>), 28px small (<code>--ps-control-h-sm</code>); rows and keys 44px
+                  </td>
+                </tr>
+                <tr>
+                  <td>Motion</td>
+                  <td><code>--ps-ease</code>, 140ms, for hover, press and color changes</td>
+                </tr>
+                <tr>
+                  <td>Pieces</td>
+                  <td>
+                    <code>--ps-tile: 40px</code> letter tiles, <code>--ps-cell: 36px</code> grid cells; resize them per
+                    board
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h2 id="4-components">4. Components</h2>
+          <h3 id="page-frame">Page frame</h3>
+          <pre><code class="language-html">&lt;main class=&quot;ps-app&quot;&gt;
+  &lt;header class=&quot;ps-header&quot;&gt;
+    &lt;a class=&quot;ps-home&quot; href=&quot;/&quot; aria-label=&quot;Home&quot;&gt;&lt;/a&gt;
+    &lt;h1&gt;Quixo&lt;/h1&gt;
+    &lt;div class=&quot;ps-header__tools&quot;&gt;
+      &lt;ps-help&gt; … &lt;/ps-help&gt;
+      &lt;ps-theme-toggle&gt;&lt;/ps-theme-toggle&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+  &lt;div class=&quot;ps-container&quot;&gt;
+    &lt;p class=&quot;ps-lead&quot;&gt;Tap a cube on the edge, then where to push it.&lt;/p&gt;
+    …
+    &lt;p class=&quot;ps-footer&quot;&gt;Quixo is a game by Thierry Chapeau.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/main&gt;
+</code></pre>
+          <ul>
+            <li>
+              <strong><code>.ps-home</code></strong> is a quiet way back, in the header&#39;s left corner. Leave it
+              empty; the chevron is drawn in CSS.
+            </li>
+            <li>
+              <strong><code>.ps-header__tools</code></strong> holds buttons at the header&#39;s right:
+              <code>&lt;ps-help&gt;</code>, <code>&lt;ps-theme-toggle&gt;</code>, or your own
+              <code>&lt;button class=&quot;ps-header-btn&quot;&gt;</code> with an SVG icon. The header pads both sides
+              to match, so the title stays centered; it assumes two buttons, so set <code>--ps-header-tools</code> on
+              the header to the number you have.
+            </li>
+            <li>
+              <strong><code>.ps-header--stacked</code></strong> with a
+              <code>&lt;p class=&quot;ps-subtitle&quot;&gt;</code> under the title makes a home page&#39;s header with a
+              tagline.
+            </li>
+            <li>
+              <strong><code>.ps-lead</code></strong> is one centered gray line at the top of the column saying what the
+              page does. Help about a board sits under the board as <code>.ps-hint</code>.
+            </li>
+            <li>
+              <strong><code>.ps-footer</code></strong> is a small gray line for credits. For more than one line, put
+              each in its own <code>&lt;p&gt;</code>.
+            </li>
+          </ul>
+          <h3 id="larger-screens">Larger screens</h3>
+          <p>
+            Everything is designed for a phone first. Bigger screens get two things on top, neither below 720px wide.
+          </p>
+          <p>
+            <strong>The column scales up.</strong> <code>.ps-app &gt; .ps-container</code> gets
+            <code>zoom: var(--ps-zoom)</code>, so boards, text and tap targets grow together and keep their proportions.
+            Each step needs a minimum width <em>and</em> height, so a board never outgrows a short laptop window.
+          </p>
+          <p><strong>Two panes, side by side.</strong> A board and a panel (or a form and its results) can opt in:</p>
+          <pre><code class="language-html">&lt;div class=&quot;ps-container ps-panes&quot;&gt;
+  &lt;div class=&quot;ps-pane ps-pane--sticky&quot;&gt; … the board … &lt;/div&gt;
+  &lt;div class=&quot;ps-pane&quot;&gt; … pieces, players, buttons … &lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+          <ul>
+            <li>
+              Below 960px a pane is <code>display: contents</code>, so its children behave as if the wrapper weren&#39;t
+              there: the page is the same single column.
+            </li>
+            <li>
+              From 960px the panes sit side by side, each one column wide, <code>--ps-gutter</code> apart. The first
+              child of each pane loses its top margin, so the tops line up. Until the second pane has something showing,
+              the first stays centered alone.
+            </li>
+            <li>
+              <strong><code>--ps-pane-1</code> / <code>--ps-pane-2</code></strong> on the container let a pane grow when
+              there&#39;s room, up to that width (a long list of results). A pane never shrinks below
+              <code>--ps-width</code>.
+            </li>
+            <li>
+              <strong><code>.ps-pane--middle</code></strong> centers a short pane on a tall board;
+              <strong><code>.ps-pane--sticky</code></strong> keeps a pane in view while the other scrolls.
+            </li>
+            <li>
+              <strong>Watch structural selectors.</strong> Wrapping changes what counts as a <code>:first-child</code>.
+              A rule like <code>h2:first-child { margin-top: 0 }</code> also catches the second pane&#39;s first heading
+              on phones; exclude it with <code>:not(.ps-pane + .ps-pane &gt; *)</code>.
+            </li>
+          </ul>
+          <h3 id="layout-and-text">Layout and text</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>.ps-row</code></td>
+                  <td>
+                    A centered, wrapping row of controls. <code>--start</code>, <code>--end</code>,
+                    <code>--between</code> align it; <code>--nowrap</code> keeps it on one line;
+                    <code>--tight</code> closes the gaps.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-stack</code></td>
+                  <td>A column with even gaps</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-grow</code></td>
+                  <td>Takes the spare room in a row</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-divider</code></td>
+                  <td>A hairline between sections (on an <code>&lt;hr&gt;</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-center</code>, <code>.ps-mono</code>, <code>.ps-muted</code>, <code>.ps-nums</code></td>
+                  <td>Centered, monospace, gray, and numbers that line up</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-label</code></td>
+                  <td>
+                    A small heading over a group: &quot;Pieces left&quot;. Gray, 12px, semibold capitals. In a
+                    <code>.ps-row</code> it sits beside the controls instead.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-hint</code></td>
+                  <td>One line of help under a control</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-kbd</code></td>
+                  <td>A key in a shortcut hint</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-sr-only</code></td>
+                  <td>Text for screen readers only</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="buttons">Buttons</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Markup</th>
+                  <th>What it is</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>&lt;button&gt;</code></td>
+                  <td>The default button. It needs no class.</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn--primary</code></td>
+                  <td>The one main action on a screen: Solve, Suggest. At most one per screen.</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn--quiet</code></td>
+                  <td>Low-key actions with no box: Clear, Reset, Copy</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn--danger</code></td>
+                  <td>Remove something, clear everything</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn--sm</code>, <code>.ps-btn--icon</code>, <code>.ps-btn--block</code></td>
+                  <td>Small; square, for one symbol; full width</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn--link</code></td>
+                  <td>A button that reads as a link inside a sentence</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn</code></td>
+                  <td>The button look on an <code>&lt;a&gt;</code> or <code>&lt;label&gt;</code></td>
+                </tr>
+                <tr>
+                  <td><code>.ps-plain</code></td>
+                  <td>
+                    A <code>&lt;button&gt;</code> with none of the button look, so your CSS draws it: a board square, a
+                    piece, a pit. Tab reaches it, Enter and Space press it, and it gets the focus ring. Give it an
+                    <code>aria-label</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-btn-group</code></td>
+                  <td>Buttons joined into one bar: ◀ 2 of 5 ▶</td>
+                </tr>
+                <tr>
+                  <td><code>aria-pressed=&quot;true&quot;</code></td>
+                  <td>Shows a toggle button as on</td>
+                </tr>
+                <tr>
+                  <td><code>.is-suggested</code></td>
+                  <td>A button the page suggests pressing, in the accent</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Disabled buttons fade; hover and press darken one step; nothing jumps or changes size. Draw symbols in small
+            square buttons (− + ×) as a small SVG with a 2px stroke rather than typing them: a typed &quot;+&quot; sits
+            on the font&#39;s baseline, a pixel or two off center.
+          </p>
+          <h3 id="choosing">Choosing</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>.ps-segmented</code></td>
+                  <td>
+                    Pick one of a few: board size, difficulty. Buttons inside take
+                    <code>role=&quot;radio&quot;</code> and <code>aria-checked</code>, or use
+                    <code>&lt;ps-choice&gt;</code>. Labels wrapping radio inputs also work.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-chip</code> in <code>.ps-chips</code></td>
+                  <td>
+                    Pick any number, such as filters. Wrap a checkbox, or use <code>aria-pressed</code>.
+                    <code>.ps-chip--done</code> crosses one out.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-switch</code></td>
+                  <td>
+                    On / off:
+                    <code
+                      >&lt;label class=&quot;ps-switch&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt; Allow
+                      repeats&lt;/label&gt;</code
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-check</code></td>
+                  <td>A plain checkbox or radio with its text</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-options</code></td>
+                  <td>A short list of settings, one per 44px row, each with a switch or checkbox at the right</td>
+                </tr>
+                <tr>
+                  <td><code>&lt;select&gt;</code></td>
+                  <td>Already styled; for long lists</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="numbers-and-fields">Numbers and fields</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>.ps-stepper</code></td>
+                  <td>− value +, for counts. <code>.ps-stepper--vertical</code> stacks it ▲ value ▼.</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-plusminus</code></td>
+                  <td>A small green + and red − beside rows</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-field</code></td>
+                  <td>Label, control and hint stacked; <code>.ps-field--inline</code> puts the label on the left</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-input-puzzle</code></td>
+                  <td>Monospace, upper case, letter-spaced: for puzzle text and letters in hand</td>
+                </tr>
+                <tr>
+                  <td><code>.is-invalid</code></td>
+                  <td>Turns a field red</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="feedback">Feedback</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>.ps-status</code></td>
+                  <td>
+                    One line saying what&#39;s going on: <code>.is-busy</code> (a spinner),
+                    <code>.is-done</code> (green), <code>.is-error</code> (red), <code>.is-quiet</code> (no box)
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-status-bar</code></td>
+                  <td>
+                    A thin 6px bar under a board when text would be too much: gray waiting, accent pulsing while working
+                    (<code>.is-busy</code>), green solved, red stuck
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-progress</code>, <code>.ps-meter</code></td>
+                  <td>A bar that fills; a name, value and bar together</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-panel</code></td>
+                  <td>
+                    A grouped box. <code>.ps-panel--advice</code> is the soft accent box for a suggestion;
+                    <code>.ps-panel--sunken</code> is gray.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-answer</code></td>
+                  <td>The big line in the advice panel: &quot;Guess E&quot;</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-badge</code></td>
+                  <td>
+                    A small count or tag: <code>--accent</code>, <code>--success</code>, <code>--warning</code>,
+                    <code>--danger</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-notice</code></td>
+                  <td>
+                    A short note with a colored left edge: <code>--success</code>, <code>--warning</code>,
+                    <code>--danger</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-details</code></td>
+                  <td>Collapsible extras: rules, advanced settings</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-help</code></td>
+                  <td>The help window (a <code>&lt;dialog&gt;</code>); see <code>&lt;ps-help&gt;</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="lists">Lists</h3>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>.ps-results</code></td>
+                  <td>
+                    Ranked answers, one per row, with <code>.ps-results__meta</code> for scores;
+                    <code>.is-best</code> highlights the top row; <code>.ps-results--columns</code> lays short words out
+                    in columns
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>.ps-table</code></td>
+                  <td>
+                    Tables. <code>.ps-num</code> right-aligns numbers; <code>tr.is-best</code> highlights a row,
+                    <code>tr.is-done</code> crosses one out.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="game-pieces">Game pieces</h3>
+          <p>
+            <strong><code>.ps-tile</code></strong> is a letter in a box, on a <code>div</code>, <code>span</code> or
+            <code>input</code>; <code>.ps-tiles</code> lines them up. States: <code>.is-empty</code> (light outline),
+            <code>.is-filled</code> (dark outline), <code>.is-correct</code> (green), <code>.is-present</code> (amber),
+            <code>.is-absent</code> (gray), <code>.is-suggested</code> (accent), <code>.is-error</code> (red).
+            <code>.ps-tile--wood</code> gives a wooden look.
+          </p>
+          <p>
+            <strong><code>.ps-blank</code></strong> is a letter on a line, for fill-in puzzles;
+            <code>.is-hint</code> marks letters a solver filled in, <code>.is-error</code> clashes.
+          </p>
+          <p>
+            <strong><code>.ps-keys</code> and <code>.ps-key</code></strong> are a tappable alphabet or number pad, with
+            odds in a <code>&lt;small&gt;</code>. <code>.is-used</code> (on the board), <code>.is-crossed</code> (tried
+            and missed), <code>.is-suggested</code> (the page&#39;s pick). Set the columns with
+            <code>--ps-keys-cols</code>.
+          </p>
+          <p>
+            <strong><code>.ps-grid</code> and <code>.ps-cell</code></strong> are puzzle grids: set
+            <code>--ps-cols</code>, and optionally <code>--ps-cell</code>. States: <code>.is-given</code>,
+            <code>.is-solved</code> (in accent type), <code>.is-selected</code>, <code>.is-suggested</code>,
+            <code>.is-blocked</code>, <code>.is-error</code>, <code>.is-clue</code>.
+          </p>
+          <p>
+            <strong><code>.ps-dot</code></strong> is a round piece or marker: <code>.ps-dot--red</code> and so on, or
+            set <code>--ps-dot</code>; <code>.ps-dot--hollow</code> is a ring; size it with <code>--ps-dot-size</code>.
+            <code>.ps-dot--ghost</code> is a faint copy where a piece would go; <code>.is-suggested</code> rings it in
+            the accent; <code>.is-won</code> rings the winning line in green. On a board that isn&#39;t
+            <code>--ps-surface</code>, set <code>--ps-ring-gap</code> to the board&#39;s color.
+          </p>
+          <p>
+            <strong><code>.ps-turn</code></strong> says whose turn it is, with a small piece first:
+            <code
+              >&lt;p class=&quot;ps-turn&quot;&gt;&lt;span class=&quot;ps-dot ps-dot--red&quot;&gt;&lt;/span&gt;Red to
+              move&lt;/p&gt;</code
+            >. <code>.is-over</code> turns it green for &quot;Red wins!&quot;.
+          </p>
+          <p>
+            <strong><code>.ps-board</code></strong> is a soft gray tray behind a board.
+            <strong><code>.ps-orb</code></strong> is the thinking orb: gray at rest, turning and pulsing with
+            <code>.is-active</code>.
+          </p>
+          <h3 id="games">Games</h3>
+          <p>
+            For a whole game played on the page. A player&#39;s color is a piece token set as <code>--ps-dot</code> on
+            the part, so its dot, its bar and anything else in it take the color at once.
+          </p>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>Markup</th>
+                  <th>Use</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Players</td>
+                  <td><code>&lt;ps-seats&gt;</code> → <code>.ps-seats</code> &gt; <code>.ps-seat</code></td>
+                  <td>
+                    Who plays each side: <strong>Manual</strong> (a person) or the AI at <strong>Low</strong>,
+                    <strong>Mid</strong> or <strong>High</strong>, with an orb that turns while that side thinks. Either
+                    side can change at any time, which covers playing the AI, two people sharing a screen, and watching
+                    the AI play itself, with no setup screen.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Scores</td>
+                  <td><code>.ps-scores</code> &gt; <code>.ps-score</code></td>
+                  <td>
+                    Name and score on a line, a bar in the player&#39;s color, an optional striped
+                    <code>.is-next</code> part for next turn&#39;s gain, and a <code>&lt;small&gt;</code> line of facts.
+                    <code>.is-turn</code> marks the side to move.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Facts</td>
+                  <td><code>&lt;dl class=&quot;ps-facts&quot;&gt;</code></td>
+                  <td>
+                    A centered line of small labeled numbers under the turn line: round, moves left.
+                    <code>.is-used</code> crosses one out.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Two taps</td>
+                  <td><code>&lt;ps-confirm&gt;</code> → <code>.ps-confirming</code></td>
+                  <td>A second tap before something that throws work away, with no pop-up</td>
+                </tr>
+                <tr>
+                  <td>Speed</td>
+                  <td><code>Playset.SPEEDS</code></td>
+                  <td>Offer the same three speeds, Normal, Fast and Instant, as a <code>&lt;ps-choice&gt;</code></td>
+                </tr>
+                <tr>
+                  <td>Moving pieces</td>
+                  <td><code>Playset.fly(…)</code> → <code>.ps-flyer</code></td>
+                  <td>A dot moving from one square to another</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            What a game can leave out: a title screen (open on the board, carrying on a saved game), setup windows (a
+            &quot;New game&quot; <code>.ps-details</code>), toasts (messages go in the <code>.ps-hint</code> under the
+            board), banners and confetti. Keep your game&#39;s own look on its board, drawn with the tokens; everything
+            around the board is Playset&#39;s.
+          </p>
+          <h3 id="gallery">Gallery</h3>
+          <p>
+            <code>.ps-gallery</code> is a two-column grid of <code>.ps-gallery__item</code> links, each an
+            <code>&lt;img&gt;</code>, a name <code>&lt;span&gt;</code> and an optional <code>&lt;small&gt;</code> line:
+            a list of games, levels or puzzles. Pictures are 4 by 5 unless you set <code>--ps-gallery-ratio</code>.
+            Pointing at a card darkens its frame and tints its name; nothing moves. Set more columns for wider screens
+            in your own CSS (<code>grid-template-columns: repeat(4, 1fr)</code>).
+          </p>
+          <h2 id="5-custom-elements">5. Custom elements</h2>
+          <p>
+            <code>playset.js</code> defines five elements. They render into the <strong>light DOM</strong> with the
+            classes above, so <code>playset.css</code> and your own CSS style them like any other markup, and they work
+            inside any framework that renders HTML. Each element sets itself up once its children are parsed, so
+            it&#39;s fine to load the script with <code>defer</code> or at the end of <code>&lt;body&gt;</code>.
+          </p>
+          <h3 id="ps-theme-toggle"><code>&lt;ps-theme-toggle&gt;</code></h3>
+          <p>A moon or sun button that switches light and dark and saves the choice.</p>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Attributes</th>
+                  <td><code>storage-key</code> (default <code>ps-theme</code>): where the choice is saved</td>
+                </tr>
+                <tr>
+                  <th scope="row">Events</th>
+                  <td><code>change</code> (detail: <code>{ theme, dark }</code>)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Properties</th>
+                  <td><code>button</code>: the button it draws</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="ps-help"><code>&lt;ps-help&gt;</code></h3>
+          <p>
+            A &quot;?&quot; button that opens its contents in a window. Put an <code>&lt;h2&gt;</code> first: it becomes
+            the title, in a bar with a close button, and the rest scrolls under it. Esc, the × or a tap outside closes
+            it, focus goes back to the &quot;?&quot;, and keys typed in it never reach the page behind.
+          </p>
+          <pre><code class="language-html">&lt;ps-help&gt;
+  &lt;h2&gt;How to play Kakuro&lt;/h2&gt;
+  &lt;p&gt;Kakuro is a crossword made of numbers…&lt;/p&gt;
+&lt;/ps-help&gt;
+</code></pre>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Attributes</th>
+                  <td>
+                    <code>label</code>: the button&#39;s name. Without it, a title starting &quot;How to play&quot;
+                    gives &quot;How to play&quot;, any other &quot;Help&quot;.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Events</th>
+                  <td><code>open</code>, <code>close</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Methods / properties</th>
+                  <td><code>open()</code>, <code>close()</code>, <code>dialog</code>, <code>button</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="ps-choice"><code>&lt;ps-choice&gt;</code></h3>
+          <p>A row of choices, one picked: a <code>.ps-segmented</code> radio group with arrow keys.</p>
+          <pre><code class="language-html">&lt;ps-choice label=&quot;Speed&quot; value=&quot;normal&quot;&gt;
+  &lt;option value=&quot;normal&quot;&gt;Normal&lt;/option&gt;
+  &lt;option value=&quot;fast&quot;&gt;Fast&lt;/option&gt;
+  &lt;option value=&quot;instant&quot; disabled&gt;Instant&lt;/option&gt;
+&lt;/ps-choice&gt;
+</code></pre>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Attributes</th>
+                  <td><code>label</code> (its accessible name), <code>value</code> (the picked option&#39;s value)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Events</th>
+                  <td><code>change</code> (detail: <code>{ value }</code>), only when a person picks</td>
+                </tr>
+                <tr>
+                  <th scope="row">Properties</th>
+                  <td><code>value</code> (read or set; setting doesn&#39;t fire <code>change</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="ps-confirm"><code>&lt;ps-confirm&gt;</code></h3>
+          <p>
+            Wraps a button. The first tap turns it red and asks again; the second fires <code>confirm</code>. After
+            <code>ms</code> without a second tap, or if focus leaves, it goes back to how it was.
+          </p>
+          <pre><code class="language-html">&lt;ps-confirm again=&quot;Tap again to start over&quot;&gt;&lt;button&gt;New game&lt;/button&gt;&lt;/ps-confirm&gt;
+</code></pre>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Attributes</th>
+                  <td><code>again</code> (default &quot;Tap again to be sure&quot;), <code>ms</code> (default 4000)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Events</th>
+                  <td><code>confirm</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Properties / methods</th>
+                  <td>
+                    <code>shouldAsk</code>: a function; when it returns false (nothing to lose), one tap confirms.
+                    <code>reset()</code>, <code>button</code>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="ps-seats"><code>&lt;ps-seats&gt;</code></h3>
+          <p>Who plays each side.</p>
+          <pre><code class="language-html">&lt;ps-seats sides=&quot;P1,P2&quot; value=&quot;manual,medium&quot;&gt;&lt;/ps-seats&gt;
+</code></pre>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Attributes</th>
+                  <td>
+                    <code>sides</code> (default <code>P1,P2</code>; the first moves first), <code>value</code> (per
+                    side: <code>manual</code> or a level id), <code>levels</code> (default
+                    <code>low:Low,medium:Mid,high:High</code>), <code>manual</code> (default &quot;Manual&quot;),
+                    <code>label</code> (default &quot;AI&quot;)
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Events</th>
+                  <td><code>change</code> (detail: <code>{ side, value, values }</code>)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Methods / properties</th>
+                  <td>
+                    <code>thinking(side)</code> turns that side&#39;s orb, <code>thinking(-1)</code> stops it;
+                    <code>value</code> (the array, read or set)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h2 id="6-javascript-api">6. JavaScript API</h2>
+          <p>
+            <code>playset.js</code> also sets <code>window.Playset</code> (and exports it, as
+            <code>playset.mjs</code> for <code>import</code> or via <code>require</code>). The functions are what the
+            elements use, for markup you build yourself.
+          </p>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Call</th>
+                  <th>Returns</th>
+                  <th>What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Playset.choice(el, { label, options, value, onPick })</code></td>
+                  <td><code>{ set(id), get() }</code></td>
+                  <td>
+                    Fills <code>el</code> with a <code>.ps-segmented</code> radio group. <code>options</code> is
+                    <code>[{ id, name, disabled? }]</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Playset.seats(el, { sides, levels?, manual?, label?, value, onPick(side, id) })</code></td>
+                  <td><code>{ set(values), get(), thinking(side) }</code></td>
+                  <td>Fills <code>el</code> with the player rows</td>
+                </tr>
+                <tr>
+                  <td><code>Playset.confirm(button, { again, ms?, when?, onConfirm })</code></td>
+                  <td><code>{ reset() }</code></td>
+                  <td>
+                    Two taps before <code>onConfirm</code>; <code>when()</code> says whether there&#39;s anything to
+                    lose
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Playset.help(dialog, { opener? })</code></td>
+                  <td><code>{ open(), close(), dialog }</code></td>
+                  <td>Turns a <code>&lt;dialog&gt;</code> into a help window</td>
+                </tr>
+                <tr>
+                  <td><code>Playset.fly(layer, from, to, { text?, dot?, ms? })</code></td>
+                  <td><code>Promise</code></td>
+                  <td>
+                    Flies a dot from one element to another over <code>layer</code> (a positioned box holding both);
+                    resolves when it lands, at once for <code>ms: 0</code> or reduced motion
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>Playset.theme.get()</code> / <code>.set(mode)</code> / <code>.toggle()</code> /
+                    <code>.isDark()</code>
+                  </td>
+                  <td></td>
+                  <td>
+                    Read and change light / dark. <code>set</code> saves the choice and fires
+                    <code>ps-themechange</code> on <code>document</code>. <code>theme.storageKey</code> is where
+                    it&#39;s saved.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Playset.calm()</code></td>
+                  <td><code>boolean</code></td>
+                  <td>True when the device asks for reduced motion</td>
+                </tr>
+                <tr>
+                  <td><code>Playset.SPEEDS</code></td>
+                  <td><code>string[]</code></td>
+                  <td><code>[&quot;Normal&quot;, &quot;Fast&quot;, &quot;Instant&quot;]</code></td>
+                </tr>
+                <tr>
+                  <td><code>Playset.icons</code></td>
+                  <td><code>object</code></td>
+                  <td>
+                    The SVG strings Playset draws: <code>moon</code>, <code>sun</code>, <code>question</code>,
+                    <code>cross</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Playset.version</code></td>
+                  <td><code>string</code></td>
+                  <td><code>&quot;0.1.0&quot;</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h2 id="7-frameworks-and-typescript">7. Frameworks and TypeScript</h2>
+          <p>
+            The elements are standard custom elements, so they work in any framework that renders HTML. Load the script
+            once (<code>import &quot;playset&quot;</code>), then use the tags. Listen for their events the
+            framework&#39;s way: <code>onchange</code> in React 19, Preact and Solid, <code>@change</code> in Vue,
+            <code>onchange</code> (or <code>on:change</code>) in Svelte.
+          </p>
+          <p>
+            <strong>TypeScript</strong> comes with the package. <code>playset.d.ts</code> types the functions, each
+            element&#39;s class (<code>PsChoice</code>, <code>PsSeats</code> and so on), its events&#39; details, and
+            <code>document.querySelector(&quot;ps-seats&quot;)</code>. For templates, add the typings for your
+            framework:
+          </p>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Framework</th>
+                  <th>Add</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>React, Preact, Solid (JSX)</td>
+                  <td>
+                    A file such as <code>playset-jsx.d.ts</code> with
+                    <code>import type { CustomElements } from &quot;playset/types/jsx&quot;;</code> and
+                    <code
+                      >declare module &quot;react&quot; { namespace JSX { interface IntrinsicElements extends
+                      CustomElements {} } }</code
+                    >
+                    (use your framework&#39;s module name)
+                  </td>
+                </tr>
+                <tr>
+                  <td>Vue</td>
+                  <td><code>import &quot;playset/types/vue&quot;;</code> in any <code>.d.ts</code> file</td>
+                </tr>
+                <tr>
+                  <td>Svelte</td>
+                  <td><code>import &quot;playset/types/svelte&quot;;</code> in any <code>.d.ts</code> file</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Vue also needs telling that tags starting <code>ps-</code> are custom elements:
+            <code>compilerOptions.isCustomElement: (tag) =&gt; tag.startsWith(&quot;ps-&quot;)</code>.
+          </p>
+          <p>
+            <strong>Editors.</strong> The package lists its
+            <a href="https://github.com/webcomponents/custom-elements-manifest">custom elements manifest</a>
+            (<code>custom-elements.json</code>), which tools such as Storybook and editor plugins read for the tags&#39;
+            attributes, events and descriptions.
+          </p>
+          <h2 id="8-theming">8. Theming</h2>
+          <p>
+            A theme is a few token overrides, in your own stylesheet. Since Playset is in a cascade layer, yours win
+            without <code>!important</code> or extra specificity. Change the accent, say, for light and dark:
+          </p>
+          <pre><code class="language-css">:root {
+  --ps-accent: #7a4e9c;
+  --ps-accent-hover: #6a4388;
+  --ps-accent-press: #5b3975;
+  --ps-accent-soft: #f2ebf7;
+  --ps-accent-line: #cbb4dc;
+  --ps-accent-ink: #553570;
+}
+:root[data-ps-theme=&quot;dark&quot;] { --ps-accent: #b58fd6; /* … */ }
+@media (prefers-color-scheme: dark) {
+  :root[data-ps-theme=&quot;auto&quot;] { --ps-accent: #b58fd6; /* … */ }
+}
+</code></pre>
+          <p>
+            Keep the meaning colors (<code>--ps-success</code>, <code>--ps-warning</code>, <code>--ps-danger</code>)
+            meaning what they mean, and keep the accent for one thing on a screen.
+          </p>
+          <h2 id="9-accessibility">9. Accessibility</h2>
+          <ul>
+            <li>
+              Every control is a real <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code> or
+              <code>&lt;select&gt;</code>, so Tab, Enter and Space work everywhere. A square or piece you draw yourself
+              is a <code>&lt;button type=&quot;button&quot; class=&quot;ps-plain&quot;&gt;</code> with an
+              <code>aria-label</code> saying what&#39;s on it; one that can&#39;t be picked is <code>disabled</code>, so
+              Tab skips it.
+            </li>
+            <li>One focus ring for everything (<code>:focus-visible</code>), never removed.</li>
+            <li>
+              <code>&lt;ps-choice&gt;</code> and <code>&lt;ps-seats&gt;</code> are radio groups: one Tab stop each,
+              arrow keys move along them, and each has a name.
+            </li>
+            <li>
+              <code>&lt;ps-help&gt;</code> is a modal <code>&lt;dialog&gt;</code> labeled by its title; focus goes into
+              it on opening and back to the button on closing.
+            </li>
+            <li>
+              Color is never the only signal: chosen chips get a tick, crossed-out things are struck through, the turn
+              line names the player.
+            </li>
+            <li>
+              &quot;Reduce motion&quot; stops the orb, the busy bar, the help window&#39;s rise and every transition;
+              <code>Playset.fly</code> lands at once.
+            </li>
+            <li>Text sizes meet WCAG AA contrast on both themes; anything you type into is 16px.</li>
+          </ul>
+          <h2 id="10-a-checklist-for-a-page">10. A checklist for a page</h2>
+          <ol>
+            <li>
+              <code>&lt;html data-ps-theme=&quot;auto&quot;&gt;</code>, the theme line, <code>playset.css</code> and
+              then your own CSS, <code>theme-color</code>.
+            </li>
+            <li><code>.ps-app</code> &gt; <code>.ps-header</code> (title, tools) &gt; <code>.ps-container</code>.</li>
+            <li>Parts from Playset before new CSS; your own classes don&#39;t start with <code>ps-</code>.</li>
+            <li>
+              At most one <code>.ps-btn--primary</code> on a screen; the accent only for the main action, the
+              suggestion, the selection and focus.
+            </li>
+            <li>Real buttons and inputs; drawn squares are <code>.ps-plain</code> buttons with labels.</li>
+            <li>Nothing spills at 375px; check 1440×820 and 1920×970 too.</li>
+            <li>Check light and dark, including your board&#39;s own colors.</li>
+            <li>Check with &quot;reduce motion&quot; on.</li>
+          </ol>
+          <p class="ps-footer">
+            Playset v0.1.0 · MIT License · <a href="https://github.com/bracketdash/playset">GitHub</a>
+          </p>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

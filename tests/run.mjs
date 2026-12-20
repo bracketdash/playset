@@ -1,9 +1,13 @@
-// Run the browser tests (tests/index.html) in headless Chrome, then the Node checks.
+// Run every check: npm test (or node tests/run.mjs).
 //
-//   npm test            or   node tests/run.mjs
+//   1. The browser tests (tests/index.html, tests/head.html) in headless Chrome.
+//   2. Accessibility: axe-core's WCAG 2.2 AA and best-practice rules on each docs page,
+//      light and dark, phone and desktop, with the help window open too. Any script
+//      error or missing file on those pages fails as well.
+//   3. The Node checks (tests/node.test.mjs).
 //
-// No packages: Node 22+ (for its built-in WebSocket) serves the repo itself and drives
-// Chrome over the DevTools protocol. Chrome is found at the usual places, or set CHROME
+// Node 22+ serves the repo itself and drives Chrome over the DevTools protocol, so the
+// only package it uses is axe-core. Chrome is found at the usual places, or set CHROME
 // to its path. Exits with code 1 if any check fails.
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
@@ -29,12 +33,26 @@ function findChrome() {
   return candidates.find((p) => existsSync(p));
 }
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+};
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "");
   const file = join(ROOT, path);
-  if (!file.startsWith(ROOT) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+  if (!file.startsWith(ROOT) || !existsSync(file)) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  res.writeHead(200, {
+    "content-type": TYPES[extname(file)] || "application/octet-stream",
+    "cache-control": "no-store",
+  });
   res.end(readFileSync(file));
 });
 
@@ -47,11 +65,27 @@ async function browser() {
   const port = server.address().port;
   const cdp = port + 1;
   const profile = mkdtempSync(join(tmpdir(), "playset-tests-"));
-  const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${cdp}`, `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(
+    chromePath,
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-sandbox",
+      `--remote-debugging-port=${cdp}`,
+      `--user-data-dir=${profile}`,
+      "--no-first-run",
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
   try {
     let url;
     for (let i = 0; i < 50 && !url; i++) {
-      try { url = (await (await fetch(`http://127.0.0.1:${cdp}/json`)).json()).find((t) => t.type === "page")?.webSocketDebuggerUrl; } catch {}
+      try {
+        url = (await (await fetch(`http://127.0.0.1:${cdp}/json`)).json()).find(
+          (t) => t.type === "page",
+        )?.webSocketDebuggerUrl;
+      } catch {}
       if (!url) await sleep(200);
     }
     if (!url) throw new Error("Chrome didn't start.");
@@ -61,30 +95,128 @@ async function browser() {
     const pending = new Map();
     ws.addEventListener("message", (e) => {
       const m = JSON.parse(e.data);
-      if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+      if (m.id && pending.has(m.id)) {
+        pending.get(m.id)(m);
+        pending.delete(m.id);
+      }
     });
-    const send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
-    const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.result?.value;
+    const send = (method, params = {}) =>
+      new Promise((res) => {
+        const i = ++id;
+        pending.set(i, res);
+        ws.send(JSON.stringify({ id: i, method, params }));
+      });
+    const evaluate = async (expression) =>
+      (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
+    const problems = [];
+    ws.addEventListener("message", (e) => {
+      const m = JSON.parse(e.data);
+      if (m.method === "Runtime.exceptionThrown")
+        problems.push(
+          m.params.exceptionDetails.exception?.description?.split("\n")[0] || m.params.exceptionDetails.text,
+        );
+      if (m.method === "Log.entryAdded" && m.params.entry.level === "error")
+        problems.push(m.params.entry.text + (m.params.entry.url ? " " + m.params.entry.url : ""));
+    });
+    await send("Runtime.enable");
+    await send("Log.enable");
 
     // A phone, then a computer: the panes and header behave differently on each.
-    const runs = [["phone", 375, 812, "index.html"], ["desktop", 1440, 820, "index.html"], ["loaded in head", 1440, 820, "head.html"]];
+    const runs = [
+      ["phone", 375, 812, "index.html"],
+      ["desktop", 1440, 820, "index.html"],
+      ["loaded in head", 1440, 820, "head.html"],
+    ];
     for (const [label, width, height, page] of runs) {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await send("Page.navigate", { url: `http://127.0.0.1:${port}/tests/${page}?t=${Date.now()}` });
       let r = null;
       for (let i = 0; i < 60 && !r; i++) {
         await sleep(250);
-        r = await evaluate("JSON.stringify(window.testResults || null)").then((v) => v && JSON.parse(v)).catch(() => null);
+        r = await evaluate("JSON.stringify(window.testResults || null)")
+          .then((v) => v && JSON.parse(v))
+          .catch(() => null);
       }
-      if (!r) { failed = true; console.log(`TIME browser (${label}): didn't finish`); continue; }
+      if (!r) {
+        failed = true;
+        console.log(`TIME browser (${label}): didn't finish`);
+        continue;
+      }
       if (r.failed) failed = true;
-      console.log(`${r.failed ? "FAIL" : "ok  "} browser (${label}, ${width}px): ${r.passed} passed, ${r.failed} failed${r.failed ? "\n     " + r.failures.join("\n     ") : ""}`);
+      console.log(
+        `${r.failed ? "FAIL" : "ok  "} browser (${label}, ${width}px): ${r.passed} passed, ${r.failed} failed${r.failed ? "\n     " + r.failures.join("\n     ") : ""}`,
+      );
+    }
+
+    // Accessibility on the docs pages.
+    const axe = readFileSync(join(ROOT, "node_modules", "axe-core", "axe.min.js"), "utf8");
+    const pages = ["docs/index.html", "docs/guide.html", "docs/examples/tic-tac-toe.html"];
+    const views = [
+      ["light", 1440, 820],
+      ["dark", 1440, 820],
+      ["light", 375, 812],
+      ["dark", 375, 812],
+    ];
+    const AXE = {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+      resultTypes: ["violations"],
+    };
+    for (const page of pages) {
+      const found = new Map();
+      for (const [scheme, width, height] of views) {
+        await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+        problems.length = 0;
+        await send("Page.navigate", { url: `http://127.0.0.1:${port}/${page}?t=${Date.now()}` });
+        for (let i = 0; i < 40 && !(await evaluate("document.readyState === 'complete' && !!window.Playset")); i++)
+          await sleep(100);
+        await evaluate(
+          `document.documentElement.dataset.psTheme = "${scheme}"; new Promise((r) => setTimeout(r, 200))`,
+        );
+        await evaluate(axe);
+        const run = async (what) => {
+          const v = JSON.parse(
+            await evaluate(
+              `axe.run(document, ${JSON.stringify(AXE)}).then((r) => JSON.stringify(r.violations.map((v) => ({ id: v.id, help: v.help, nodes: v.nodes.map((n) => n.target.join(" ")).slice(0, 4) }))))`,
+            ),
+          );
+          for (const x of v) {
+            const key = x.id;
+            if (!found.has(key)) found.set(key, { ...x, where: new Set() });
+            found.get(key).where.add(`${scheme} ${width}px${what}`);
+          }
+        };
+        await run("");
+        // Then with the help window open, if the page has one.
+        if (
+          await evaluate(
+            `(() => { const h = document.querySelector("ps-help"); if (!h) return false; h.open(); return true; })()`,
+          )
+        ) {
+          await sleep(150);
+          await run(", help open");
+          await evaluate(`document.querySelector("ps-help").close()`);
+        }
+        for (const p of problems) {
+          if (!found.has(p)) found.set(p, { id: "page error", help: p, nodes: [], where: new Set() });
+          found.get(p).where.add(`${scheme} ${width}px`);
+        }
+      }
+      if (found.size) failed = true;
+      const list = [...found.values()].map(
+        (x) =>
+          `${x.id}: ${x.help}\n       ${[...x.where].join("; ")}${x.nodes.length ? "\n       " + x.nodes.join(" | ") : ""}`,
+      );
+      console.log(
+        `${found.size ? "FAIL" : "ok  "} axe ${page}: ${found.size ? found.size + " problems\n     " + list.join("\n     ") : "no problems in light, dark, phone or desktop"}`,
+      );
     }
   } finally {
     chrome.kill();
     server.close();
     await sleep(300);
-    try { rmSync(profile, { recursive: true, force: true }); } catch {}
+    try {
+      rmSync(profile, { recursive: true, force: true });
+    } catch {}
   }
 }
 
@@ -98,6 +230,9 @@ try {
 const node = spawnSync(process.execPath, ["--test", join(ROOT, "tests", "node.test.mjs")], { encoding: "utf8" });
 const summary = (node.stdout.match(/^[#ℹ] (pass|fail) \d+$/gm) || []).map((l) => l.slice(2)).join(", ");
 console.log(`${node.status ? "FAIL" : "ok  "} node: ${summary}`);
-if (node.status) { failed = true; console.log(node.stdout); }
+if (node.status) {
+  failed = true;
+  console.log(node.stdout);
+}
 
 process.exitCode = failed ? 1 : 0;

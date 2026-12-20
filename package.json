@@ -39,13 +39,23 @@
     "./css": "./playset.css",
     "./playset.js": "./playset.js",
     "./custom-elements.json": "./custom-elements.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./types/jsx": {
+      "types": "./types/jsx.d.ts"
+    },
+    "./types/vue": {
+      "types": "./types/vue.d.ts"
+    },
+    "./types/svelte": {
+      "types": "./types/svelte.d.ts"
+    }
   },
   "files": [
     "playset.css",
     "playset.js",
     "playset.mjs",
     "playset.d.ts",
+    "types",
     "custom-elements.json",
     "CHANGELOG.md"
   ],
@@ -55,8 +65,28 @@
     "*.css"
   ],
   "scripts": {
+    "start": "node tools/serve.mjs",
     "test": "node tests/run.mjs",
     "test:node": "node --test tests/node.test.mjs",
-    "start": "node tools/serve.mjs"
+    "analyze": "cem analyze && node tools/types.mjs && prettier --write --log-level warn custom-elements.json types",
+    "check:manifest": "npm run analyze && git diff --exit-code -- custom-elements.json types",
+    "check:types": "tsc -p tests/types",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "site": "node tools/site.mjs",
+    "release": "release-it"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "@release-it/keep-a-changelog": "^8.0.0",
+    "axe-core": "^4.14.1",
+    "custom-element-jsx-integration": "^1.6.0",
+    "custom-element-svelte-integration": "^1.2.0",
+    "custom-element-vuejs-integration": "^1.4.0",
+    "prettier": "^3.10.3",
+    "release-it": "^21.0.3",
+    "svelte": "^5.62.0",
+    "typescript": "^7.1.2",
+    "vue": "^3.5.48"
   }
 }

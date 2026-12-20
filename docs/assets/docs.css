@@ -1,0 +1,566 @@
+/* The docs site's own layout (sp- prefix): the specimen page and the guide.
+   Not part of Playset. */
+.sp-layout {
+  display: grid;
+  gap: 48px;
+  grid-template-columns: 188px minmax(0, 760px);
+  justify-content: center;
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+}
+
+.sp-nav {
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: sticky;
+  top: 24px;
+}
+.sp-nav .sp-nav-heading {
+  color: var(--ps-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 20px 0 6px;
+  text-transform: uppercase;
+}
+.sp-nav .sp-nav-heading:first-child {
+  margin-top: 0;
+}
+.sp-nav a {
+  border-radius: 6px;
+  color: var(--ps-text);
+  display: block;
+  font-size: 14px;
+  padding: 4px 10px;
+  text-decoration: none;
+}
+.sp-nav a:hover {
+  background: var(--ps-surface-2);
+}
+.sp-nav a.is-current {
+  background: var(--ps-accent-soft);
+  color: var(--ps-accent-ink);
+  font-weight: 500;
+}
+.sp-nav .ps-segmented {
+  margin-top: 6px;
+  width: 100%;
+}
+.sp-nav .ps-segmented > button {
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.sp-intro h1 {
+  color: var(--ps-ink);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+}
+.sp-intro p {
+  color: var(--ps-muted);
+  font-size: 16px;
+  margin: 0 0 8px;
+  max-width: 600px;
+}
+.sp-version {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.sp-group {
+  border-top: 1px solid var(--ps-line);
+  margin-top: 56px;
+  padding-top: 8px;
+}
+.sp-group > .sp-eyebrow {
+  color: var(--ps-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+.sp-section {
+  margin-top: 40px;
+  scroll-margin-top: 24px;
+}
+.sp-section > h2 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+.sp-section > .sp-desc {
+  color: var(--ps-muted);
+  margin: 0 0 16px;
+  max-width: 620px;
+}
+.sp-section h3 {
+  font-size: 14px;
+  margin: 24px 0 8px;
+}
+
+.sp-example {
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 16px;
+  overflow: hidden;
+}
+.sp-demo {
+  background: var(--ps-surface);
+  flex: 1 1 auto;
+  padding: 24px;
+}
+.sp-demo--app > * {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 352px;
+}
+.sp-help-demo {
+  max-width: 375px;
+  margin: 0 auto;
+}
+.sp-help-demo {
+  --ps-header-tools: 2;
+}
+.sp-pre {
+  background: var(--ps-surface-2);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 16px;
+  overflow: auto;
+  padding: 14px 16px;
+}
+.sp-orbs {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+}
+.sp-demo--dots {
+  background-color: var(--ps-surface);
+  background-image: radial-gradient(var(--ps-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.sp-caption {
+  border-top: 1px solid var(--ps-line);
+  color: var(--ps-muted);
+  font-size: 13px;
+  margin: 0;
+  padding: 10px 16px;
+}
+.sp-code {
+  border-top: 1px solid var(--ps-line);
+}
+.sp-code > summary {
+  color: var(--ps-muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  list-style: none;
+  padding: 8px 16px;
+  text-transform: uppercase;
+  user-select: none;
+}
+.sp-code > summary::-webkit-details-marker {
+  display: none;
+}
+.sp-code > summary::before {
+  content: "</> ";
+  font-family: var(--ps-font-mono);
+  letter-spacing: 0;
+}
+.sp-code > summary:hover {
+  background: var(--ps-surface-2);
+  color: var(--ps-text);
+}
+.sp-code pre {
+  background: var(--ps-surface-2);
+  color: var(--ps-text);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px 16px;
+  tab-size: 2;
+}
+
+.sp-cols {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.sp-cols > div > .ps-label:first-child {
+  margin-top: 0;
+}
+
+.sp-principles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-top: 24px;
+}
+.sp-principle {
+  background: var(--ps-surface-2);
+  border-radius: 12px;
+  padding: 16px;
+}
+.sp-principle b {
+  color: var(--ps-ink);
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.sp-principle span {
+  color: var(--ps-muted);
+  font-size: 13px;
+}
+
+.sp-swatches {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+.sp-swatch {
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.sp-swatch > div {
+  height: 52px;
+  border-bottom: 1px solid var(--ps-line);
+}
+.sp-swatch > p {
+  font-size: 12px;
+  line-height: 1.35;
+  margin: 0;
+  padding: 6px 10px 8px;
+}
+.sp-swatch > p b {
+  color: var(--ps-ink);
+  display: block;
+  font-weight: 500;
+}
+.sp-swatch > p code {
+  color: var(--ps-muted);
+  font-size: 11px;
+}
+.sp-swatch > p span {
+  color: var(--ps-muted);
+  display: block;
+  font-size: 11px;
+}
+
+.sp-scale {
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+}
+.sp-scale > code {
+  color: var(--ps-muted);
+  font-size: 11px;
+}
+.sp-bar {
+  background: var(--ps-accent-soft);
+  border: 1px solid var(--ps-accent-line);
+  border-radius: 3px;
+  height: 14px;
+}
+.sp-radii {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.sp-radii > div {
+  align-items: center;
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line-strong);
+  display: flex;
+  font-size: 11px;
+  color: var(--ps-muted);
+  height: 72px;
+  justify-content: center;
+  text-align: center;
+  width: 96px;
+}
+.sp-shadows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.sp-shadows > div {
+  align-items: center;
+  background: var(--ps-surface);
+  border-radius: 10px;
+  color: var(--ps-muted);
+  display: flex;
+  font-size: 11px;
+  height: 72px;
+  justify-content: center;
+  width: 132px;
+}
+.sp-type > div {
+  align-items: baseline;
+  border-bottom: 1px solid var(--ps-line);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 120px 1fr;
+  padding: 10px 0;
+}
+.sp-type > div:last-child {
+  border-bottom: 0;
+}
+.sp-type code {
+  color: var(--ps-muted);
+  font-size: 11px;
+}
+
+.sp-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.sp-word {
+  display: flex;
+  gap: 3px;
+}
+.sp-word > span {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sp-word small {
+  font-family: var(--ps-font-mono);
+  font-size: 11px;
+}
+
+/* "In context": whole screens in a phone frame. */
+.sp-phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  justify-content: center;
+}
+.sp-phone {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: 28px;
+  box-shadow: var(--ps-shadow-raised);
+  overflow: hidden;
+  width: min(360px, 100%);
+}
+.sp-phone .ps-container {
+  max-width: calc(100% - 24px);
+}
+.sp-phone-caption {
+  color: var(--ps-muted);
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* "Larger screens": a tiny desktop window with the two panes drawn in. */
+.sp-desk {
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: 10px;
+  margin: 0 auto;
+  max-width: 520px;
+  overflow: hidden;
+}
+.sp-desk-bar {
+  background: var(--ps-header-bg);
+  height: 18px;
+}
+.sp-desk-panes {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 auto;
+  max-width: 380px;
+  padding: 18px 12px 22px;
+}
+.sp-desk-pane {
+  align-items: center;
+  background: var(--ps-surface);
+  border: 1px dashed var(--ps-line-strong);
+  border-radius: 8px;
+  color: var(--ps-muted);
+  display: flex;
+  font-size: 12px;
+  justify-content: center;
+  min-height: 64px;
+  padding: 8px;
+  text-align: center;
+}
+.sp-desk-pane.is-board {
+  aspect-ratio: 1;
+  background: var(--ps-wood);
+  border-style: solid;
+  border-color: var(--ps-wood-edge);
+  color: var(--ps-piece-dark);
+}
+.sp-desk-pane:not(.is-board) {
+  align-self: center;
+}
+
+@media (min-width: 1400px) {
+  .sp-layout {
+    grid-template-columns: 200px minmax(0, 880px);
+  }
+}
+
+@media (max-width: 900px) {
+  .sp-layout {
+    display: block;
+    padding: 0 12px 64px;
+  }
+  .sp-nav {
+    background: var(--ps-surface);
+    border-bottom: 1px solid var(--ps-line);
+    display: flex;
+    gap: 4px;
+    margin: 0 -12px 24px;
+    overflow-x: auto;
+    padding: 8px 12px;
+    position: sticky;
+    scrollbar-width: none;
+    top: 0;
+    z-index: 5;
+  }
+  .sp-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .sp-nav .sp-nav-heading {
+    display: none;
+  }
+  .sp-nav a {
+    flex: none;
+  }
+  .sp-demo {
+    padding: 16px;
+  }
+  .sp-section {
+    scroll-margin-top: 64px;
+  }
+}
+
+/* The site's pages: a group at the top of the side nav. */
+.sp-nav .sp-pages a.is-page {
+  background: var(--ps-surface-3);
+  color: var(--ps-ink);
+  font-weight: 500;
+}
+
+/* The guide: long-form text. */
+.sp-prose {
+  max-width: 720px;
+}
+.sp-prose > h2 {
+  border-top: 1px solid var(--ps-line);
+  font-size: 24px;
+  margin: 56px 0 12px;
+  padding-top: 24px;
+  scroll-margin-top: 24px;
+}
+.sp-prose > h2:first-of-type {
+  border-top: 0;
+  margin-top: 32px;
+  padding-top: 0;
+}
+.sp-prose h3 {
+  font-size: 17px;
+  margin: 32px 0 8px;
+  scroll-margin-top: 24px;
+}
+.sp-prose h4 {
+  font-size: 14px;
+  margin: 24px 0 6px;
+}
+.sp-prose p,
+.sp-prose li {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sp-prose p {
+  margin: 0 0 12px;
+}
+.sp-prose ul,
+.sp-prose ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+.sp-prose li {
+  margin-bottom: 4px;
+}
+.sp-prose a {
+  color: var(--ps-accent-ink);
+}
+.sp-prose code {
+  background: var(--ps-surface-2);
+  border-radius: 4px;
+  font-size: 0.88em;
+  padding: 1px 4px;
+}
+.sp-prose pre {
+  background: var(--ps-surface-2);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 16px;
+  overflow: auto;
+  padding: 14px 16px;
+  tab-size: 2;
+}
+.sp-prose pre code {
+  background: none;
+  font-size: inherit;
+  padding: 0;
+}
+.sp-prose hr {
+  display: none;
+}
+.sp-table {
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+.sp-table table {
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 100%;
+}
+.sp-table th,
+.sp-table td {
+  border-bottom: 1px solid var(--ps-line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.sp-table th {
+  color: var(--ps-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sp-table td:first-child {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .sp-prose > h2,
+  .sp-prose h3 {
+    scroll-margin-top: 64px;
+  }
+  .sp-nav .sp-pages {
+    display: contents;
+  }
+}
