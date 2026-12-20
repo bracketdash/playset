@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-ps-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#28343f" />
+    <title>Playset examples</title>
+    <meta
+      name="description"
+      content="Small games built with Playset and its plugins. Each is one HTML file: view its source to see how it's made."
+    />
+    <script>
+      try {
+        document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto";
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../../playset.css" />
+    <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
+    <style>
+      .examples {
+        display: grid;
+        gap: 0;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .examples a {
+        color: inherit;
+        display: block;
+        text-decoration: none;
+      }
+      .examples a:hover {
+        background: var(--ps-surface-2);
+      }
+      .examples h2 {
+        font-size: 17px;
+        margin: 0 0 4px;
+      }
+      .examples p {
+        margin: 0 0 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <a class="ps-home" href="../index.html" aria-label="Playset docs"></a>
+        <h1>Examples</h1>
+        <div class="ps-header__tools ps-header__tools--one" style="--ps-header-tools: 1">
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+
+      <div class="ps-container">
+        <p class="ps-lead">
+          Small games built with Playset. Each is one HTML file with no build step: view its source to see how it's
+          made.
+        </p>
+        <ul class="examples">
+          <li>
+            <a class="ps-panel" href="tic-tac-toe.html">
+              <h2>Tic-Tac-Toe</h2>
+              <p>Two seats that a person or the computer can take, a speed choice and a help sheet.</p>
+              <span class="ps-badge">Playset</span>
+            </a>
+          </li>
+          <li>
+            <a class="ps-panel" href="lights-out.html">
+              <h2>Lights Out</h2>
+              <p>A daily puzzle that's the same for everyone, with undo, saving and arrow keys.</p>
+              <span class="ps-badge">Playset</span> <span class="ps-badge ps-badge--accent">utils</span>
+            </a>
+          </li>
+          <li>
+            <a class="ps-panel" href="word-hunt.html">
+              <h2>Word Hunt</h2>
+              <p>Seven letters a day, and every word they make, from a list of 173,000.</p>
+              <span class="ps-badge">Playset</span> <span class="ps-badge ps-badge--accent">utils</span>
+              <span class="ps-badge ps-badge--accent">words</span>
+            </a>
+          </li>
+        </ul>
+        <p class="ps-footer"><a href="../index.html">Components</a> · <a href="../guide.html">Guide</a></p>
+      </div>
+    </main>
+    <script src="../../playset.js"></script>
+  </body>
+</html>

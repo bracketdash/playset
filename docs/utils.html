@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playset utils: helpers for game and puzzle logic</title>
+    <meta
+      name="description"
+      content="The Playset utils plugin: shuffling and repeatable random numbers, saving and undo, squares on a board, dice odds, combinations and code-breaking."
+    />
+    <meta name="theme-color" content="#28343f" />
+    <script>
+      try {
+        document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto";
+      } catch (e) {
+        document.documentElement.dataset.psTheme = "auto";
+      }
+    </script>
+    <link rel="stylesheet" href="../playset.css" />
+    <link rel="stylesheet" href="assets/docs.css" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <script src="../playset.js" defer></script>
+    <script src="assets/docs.js" defer></script>
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Playset</h1>
+        <div class="ps-header__tools" style="--ps-header-tools: 1">
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+
+      <div class="sp-layout">
+        <nav class="sp-nav" aria-label="Sections">
+          <h2 class="sp-nav-heading">Pages</h2>
+          <div class="sp-pages">
+            <a href="index.html">Components</a>
+            <a href="guide.html">Guide</a>
+            <a href="plugins.html">Plugins</a>
+            <a href="utils.html" class="is-page" aria-current="page">Utils</a>
+            <a href="words.html">Words</a>
+            <a href="examples/index.html">Examples</a>
+          </div>
+          <h2 class="sp-nav-heading">Utils</h2>
+          <a href="#loading-it">Loading it</a>
+          <a href="#random">random</a>
+          <a href="#store">store</a>
+          <a href="#grid">grid</a>
+          <a href="#dice">dice</a>
+          <a href="#combos">combos</a>
+          <a href="#codes">codes</a>
+          <a href="#typescript">TypeScript</a>
+        </nav>
+
+        <article class="sp-main sp-prose">
+          <div class="sp-intro">
+            <h1>Utils</h1>
+            <p>
+              The logic most games and puzzles end up writing: shuffling, saving, undo, squares on a board, dice and
+              combinations. Utils is a <a href="plugins.html">plugin</a> in one file with no dependencies. None of it
+              touches the page, so it works in Node and in workers too.
+            </p>
+          </div>
+          <h2 id="loading-it">Loading it</h2>
+          <pre><code>&lt;script src=&quot;playset.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;playset-utils.js&quot; defer&gt;&lt;/script&gt;
+</code></pre>
+          <p>
+            Download
+            <a href="https://raw.githubusercontent.com/bracketdash/playset/main/plugins/utils/playset-utils.js"
+              >playset-utils.js</a
+            >
+            from the repo (<code>plugins/utils/</code>), or link it through jsDelivr:
+            <code>https://cdn.jsdelivr.net/gh/bracketdash/playset@1/plugins/utils/playset-utils.js</code>. Each group is
+            then on Playset: <code>Playset.random</code>, <code>Playset.store</code> and so on.
+          </p>
+          <p>Without Playset it&#39;s the global <code>PlaysetUtils</code>, and with npm:</p>
+          <pre><code>import { random, grid } from &quot;playset/utils&quot;;
+const { store } = require(&quot;playset/utils&quot;);
+</code></pre>
+          <h2 id="random">random</h2>
+          <p>
+            Shuffling, picking, and random numbers that can be repeated. Every function takes an optional
+            <code>rng</code> as its last argument: a function that gives numbers from 0 up to 1. It&#39;s
+            <code>Math.random</code> unless you pass another, such as <code>seeded(7)</code>.
+          </p>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>shuffle(list, rng)</code></th>
+                  <td>Shuffles the array in place and returns it.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>pick(list, rng)</code></th>
+                  <td>A random item.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>sample(list, k, rng)</code></th>
+                  <td><code>k</code> different items in a random order, as a new array.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>int(min, max, rng)</code></th>
+                  <td>A whole number from <code>min</code> to <code>max</code>, both included.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>another(list, last, rng)</code></th>
+                  <td>
+                    A random item that isn&#39;t <code>last</code>, for &quot;another puzzle&quot; buttons that should
+                    never repeat.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>seeded(seed)</code></th>
+                  <td>
+                    A stand-in for <code>Math.random</code> that gives the same numbers for the same seed. The seed is a
+                    whole number or text.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>seedFrom(text)</code></th>
+                  <td>The whole number <code>seeded</code> makes from text.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>today(date)</code></th>
+                  <td>
+                    The date as a number: 20260314 for 14 March 2026. Today&#39;s, unless you pass a <code>Date</code>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>const { random } = Playset;
+
+// The same puzzle for everyone, all day.
+const rng = random.seeded(random.today());
+const board = random.shuffle([...tiles], rng);
+
+// A saved game that carries on exactly: keep the seed, replay the moves.
+const deck = random.shuffle(cards.slice(), random.seeded(save.seed));
+</code></pre>
+          <p>Tests can pass a seeded <code>rng</code> too, so a random game plays out the same on every run.</p>
+          <h2 id="store">store</h2>
+          <p>
+            Saving in the browser so that a broken or missing save never stops the page. Values are stored as JSON in
+            <code>localStorage</code>. Where there&#39;s no storage (private browsing in some browsers, or Node), reads
+            give the fallback and writes do nothing.
+          </p>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>read(key, fallback)</code></th>
+                  <td>
+                    The saved value, or <code>fallback</code> (null if you give none) when there&#39;s nothing saved or
+                    it can&#39;t be read.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>write(key, value, { shrink })</code></th>
+                  <td>
+                    Saves, and returns whether it worked. If storage is full and you gave <code>shrink</code>, it&#39;s
+                    called with the value to make it smaller (return <code>false</code> when you can&#39;t), and the
+                    save is tried again.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>forget(key)</code></th>
+                  <td>Deletes the save.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>history(limit, start, normalize)</code></th>
+                  <td>
+                    An undo history that keeps the newest <code>limit</code> steps (200 unless you say).
+                    <code>start</code> is an earlier list from a save; <code>normalize</code> checks each of its steps.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            A history has <code>push(step)</code>, <code>undo()</code> (which gives the step back),
+            <code>canUndo()</code>, <code>clear()</code>, <code>length</code>, <code>halve()</code> (drop the oldest
+            half, for <code>shrink</code>) and <code>list</code>, the plain array to save.
+          </p>
+          <pre><code>const { store } = Playset;
+const saved = store.read(&quot;my-game&quot;, {});
+let state = isValid(saved.state) ? saved.state : newGame();
+const history = store.history(200, saved.history);
+
+function change(next) {
+  history.push(state); // before each change
+  state = next;
+  store.write(&quot;my-game&quot;, { state, history: history.list }, { shrink: () =&gt; history.halve() });
+}
+
+function undo() {
+  if (history.canUndo()) state = history.undo();
+}
+</code></pre>
+          <p>
+            Always check what <code>read</code> gives back: a save from an older version of your page can hold anything.
+          </p>
+          <h2 id="grid">grid</h2>
+          <p>
+            Squares on a rectangular board, numbered row by row from the top left. Square <code>i</code> of a board
+            <code>cols</code> wide is at row <code>Math.floor(i / cols)</code>, column <code>i % cols</code>.
+          </p>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>neighbors(rows, cols)</code></th>
+                  <td>
+                    For every square, the squares touching it: <code>{ orth, around }</code>, with up to 4 in
+                    <code>orth[i]</code> and up to 8 in <code>around[i]</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>at(r, c, cols, rows)</code></th>
+                  <td>The square at a row and column, or -1 if that&#39;s off the board.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>rowCol(i, cols)</code></th>
+                  <td><code>[row, column]</code> of a square.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>distance(a, b, cols)</code></th>
+                  <td>Steps between two squares, moving across and up and down.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>arrow(i, key, cols, rows, options)</code></th>
+                  <td>
+                    Where an arrow key goes from square <code>i</code>. Returns <code>i</code> if it can&#39;t move, and
+                    -1 for any other key.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>lines(length, cols, rows)</code></th>
+                  <td>
+                    Every straight run of <code>length</code> squares, across, down and on both diagonals: for three,
+                    four or five in a row.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>rays(cols, rows)</code></th>
+                  <td>For every square, the squares in each of the 8 directions out to the edge, nearest first.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>cols</code> and <code>rows</code> default to each other, so a square board needs one number. The lists
+            are worked out once per board size and kept, so don&#39;t change them.
+          </p>
+          <p><code>arrow</code> has options for the ways boards differ:</p>
+          <ul>
+            <li><code>wrap</code>: going off one edge comes back on at the other. Otherwise it stops at the edge.</li>
+            <li><code>flow</code>: left and right run on to the row before or after, as in reading.</li>
+            <li>
+              <code>skip</code>: a test for squares to pass over, such as ones already taken. The move carries on in the
+              same direction to the next square that passes.
+            </li>
+          </ul>
+          <pre><code>const { grid } = Playset;
+
+board.addEventListener(&quot;keydown&quot;, (e) =&gt; {
+  const to = grid.arrow(current, e.key, 9, 9, { skip: (i) =&gt; given[i] });
+  if (to &lt; 0) return; // not an arrow key
+  e.preventDefault();
+  cells[to].focus();
+});
+
+// Who has three in a row?
+const winner = grid.lines(3, 3).find((line) =&gt; line.every((i) =&gt; marks[i] &amp;&amp; marks[i] === marks[line[0]]));
+</code></pre>
+          <h2 id="dice">dice</h2>
+          <p>
+            Rolling, and the odds. A roll is written as its faces (<code>[3, 1, 3]</code>), or as counts: how many of
+            each face, with <code>counts[f]</code> for face <code>f</code> and <code>counts[0]</code> unused (<code
+              >[0, 1, 0, 2, 0, 0, 0]</code
+            >).
+          </p>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>roll(sides, rng)</code></th>
+                  <td>One die: a whole number from 1 to <code>sides</code> (6 unless you say).</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>rollMany(k, sides, rng)</code></th>
+                  <td><code>k</code> dice, as an array of faces.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>outcomes(k, sides)</code></th>
+                  <td>
+                    Every different way <code>k</code> dice can land, ignoring order, each with its chance:
+                    <code>[{ counts, p }]</code>. Five dice give 252 outcomes, not 7,776 rolls, and the chances add up
+                    to 1.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>diceOf(counts)</code></th>
+                  <td>The faces in a counts array, lowest first.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>countsOf(dice, sides)</code></th>
+                  <td>The counts array for some faces.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>// The chance of at least one six in four dice.
+const p = Playset.dice
+  .outcomes(4)
+  .filter((o) =&gt; o.counts[6] &gt; 0)
+  .reduce((sum, o) =&gt; sum + o.p, 0); // 0.5177
+</code></pre>
+          <h2 id="combos">combos</h2>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>combinations(list, k)</code></th>
+                  <td>
+                    Every way to choose <code>k</code> items, keeping their order:
+                    <code>combinations([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], 2)</code> gives ab, ac, bc.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>subsets(list, { min, max })</code></th>
+                  <td>
+                    Every choice of between <code>min</code> and <code>max</code> items, the smallest choices first.
+                    Handy for &quot;which dice to roll again&quot;.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>permutations(list)</code></th>
+                  <td>Every ordering.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h2 id="codes">codes</h2>
+          <p>
+            The arithmetic of code-breaking games. A code is a string (<code>&quot;abcd&quot;</code>) or an array of
+            symbols.
+          </p>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>score(guess, code)</code></th>
+                  <td>
+                    <code>[exact, near]</code>: symbols in the right place, and symbols in the code but in another
+                    place, each counted once.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>allCodes(symbols, length)</code></th>
+                  <td>Every code of that length, as arrays.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>fits(clues, code)</code></th>
+                  <td>
+                    Whether a code could be the secret, given clues of the form <code>[guess, exact, near]</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>scores(length)</code></th>
+                  <td>Every score a guess of that length can get.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>colors(guess, answer)</code></th>
+                  <td>
+                    The marks a five-letter word game shows: an array of <code>&quot;green&quot;</code>,
+                    <code>&quot;yellow&quot;</code> and <code>&quot;gray&quot;</code>, with repeated letters handled the
+                    way those games do.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>const { codes } = Playset;
+let possible = codes.allCodes(&quot;123456&quot;, 4); // 1,296 codes
+possible = possible.filter((code) =&gt; codes.fits([[&quot;1122&quot;, 1, 1]], code));
+
+codes.colors(&quot;speed&quot;, &quot;erase&quot;); // [&quot;yellow&quot;, &quot;gray&quot;, &quot;yellow&quot;, &quot;yellow&quot;, &quot;gray&quot;]
+</code></pre>
+          <h2 id="typescript">TypeScript</h2>
+          <p>The types come with the package. Importing <code>playset/utils</code> also types the groups on Playset:</p>
+          <pre><code>import Playset from &quot;playset&quot;;
+import { store, type UndoHistory } from &quot;playset/utils&quot;;
+
+const history: UndoHistory&lt;Board&gt; = store.history(100);
+Playset.grid.rowCol(13, 9); // [number, number]
+</code></pre>
+
+          <p class="ps-footer">
+            Playset v0.1.0 · MIT License · <a href="https://github.com/bracketdash/playset">GitHub</a>
+          </p>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

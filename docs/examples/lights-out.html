@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-ps-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#28343f" />
+    <title>Lights Out: a Playset example</title>
+    <meta
+      name="description"
+      content="A daily Lights Out puzzle built with Playset and its utils plugin: a seeded puzzle, undo, saving and arrow keys."
+    />
+    <script>
+      try {
+        document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto";
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../../playset.css" />
+    <style>
+      /* The lights are the game's own; everything around them is Playset's. */
+      .lights {
+        --ps-cell: 56px;
+        --ps-grid-gap: 6px;
+      }
+      .lights .ps-cell.is-lit {
+        background: var(--ps-warning);
+        border-color: var(--ps-warning);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <a class="ps-home" href="index.html" aria-label="Playset examples"></a>
+        <h1>Lights Out</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Lights Out</h2>
+            <p>Tap a light to switch it, and the lights touching its four sides, on or off.</p>
+            <h3>The goal</h3>
+            <p>Turn every light off.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>Tapping a light twice puts everything back, so no light needs more than one tap.</li>
+              <li>The order of your taps doesn't matter.</li>
+              <li>Arrow keys move between lights; Enter or Space taps one.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+
+      <div class="ps-container">
+        <div class="ps-status" id="status" role="status"></div>
+        <div class="ps-board"><div class="ps-grid lights" id="board" style="--ps-cols: 5"></div></div>
+        <div class="ps-row">
+          <button type="button" class="ps-btn" id="undo">Undo</button>
+          <ps-confirm id="today" again="Tap again to restart"
+            ><button type="button" class="ps-btn">Today's puzzle</button></ps-confirm
+          >
+          <ps-confirm id="random" again="Tap again for a new one"
+            ><button type="button" class="ps-btn">Random puzzle</button></ps-confirm
+          >
+        </div>
+        <p class="ps-hint ps-center" id="hint"></p>
+        <details class="ps-details">
+          <summary>How this page is built</summary>
+          <p>
+            The page is Playset's; the game's logic is about 60 lines that lean on the
+            <a href="../utils.html">utils plugin</a>. <code>random.seeded</code> and <code>random.today</code> make the
+            same puzzle for everyone each day, <code>grid.neighbors</code> finds the lights a tap switches,
+            <code>grid.arrow</code> moves the focus, and <code>store</code> saves the game and its undo history.
+          </p>
+        </details>
+      </div>
+    </main>
+
+    <script src="../../playset.js"></script>
+    <script src="../../plugins/utils/playset-utils.js"></script>
+    <script>
+      const { random, store, grid } = Playset;
+      const SIZE = 5;
+      const SAVE = "playset-example-lights-out";
+      const touching = grid.neighbors(SIZE, SIZE).orth;
+      const $ = (id) => document.getElementById(id);
+
+      // A tap switches a light and the ones touching its sides.
+      const tap = (lights, i) => {
+        const next = lights.slice();
+        for (const j of [i, ...touching[i]]) next[j] = !next[j];
+        return next;
+      };
+
+      // A puzzle is made by tapping from a dark board, so it can always be solved.
+      function puzzle(seed) {
+        const rng = random.seeded(seed);
+        let lights = Array(SIZE * SIZE).fill(false);
+        for (const i of random.sample([...lights.keys()], random.int(6, 10, rng), rng)) lights = tap(lights, i);
+        return lights;
+      }
+
+      // The saved game, checked: a save from another version could hold anything.
+      const isBoard = (b) => Array.isArray(b) && b.length === SIZE * SIZE && b.every((x) => typeof x === "boolean");
+      const saved = store.read(SAVE, {});
+      let seed = Number.isInteger(saved.seed) ? saved.seed : random.today();
+      let lights = isBoard(saved.lights) ? saved.lights : puzzle(seed);
+      const history = store.history(200, saved.history, (step) => (isBoard(step) ? step : null));
+
+      const save = () => store.write(SAVE, { seed, lights, history: history.list }, { shrink: () => history.halve() });
+
+      function start(newSeed) {
+        seed = newSeed;
+        lights = puzzle(seed);
+        history.clear();
+        save();
+        draw();
+      }
+
+      function draw() {
+        const lit = lights.filter(Boolean).length;
+        const focused = document.activeElement?.dataset?.i;
+        $("board").innerHTML = lights
+          .map((on, i) => {
+            const [row, col] = grid.rowCol(i, SIZE);
+            return `<button type="button" class="ps-plain ps-cell${on ? " is-lit" : ""}" data-i="${i}" aria-pressed="${on}" aria-label="Row ${row + 1}, column ${col + 1}"></button>`;
+          })
+          .join("");
+        if (focused !== undefined) $("board").children[focused].focus();
+        const status = $("status");
+        status.classList.toggle("is-done", lit === 0);
+        status.textContent =
+          lit === 0 ? `Solved in ${history.length} taps!` : `${lit} ${lit === 1 ? "light" : "lights"} on`;
+        $("undo").disabled = !history.canUndo();
+        $("hint").textContent = seed === random.today() ? "Today's puzzle: the same for everyone." : "A random puzzle.";
+        // Starting over only needs a second tap when there's a game to lose.
+        $("today").shouldAsk = $("random").shouldAsk = () => history.canUndo() && lit > 0;
+      }
+
+      $("board").addEventListener("click", (e) => {
+        const cell = e.target.closest(".ps-cell");
+        if (!cell) return;
+        history.push(lights);
+        lights = tap(lights, +cell.dataset.i);
+        save();
+        draw();
+      });
+      $("board").addEventListener("keydown", (e) => {
+        const cell = e.target.closest(".ps-cell");
+        const to = cell ? grid.arrow(+cell.dataset.i, e.key, SIZE) : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        $("board").children[to].focus();
+      });
+      $("undo").addEventListener("click", () => {
+        if (!history.canUndo()) return;
+        lights = history.undo();
+        save();
+        draw();
+      });
+      $("today").addEventListener("confirm", () => start(random.today()));
+      $("random").addEventListener("confirm", () => start(random.int(1, 1e9)));
+
+      draw();
+    </script>
+  </body>
+</html>

@@ -2,9 +2,9 @@
 
 A calm, phone-first UI kit for games and puzzles on the web.
 
-One stylesheet styles plain HTML and adds the parts games need: letter tiles, keyboards, grid cells, pieces, boards, scores, who plays each side. An optional script adds five custom elements for the interactive bits. Light and dark, no build step, no dependencies.
+One stylesheet styles plain HTML and adds the parts games need: letter tiles, keyboards, grid cells, pieces, boards, scores, who plays each side. An optional script adds five custom elements for the interactive bits, and [plugins](#plugins) add game logic, word lists and a game AI. Light and dark, no build step, no dependencies.
 
-**[See every part live](https://bracketdash.github.io/playset/)** · [Guide](https://bracketdash.github.io/playset/guide.html) · [Example game](https://bracketdash.github.io/playset/examples/tic-tac-toe.html) · [Changelog](CHANGELOG.md)
+**[See every part live](https://bracketdash.github.io/playset/)** · [Guide](https://bracketdash.github.io/playset/guide.html) · [Plugins](https://bracketdash.github.io/playset/plugins.html) · [Examples](https://bracketdash.github.io/playset/examples/) · [Changelog](CHANGELOG.md)
 
 - **Neutral frame, colorful game.** The page stays slate and gray, so your board and pieces carry the color. One accent, used only for the main action, the suggestion, the selection and focus.
 - **Phone first.** A 352px column that fits a phone held upright, scaled up on bigger screens, with an opt-in two-pane layout for a board beside its panel.
@@ -12,11 +12,12 @@ One stylesheet styles plain HTML and adds the parts games need: letter tiles, ke
 - **Light and dark.** Follows the device, or a saved choice, with no flash.
 - **Accessible.** One focus ring, radio groups with arrow keys, a proper modal help window, reduced motion respected, and WCAG AA contrast in both themes, checked with axe.
 - **Typed.** TypeScript types, a custom elements manifest, and typings for React, Vue and Svelte templates.
-- **Small.** About 70 KB of CSS and 25 KB of JS before compression, about 16 KB and 8 KB gzipped, and no dependencies.
+- **Small.** About 75 KB of CSS and 33 KB of JS before compression, about 16 KB and 10 KB gzipped, and no dependencies.
+- **Grows with plugins.** Shuffling, saving, undo, board math, dice odds, word lists and a look-ahead game AI are a script tag away, and [writing your own plugin](https://bracketdash.github.io/playset/plugins.html#writing-a-plugin) takes a few lines.
 
 ## Install
 
-Playset isn't on npm or a CDN yet, so for now it comes straight from this repo. All you need is two files: no npm, no build step, no server.
+All you need is two files: no npm, no build step, no server.
 
 **Download them** (the simplest): save [playset.css](https://raw.githubusercontent.com/bracketdash/playset/main/playset.css) and [playset.js](https://raw.githubusercontent.com/bracketdash/playset/main/playset.js) next to your page and link them. The page works opened straight from disk.
 
@@ -25,14 +26,14 @@ Playset isn't on npm or a CDN yet, so for now it comes straight from this repo. 
 <script src="playset.js" defer></script>
 ```
 
-**Or link them from GitHub**, through jsDelivr. `@main` always serves the latest commit, so a page can change when Playset does; download the files for a page that should stay as it is.
+**Or link them** through jsDelivr, without downloading anything. `@1` serves the newest 1.x release.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.css" />
-<script src="https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bracketdash/playset@1/playset.css" />
+<script src="https://cdn.jsdelivr.net/gh/bracketdash/playset@1/playset.js" defer></script>
 ```
 
-**In a project with a bundler** (Vite, webpack and so on), npm can install it from GitHub:
+**In a project with a bundler** (Vite, webpack and so on). Playset isn't on npm yet, so for now npm installs it from GitHub:
 
 ```sh
 npm install github:bracketdash/playset
@@ -127,9 +128,48 @@ The elements render into the light DOM, so `playset.css` and your own CSS style 
 
 The [guide](https://bracketdash.github.io/playset/guide.html) covers every class, token, element, event and function.
 
+## Plugins
+
+A plugin is one more script. Load it in any order; it adds itself to Playset.
+
+```html
+<script src="playset.js" defer></script>
+<script src="plugins/utils/playset-utils.js" defer></script>
+<script src="plugins/words/playset-words.js" defer></script>
+```
+
+```js
+const deck = Playset.random.shuffle(cards, Playset.random.seeded("monday"));
+const history = Playset.store.history(100); // undo, ready to save
+Playset.grid.arrow(square, event.key, 9, 9); // where an arrow key goes on a 9 by 9 board
+
+await Playset.words.load("enable"); // 173,000 words, fetched when needed
+Playset.words.isWord("zebra"); // true
+Playset.words.anagrams("tinsel"); // ["elints", "enlist", "inlets", "listen", "silent", "tinsel", …]
+```
+
+| Plugin                                                    | Adds                                                                                                                                              | Where                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Utils](https://bracketdash.github.io/playset/utils.html) | `Playset.random`, `store`, `grid`, `dice`, `combos`, `codes`: seeded shuffles, safe saving, undo, board math, dice odds, code-breaking arithmetic | [`plugins/utils`](plugins/utils), and `playset/utils` with npm      |
+| [Words](https://bracketdash.github.io/playset/words.html) | `Playset.words`: two word lists packed small, your own lists, and lookups for words, patterns, anagrams and prefixes                              | [`plugins/words`](plugins/words), the `playset-words` package       |
+| [MinnieMax](https://bracketdash.github.io/minnie-max/)    | A look-ahead engine for two-player games and a control bar for it                                                                                 | [bracketdash/minnie-max](https://github.com/bracketdash/minnie-max) |
+
+Each plugin also works without Playset, in a page, a worker or Node. To write one:
+
+```js
+Playset.use({
+  name: "confetti",
+  install(Playset) {
+    return { burst: () => {} }; // becomes Playset.confetti
+  },
+});
+```
+
+See [Plugins](https://bracketdash.github.io/playset/plugins.html) for the whole story: requirements, elements of your own, styling and types.
+
 ## TypeScript and frameworks
 
-The elements are standard custom elements, so they work in any framework that renders HTML. Installed with `npm install github:bracketdash/playset`, the package includes:
+The elements are standard custom elements, so they work in any framework that renders HTML. The package includes:
 
 - `playset.d.ts`: the functions, each element's class (`PsChoice`, `PsSeats` and so on) and its events' details, so `document.querySelector("ps-seats")` and `e.detail` are typed.
 - Template typings, generated from the [custom elements manifest](custom-elements.json):
@@ -169,15 +209,12 @@ npm test               # browser tests and axe checks in headless Chrome, then t
 npm run check:types    # type-check the typings
 npm run format         # Prettier
 npm run analyze        # rebuild custom-elements.json and types/ from playset.js
+npm run words          # rebuild the packed word lists from their sources
 npm run release        # cut a release (release-it)
 ```
 
 The docs site is the `docs/` folder, published to GitHub Pages. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Where it came from
-
-Playset began as the design system for [Hatchlings](https://bracketdash.github.io/hatchlings/), a collection of small puzzle and game helper apps, and grew into a kit for anyone's.
-
 ## License
 
-[MIT](LICENSE) © Michael Hatch
+[MIT](LICENSE) © Michael Hatch. The word lists in `plugins/words` keep their own terms: see [its LICENSE](plugins/words/LICENSE).

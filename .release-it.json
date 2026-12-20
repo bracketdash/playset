@@ -16,7 +16,11 @@
   },
   "hooks": {
     "before:init": ["npm run format:check", "npm run check:manifest", "npm run check:types", "npm test"],
-    "after:bump": ["node tools/version.mjs ${version}", "npx prettier --write --log-level warn ."]
+    "after:bump": [
+      "node tools/version.mjs ${version}",
+      "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+      "npx prettier --write --log-level warn ."
+    ]
   },
   "plugins": {
     "@release-it/keep-a-changelog": {

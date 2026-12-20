@@ -37,7 +37,10 @@
           <div class="sp-pages">
             <a href="index.html">Components</a>
             <a href="guide.html" class="is-page" aria-current="page">Guide</a>
-            <a href="examples/tic-tac-toe.html">Example game</a>
+            <a href="plugins.html">Plugins</a>
+            <a href="utils.html">Utils</a>
+            <a href="words.html">Words</a>
+            <a href="examples/index.html">Examples</a>
           </div>
           <h2 class="sp-nav-heading">Guide</h2>
           <a href="#1-principles">Principles</a>
@@ -120,8 +123,8 @@
             <a href="https://raw.githubusercontent.com/bracketdash/playset/main/playset.js">playset.js</a> and put them
             next to your page. That&#39;s all: no npm, build step or server, and the page works opened straight from
             disk. To link them instead, jsDelivr serves them from GitHub:
-            <code>https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.css</code> and the same for
-            <code>playset.js</code>. (<code>@main</code> is always the latest commit.)
+            <code>https://cdn.jsdelivr.net/gh/bracketdash/playset@1/playset.css</code> and the same for
+            <code>playset.js</code>. (<code>@1</code> is the newest 1.x release.)
           </p>
           <pre><code class="language-html">&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot; data-ps-theme=&quot;auto&quot;&gt;
@@ -1096,6 +1099,17 @@
               </tbody>
             </table>
           </div>
+          <h3 id="plugins">Plugins</h3>
+          <p>
+            <code>Playset.use(plugin)</code> adds a plugin, <code>Playset.has(name)</code> says whether one is
+            installed, and <code>Playset.Element</code> and <code>Playset.define(tag, Class)</code> are for plugins that
+            add elements of their own. The <a href="plugins.html">plugins page</a> lists the ones you can use (<a
+              href="utils.html"
+              >utils</a
+            >
+            for game logic, <a href="words.html">words</a> for word lists, MinnieMax for a game AI) and shows how to
+            write one.
+          </p>
           <h2 id="7-frameworks-and-typescript">7. Frameworks and TypeScript</h2>
           <p>
             The elements are standard custom elements, so they work in any framework that renders HTML. Install it with

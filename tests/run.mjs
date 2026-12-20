@@ -151,7 +151,17 @@ async function browser() {
 
     // Accessibility on the docs pages.
     const axe = readFileSync(join(ROOT, "node_modules", "axe-core", "axe.min.js"), "utf8");
-    const pages = ["docs/index.html", "docs/guide.html", "docs/examples/tic-tac-toe.html"];
+    const pages = [
+      "docs/index.html",
+      "docs/guide.html",
+      "docs/plugins.html",
+      "docs/utils.html",
+      "docs/words.html",
+      "docs/examples/index.html",
+      "docs/examples/tic-tac-toe.html",
+      "docs/examples/lights-out.html",
+      "docs/examples/word-hunt.html",
+    ];
     const views = [
       ["light", 1440, 820],
       ["dark", 1440, 820],

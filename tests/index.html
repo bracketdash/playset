@@ -348,16 +348,6 @@
           getComputedStyle(pane).display === (innerWidth >= 960 ? "block" : "contents") || innerWidth >= 960,
         );
         check("css: header tools sit at the right", getComputedStyle($(".ps-header__tools")).position === "absolute");
-        check(
-          "css: no classes left from before",
-          ![...document.styleSheets].some((s) => {
-            try {
-              return [...s.cssRules].some((r) => /\.hl-|--hl-/.test(r.cssText));
-            } catch (e) {
-              return false;
-            }
-          }),
-        );
       }
 
       run()

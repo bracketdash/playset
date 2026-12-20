@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playset plugins</title>
+    <meta
+      name="description"
+      content="Plugins add to Playset: the utils and words plugins, MinnieMax, and how to write your own."
+    />
+    <meta name="theme-color" content="#28343f" />
+    <script>
+      try {
+        document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto";
+      } catch (e) {
+        document.documentElement.dataset.psTheme = "auto";
+      }
+    </script>
+    <link rel="stylesheet" href="../playset.css" />
+    <link rel="stylesheet" href="assets/docs.css" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <script src="../playset.js" defer></script>
+    <script src="assets/docs.js" defer></script>
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Playset</h1>
+        <div class="ps-header__tools" style="--ps-header-tools: 1">
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+
+      <div class="sp-layout">
+        <nav class="sp-nav" aria-label="Sections">
+          <h2 class="sp-nav-heading">Pages</h2>
+          <div class="sp-pages">
+            <a href="index.html">Components</a>
+            <a href="guide.html">Guide</a>
+            <a href="plugins.html" class="is-page" aria-current="page">Plugins</a>
+            <a href="utils.html">Utils</a>
+            <a href="words.html">Words</a>
+            <a href="examples/index.html">Examples</a>
+          </div>
+          <h2 class="sp-nav-heading">Plugins</h2>
+          <a href="#plugins-to-use">Plugins to use</a>
+          <a href="#loading-a-plugin">Loading a plugin</a>
+          <a href="#writing-a-plugin">Writing a plugin</a>
+        </nav>
+
+        <article class="sp-main sp-prose">
+          <div class="sp-intro">
+            <h1>Plugins</h1>
+            <p>
+              A plugin adds to Playset: helpers, word lists, a game engine, or parts of your own. The core stays one
+              stylesheet and one script; you load a plugin only on the pages that use it.
+            </p>
+          </div>
+          <h2 id="plugins-to-use">Plugins to use</h2>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plugin</th>
+                  <th>What it adds</th>
+                  <th>Get it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="utils.html">Utils</a></td>
+                  <td>
+                    <code>Playset.random</code>, <code>store</code>, <code>grid</code>, <code>dice</code>,
+                    <code>combos</code> and <code>codes</code>: the logic most games and puzzles need, such as
+                    shuffling, saving, undo, arrow keys on a board and dice odds.
+                  </td>
+                  <td>
+                    <a href="https://raw.githubusercontent.com/bracketdash/playset/main/plugins/utils/playset-utils.js"
+                      >playset-utils.js</a
+                    >, in the Playset repo
+                  </td>
+                </tr>
+                <tr>
+                  <td><a href="words.html">Words</a></td>
+                  <td>
+                    <code>Playset.words</code>: word lists packed small, loaded when needed, with lookups for whole
+                    words, patterns, anagrams and prefixes.
+                  </td>
+                  <td>
+                    <a href="https://github.com/bracketdash/playset/tree/main/plugins/words">plugins/words</a>, in the
+                    Playset repo
+                  </td>
+                </tr>
+                <tr>
+                  <td><a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a></td>
+                  <td>
+                    A look-ahead engine for two-player games, and a control bar for it: play against it, or let it
+                    suggest the best move.
+                  </td>
+                  <td><a href="https://github.com/bracketdash/minnie-max">bracketdash/minnie-max</a>, its own repo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Each one also works without Playset, so you can use the helpers in Node, in a worker or on a page with its
+            own look.
+          </p>
+          <h2 id="loading-a-plugin">Loading a plugin</h2>
+          <p>
+            Add its script. The order doesn&#39;t matter, with or without <code>defer</code>: a plugin that arrives
+            first waits for Playset.
+          </p>
+          <pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;playset.css&quot; /&gt;
+&lt;script src=&quot;playset.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;playset-utils.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+</code></pre>
+          <pre><code>// app.js
+const deck = Playset.random.shuffle([...cards]);
+Playset.has(&quot;utils&quot;); // true
+Playset.plugins.utils.version; // &quot;1.0.0&quot;
+</code></pre>
+          <p>With a bundler, import the plugin and it installs itself:</p>
+          <pre><code>import Playset from &quot;playset&quot;;
+import &quot;playset/utils&quot;;
+import words from &quot;playset-words&quot;;
+
+Playset.random.pick([&quot;heads&quot;, &quot;tails&quot;]);
+</code></pre>
+          <h2 id="writing-a-plugin">Writing a plugin</h2>
+          <p>
+            A plugin is an object with a name and an <code>install</code> function. What <code>install</code> returns
+            becomes <code>Playset[name]</code>.
+          </p>
+          <pre><code>const confetti = {
+  name: &quot;confetti&quot;,
+  version: &quot;1.0.0&quot;,
+  requires: [&quot;utils&quot;], // optional: plugins that must be installed first
+  install(Playset, options) {
+    const colors = (options &amp;&amp; options.colors) || [&quot;red&quot;, &quot;gold&quot;];
+    return {
+      burst(pieces = 20) {
+        for (let i = 0; i &lt; pieces; i++) drop(Playset.random.pick(colors));
+      },
+    };
+  },
+};
+
+Playset.use(confetti, { colors: [&quot;teal&quot;, &quot;plum&quot;] });
+Playset.confetti.burst();
+</code></pre>
+          <div class="sp-table">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>Playset.use(plugin, options)</code></th>
+                  <td>
+                    Installs the plugin once (a second call does nothing) and returns Playset, so calls chain. It throws
+                    if the plugin has no name or <code>install</code>, if a plugin it requires isn&#39;t installed, or
+                    if its name is already taken on Playset.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>Playset.has(name)</code></th>
+                  <td>Whether that plugin is installed.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>Playset.plugins</code></th>
+                  <td>The installed plugins by name, each <code>{ name, version }</code>.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>plugin.requires</code></th>
+                  <td>Names of plugins that must be there first.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>plugin.install(Playset, options)</code></th>
+                  <td>
+                    Return what should be <code>Playset[name]</code>, or add to Playset directly. A plugin can add, but
+                    it can&#39;t replace what&#39;s already on Playset: that throws, and the original is put back.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="a-plugin-in-its-own-file">A plugin in its own file</h3>
+          <p>
+            A file loaded by a <code>&lt;script&gt;</code> can&#39;t know whether Playset has loaded yet. Rather than
+            call <code>Playset.use</code>, it queues itself, and Playset installs it as soon as it can: at once if
+            Playset is there, or when Playset and every plugin it requires have loaded.
+          </p>
+          <pre><code>// confetti.js
+(globalThis.PlaysetPlugins = globalThis.PlaysetPlugins || []).push(confetti);
+</code></pre>
+          <p>
+            To pass options, push <code>[plugin, options]</code>. If a required plugin never loads, Playset says so in
+            the console once the page has loaded.
+          </p>
+          <h3 id="adding-elements">Adding elements</h3>
+          <p>
+            <code>Playset.Element</code> is the base class Playset&#39;s own elements use. It calls
+            <code>setup()</code> once, the first time the element is on the page, after its children have been parsed.
+            <code>Playset.define</code> defines the tag unless it&#39;s already defined.
+          </p>
+          <pre><code>class ScoreFlash extends Playset.Element {
+  static get usesChildren() {
+    return true; // wait for my children, even if the script loaded in &lt;head&gt;
+  }
+  setup() {
+    this.classList.add(&quot;ps-badge&quot;, &quot;ps-badge--success&quot;);
+    this.emit(&quot;ready&quot;, { text: this.textContent }); // a bubbling CustomEvent
+  }
+}
+Playset.define(&quot;score-flash&quot;, ScoreFlash);
+</code></pre>
+          <p>Give your elements and classes a prefix of your own. <code>ps-</code> is for Playset&#39;s.</p>
+          <h3 id="styling">Styling</h3>
+          <p>
+            A plugin&#39;s CSS should use Playset&#39;s tokens (<code>var(--ps-accent)</code>,
+            <code>var(--ps-surface)</code> and so on), so it follows light and dark and any theme the page sets. Put it
+            in a cascade layer after Playset&#39;s, and a page&#39;s own CSS still wins without <code>!important</code>:
+          </p>
+          <pre><code>@layer playset, confetti;
+@layer confetti {
+  .cf-piece {
+    background: var(--ps-accent);
+    border-radius: var(--ps-radius);
+  }
+}
+</code></pre>
+          <h3 id="types">Types</h3>
+          <p>A plugin can say what it adds, so <code>Playset.confetti</code> is typed:</p>
+          <pre><code>import type { PlaysetPlugin } from &quot;playset&quot;;
+
+declare module &quot;playset&quot; {
+  interface PlaysetAPI {
+    confetti: { burst(pieces?: number): void };
+  }
+}
+
+export const confetti: PlaysetPlugin&lt;{ colors?: string[] }&gt;;
+</code></pre>
+          <h3 id="sharing-one">Sharing one</h3>
+          <p>
+            Name the package <code>playset-&lt;name&gt;</code> (or add the <code>playset-plugin</code> keyword), list
+            <code>playset</code> as an optional peer dependency if the plugin also works alone, and keep to the habits
+            of the core: no build step, works from a plain <code>&lt;script&gt;</code>, and no dependencies a page would
+            have to load.
+          </p>
+
+          <p class="ps-footer">
+            Playset v0.1.0 · MIT License · <a href="https://github.com/bracketdash/playset">GitHub</a>
+          </p>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

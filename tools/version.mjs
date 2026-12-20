@@ -8,7 +8,7 @@ if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version || "")) {
   console.error("Usage: node tools/version.mjs <x.y.z>");
   process.exit(1);
 }
-const [major, minor] = version.split(".");
+const [major] = version.split(".");
 const VER = String.raw`\d+\.\d+\.\d+(?:-[\w.]+)?`;
 
 const edits = {
@@ -46,9 +46,15 @@ const edits = {
     [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
   ],
 };
-// CDN links pin the minor version: playset@0.1
-for (const file of ["README.md", "docs/index.html", "docs/guide.html"]) {
-  (edits[file] ||= []).push([/playset@\d+\.\d+(?![\d.])/g, `playset@${major}.${minor}`]);
+for (const file of ["docs/plugins.html", "docs/utils.html", "docs/words.html"]) {
+  edits[file] = [
+    [new RegExp(`Playset v${VER}`, "g"), `Playset v${version}`],
+    [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
+  ];
+}
+// CDN links pin the major version: playset@1
+for (const file of ["README.md", "docs/index.html", "docs/guide.html", "docs/utils.html", "docs/words.html"]) {
+  (edits[file] ||= []).push([/playset@\d+(?![\d.])/g, `playset@${major}`]);
 }
 
 for (const [file, list] of Object.entries(edits)) {
