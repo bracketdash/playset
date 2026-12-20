@@ -1,4 +1,4 @@
-// Type definitions for Playset utils 1.0.1
+// Type definitions for Playset utils 1.0.2
 import type { PlaysetPlugin } from "../../playset.js";
 
 /** A function that gives numbers in [0, 1), like Math.random. */

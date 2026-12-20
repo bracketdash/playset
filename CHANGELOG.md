@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-20
+
 ### Fixed
 
 - **Help windows are left-aligned.** `<ps-help>` puts its window inside the header, so the window's text took the header's centering. It now sets its own text styles.
@@ -38,6 +40,7 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/bracketdash/playset/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/bracketdash/playset/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/bracketdash/playset/releases/tag/v1.0.0
