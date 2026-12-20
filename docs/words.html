@@ -38,8 +38,8 @@
             <a href="index.html">Components</a>
             <a href="guide.html">Guide</a>
             <a href="plugins.html">Plugins</a>
-            <a href="utils.html">Utils</a>
-            <a href="words.html" class="is-page" aria-current="page">Words</a>
+            <a href="utils.html" class="sp-sub">Utils</a>
+            <a href="words.html" class="sp-sub is-page" aria-current="page">Words</a>
             <a href="examples/index.html">Examples</a>
           </div>
           <h2 class="sp-nav-heading">Words</h2>
@@ -72,13 +72,13 @@
             <code>Playset.words</code>.
           </p>
           <p>
-            Without Playset it&#39;s the global <code>PlaysetWords</code>. With npm it&#39;s its own package, so the
-            lists don&#39;t weigh down a project that doesn&#39;t use them:
+            Without Playset it&#39;s the global <code>PlaysetWords</code>. With npm it will be its own package,
+            <code>playset-words</code>, so the lists don&#39;t weigh down a project that doesn&#39;t use them. It
+            isn&#39;t on npm yet: until it is, copy the folder into your project.
           </p>
-          <pre><code>npm install playset-words
-</code></pre>
           <pre><code>import words from &quot;playset-words&quot;;
-const words = require(&quot;playset-words&quot;); // in Node, a list loads itself when first used
+// or: const words = require(&quot;playset-words&quot;);
+// In Node, a list loads itself when first used.
 </code></pre>
           <h2 id="the-lists">The lists</h2>
           <div class="sp-table">
@@ -213,10 +213,10 @@ Playset.words.isWord(&quot;emu&quot;, &quot;animals&quot;); // true
 Playset.words.anagrams(&quot;godcat&quot;, &quot;animals&quot;); // [&quot;cat&quot;, &quot;dog&quot;]
 </code></pre>
           <p>
-            For a big list, pack it into a file with the tool that comes with the package. It takes a text file with one
-            word per line:
+            For a big list, pack it into a file with the tool in the plugin&#39;s folder. It needs Node, and takes a
+            text file with one word per line:
           </p>
-          <pre><code>npx playset-words pack animals.txt
+          <pre><code>node tools/pack.mjs pack animals.txt
 # animals.js: the &quot;animals&quot; list, 3 words, 0 KB as a trie
 </code></pre>
           <pre><code>&lt;script src=&quot;animals.js&quot; defer&gt;&lt;/script&gt;
@@ -225,7 +225,8 @@ Playset.words.anagrams(&quot;godcat&quot;, &quot;animals&quot;); // [&quot;cat&q
             or <code>await Playset.words.load(&quot;animals&quot;, &quot;lists/animals.js&quot;)</code>. Options:
             <code>--name</code> (otherwise the file&#39;s name), <code>--format</code>, <code>--out</code> and
             <code>--note</code> (a line for the file&#39;s comment, such as where the list came from).
-            <code>npx playset-words unpack animals.js</code> prints the words again.
+            <code>node tools/pack.mjs unpack animals.js</code> prints the words again. (Once the package is on npm, the
+            same tool is <code>npx playset-words</code>.)
           </p>
           <h3 id="formats">Formats</h3>
           <div class="sp-table">

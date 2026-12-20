@@ -261,7 +261,7 @@
 .sp-scale {
   display: grid;
   gap: 4px 16px;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: max-content 1fr;
   align-items: center;
 }
 .sp-scale > code {
@@ -455,6 +455,13 @@
 }
 
 /* The site's pages: a group at the top of the side nav. */
+/* A plugin's own page sits under Plugins. */
+@media (min-width: 901px) {
+  .sp-nav .sp-pages a.sp-sub {
+    font-size: 13px;
+    padding-left: 22px;
+  }
+}
 .sp-nav .sp-pages a.is-page {
   background: var(--ps-surface-3);
   color: var(--ps-ink);
@@ -509,6 +516,7 @@
   background: var(--ps-surface-2);
   border-radius: 4px;
   font-size: 0.88em;
+  overflow-wrap: anywhere; /* a long URL wraps on a phone instead of running off the page */
   padding: 1px 4px;
 }
 .sp-prose pre {
@@ -545,12 +553,19 @@
   text-align: left;
   vertical-align: top;
 }
-.sp-table th {
+.sp-table thead th {
   color: var(--ps-muted);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+/* A row's name, such as a function: as written, never in capitals. */
+.sp-table tbody th {
+  font-weight: 400;
+}
+.sp-table tbody th code {
+  white-space: nowrap;
 }
 .sp-table td:first-child {
   white-space: nowrap;

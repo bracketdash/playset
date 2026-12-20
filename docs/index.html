@@ -59,8 +59,8 @@
             <a href="index.html" class="is-page" aria-current="page">Components</a>
             <a href="guide.html">Guide</a>
             <a href="plugins.html">Plugins</a>
-            <a href="utils.html">Utils</a>
-            <a href="words.html">Words</a>
+            <a href="utils.html" class="sp-sub">Utils</a>
+            <a href="words.html" class="sp-sub">Words</a>
             <a href="examples/index.html">Examples</a>
           </div>
           <h2 class="sp-nav-heading">Start</h2>
@@ -1221,15 +1221,23 @@
                   </tr>
                 </tbody>
               </table>
+              <p class="sp-desc" style="margin-top: 14px">
+                Three of them are already on this page: <code>&lt;ps-theme-toggle&gt;</code> and
+                <code>&lt;ps-help&gt;</code> are the two buttons in the header, and <code>&lt;ps-seats&gt;</code> is
+                under <a href="#games">Games</a>. The other two are below. The
+                <a href="guide.html#5-custom-elements">guide</a> lists every attribute, event and method.
+              </p>
               <h3>&lt;ps-choice&gt;</h3>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
-                  <ps-choice id="sp-choice" label="Speed" value="normal"
-                    ><option value="normal">Normal</option>
-                    <option value="fast">Fast</option>
-                    <option value="instant">Instant</option></ps-choice
-                  >
-                  <p class="ps-hint" id="sp-choice-out">Picked: normal</p>
+                  <div class="ps-row" style="margin-bottom: 0; margin-top: 0">
+                    <ps-choice id="sp-choice" label="Speed" value="normal"
+                      ><option value="normal">Normal</option>
+                      <option value="fast">Fast</option>
+                      <option value="instant">Instant</option></ps-choice
+                    >
+                  </div>
+                  <p class="ps-hint ps-center" id="sp-choice-out">Picked: normal</p>
                 </div>
                 <details class="sp-code sp-code--static">
                   <summary>Markup</summary>
@@ -1249,12 +1257,12 @@
               <h3>&lt;ps-confirm&gt;</h3>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
-                  <div class="ps-row" style="margin: 0">
+                  <div class="ps-row" style="margin-bottom: 0; margin-top: 0">
                     <ps-confirm id="sp-confirm" again="Tap again to clear the board"
                       ><button type="button" class="ps-btn--danger">Clear board</button></ps-confirm
                     >
                   </div>
-                  <p class="ps-hint" id="sp-confirm-out">Tap twice.</p>
+                  <p class="ps-hint ps-center" id="sp-confirm-out">Tap twice.</p>
                 </div>
                 <details class="sp-code sp-code--static">
                   <summary>Markup</summary>

@@ -248,6 +248,31 @@
           "help: the button opens it, focus on the close button",
           help.dialog.open && document.activeElement === $(".ps-help__close", help.dialog) && opened.length === 1,
         );
+        {
+          // The window is inside the centered header: its text must not take the header's centering,
+          // and a short one is no taller than what's in it.
+          const body = getComputedStyle($(".ps-help__body p", help.dialog));
+          const title = getComputedStyle($(".ps-help__bar h2", help.dialog));
+          check(
+            "help: its text is left-aligned, whatever the header does",
+            ["start", "left"].includes(body.textAlign) && ["start", "left"].includes(title.textAlign),
+          );
+          check(
+            "help: a short window is only as tall as its contents",
+            help.dialog.getBoundingClientRect().height < Math.min(innerHeight - 24, 820) - 40,
+          );
+          const row = document.createElement("table");
+          row.className = "ps-table";
+          row.innerHTML =
+            "<thead><tr><th>Name</th><th>Use</th></tr></thead><tbody><tr><th scope='row'>shuffle</th><td>Mixes</td></tr></tbody>";
+          document.body.appendChild(row);
+          check(
+            "table: column titles are capitals, a row's heading is as written",
+            getComputedStyle($("thead th", row)).textTransform === "uppercase" &&
+              getComputedStyle($("tbody th", row)).textTransform === "none",
+          );
+          row.remove();
+        }
         let reached = false;
         const spy = () => {
           reached = true;

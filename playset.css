@@ -1751,7 +1751,10 @@
    <dialog class="ps-help"><h2>How to play Kakuro</h2> … </dialog>
    playset.js adds the "?" button to the header, puts the title in a bar
    with a close button, and closes it on Esc, the close button or a tap
-   outside. Inside: <p>, <h3>, <ul> / <ol>, and <b> for names of things. */
+   outside. Inside: <p>, <h3>, <ul> / <ol>, and <b> for names of things.
+   It is as tall as what's in it, up to nearly the whole page; then it scrolls.
+   <ps-help> puts it inside the header, so it sets its own text styles
+   instead of taking the header's. */
   .ps-help {
     background: var(--ps-surface);
     border: 1px solid var(--ps-line);
@@ -1760,13 +1763,19 @@
     color: var(--ps-text);
     display: none;
     flex-direction: column;
-    height: min(100% - 24px, 820px);
-    height: min(100dvh - 24px, 820px);
+    font-size: var(--ps-text-md);
+    font-weight: 400;
+    height: fit-content;
+    letter-spacing: normal;
     margin: auto;
-    max-height: none;
+    max-height: min(100% - 24px, 820px);
+    max-height: min(100dvh - 24px, 820px);
     max-width: none;
     overflow: hidden;
     padding: 0;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
     width: min(100% - 24px, 640px);
   }
 
@@ -1838,6 +1847,7 @@
     flex: 1;
     font-size: var(--ps-text-md);
     line-height: 1.6;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--ps-space-4) var(--ps-space-5) var(--ps-space-6);
@@ -1972,13 +1982,23 @@
     text-transform: uppercase;
   }
 
+  /* A row's own heading (<th scope="row">) reads like the row, not like a column title. */
+  .ps-table th[scope="row"] {
+    color: var(--ps-ink);
+    font-size: inherit;
+    font-weight: var(--ps-weight-medium);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
   .ps-table th,
   .ps-table td {
     border-bottom: 1px solid var(--ps-line);
     padding: 8px var(--ps-space-2);
   }
 
-  .ps-table tr:last-child td {
+  .ps-table tr:last-child td,
+  .ps-table tbody tr:last-child th {
     border-bottom: 0;
   }
 

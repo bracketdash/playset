@@ -4,6 +4,16 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Help windows are left-aligned.** `<ps-help>` puts its window inside the header, so the window's text took the header's centering. It now sets its own text styles.
+- **A help window is as tall as what's in it**, up to nearly the whole page, where it scrolls. A short one no longer opens as a tall, mostly empty sheet.
+- `<th scope="row">` in a `.ps-table` reads like its row. It was styled as a column title, in small capitals, which mangled names such as functions.
+
+### Changed
+
+- The docs: function names in the plugin pages are no longer shown in capitals, long links wrap on phones, the element demos line up, Utils and Words sit under Plugins in the menu, and the words page says how to get the plugin before it's on npm.
+
 ## [1.0.1] - 2026-12-20
 
 ### Fixed
