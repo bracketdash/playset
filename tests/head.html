@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en" data-ps-theme="light">
+<html lang="en" data-ps-theme="dark">
   <head>
     <meta charset="utf-8" />
     <title>Playset tests: loaded in head</title>
     <link rel="stylesheet" href="../playset.css" />
     <!-- Loaded in <head> without defer: the elements below are parsed after it. -->
     <script src="../playset.js"></script>
+    <!-- After the script, and the light header's color while the page opens dark. -->
+    <meta name="theme-color" content="#28343f" />
   </head>
   <body>
     <div id="log">Running…</div>
@@ -40,6 +42,11 @@
           $("#choice").value === "b" && $("#choice").querySelectorAll('[role="radio"]').length === 2,
         );
         check("confirm found its button", !!$("#confirm").button);
+        check(
+          "the browser bar matches the dark header from the start",
+          $('meta[name="theme-color"]').content ===
+            getComputedStyle(document.documentElement).getPropertyValue("--ps-header-bg").trim(),
+        );
         check(
           "help built its window",
           !!$("#help").dialog && $("#help").button.getAttribute("aria-label") === "How to play",

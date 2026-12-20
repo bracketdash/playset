@@ -104,13 +104,17 @@
     },
   };
 
-  function changed() {
-    // Match the phone's browser bar to the header, which is darker in dark mode.
+  /** Match the phone's browser bar to the header, which is darker in dark mode. */
+  function matchBar() {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       const bg = getComputedStyle(document.documentElement).getPropertyValue("--ps-header-bg").trim();
       if (bg) meta.content = bg;
     }
+  }
+
+  function changed() {
+    matchBar();
     document.dispatchEvent(new CustomEvent("ps-themechange", { detail: { theme: theme.get(), dark: theme.isDark() } }));
   }
 
@@ -126,6 +130,9 @@
       }
       if (saved === "light" || saved === "dark") html.dataset.psTheme = saved;
     }
+    // The page may open dark, so match the bar now (once <head> is parsed, if it isn't yet).
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", matchBar, { once: true });
+    else matchBar();
     // Follow the device (while on auto) and other tabs.
     if (root.matchMedia) root.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changed);
     root.addEventListener("storage", (e) => {
