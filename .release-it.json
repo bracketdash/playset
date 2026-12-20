@@ -12,7 +12,7 @@
     "releaseName": "Playset ${version}"
   },
   "npm": {
-    "publish": true
+    "publish": false
   },
   "hooks": {
     "before:init": ["npm run format:check", "npm run check:manifest", "npm run check:types", "npm test"],

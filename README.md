@@ -16,25 +16,32 @@ One stylesheet styles plain HTML and adds the parts games need: letter tiles, ke
 
 ## Install
 
-From a CDN:
+Playset isn't on npm or a CDN yet, so for now it comes straight from this repo. All you need is two files: no npm, no build step, no server.
+
+**Download them** (the simplest): save [playset.css](https://raw.githubusercontent.com/bracketdash/playset/main/playset.css) and [playset.js](https://raw.githubusercontent.com/bracketdash/playset/main/playset.js) next to your page and link them. The page works opened straight from disk.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@0.1/playset.css" />
-<script src="https://cdn.jsdelivr.net/npm/playset@0.1/playset.js" defer></script>
+<link rel="stylesheet" href="playset.css" />
+<script src="playset.js" defer></script>
 ```
 
-From npm:
+**Or link them from GitHub**, through jsDelivr. `@main` always serves the latest commit, so a page can change when Playset does; download the files for a page that should stay as it is.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.css" />
+<script src="https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.js" defer></script>
+```
+
+**In a project with a bundler** (Vite, webpack and so on), npm can install it from GitHub:
 
 ```sh
-npm install playset
+npm install github:bracketdash/playset
 ```
 
 ```js
 import "playset/playset.css";
 import Playset from "playset"; // defines the elements
 ```
-
-Or download `playset.css` and `playset.js` and link them. Pages work straight from disk.
 
 ## Quick start
 
@@ -122,7 +129,7 @@ The [guide](https://bracketdash.github.io/playset/guide.html) covers every class
 
 ## TypeScript and frameworks
 
-The elements are standard custom elements, so they work in any framework that renders HTML. The package includes:
+The elements are standard custom elements, so they work in any framework that renders HTML. Installed with `npm install github:bracketdash/playset`, the package includes:
 
 - `playset.d.ts`: the functions, each element's class (`PsChoice`, `PsSeats` and so on) and its events' details, so `document.querySelector("ps-seats")` and `e.detail` are typed.
 - Template typings, generated from the [custom elements manifest](custom-elements.json):

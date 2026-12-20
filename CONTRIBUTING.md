@@ -49,10 +49,10 @@ CI fails if Prettier would change anything, if `custom-elements.json` or `types/
 
 ```sh
 npm run release            # asks which version; or: npm run release -- minor
-npm run release -- --no-increment   # the first release: publish 0.1.0 as it stands
+npm run release -- --no-increment   # the first release: tag 0.1.0 as it stands
 ```
 
-release-it runs every check, bumps the version in `package.json`, writes it into the files that show it (`tools/version.mjs`), moves the "Unreleased" notes in `CHANGELOG.md` under the new version, commits, tags `vX.Y.Z`, pushes, makes the GitHub release and publishes to npm. It needs a clean `main`, `npm login`, and a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token) npm run release`). Add `--dry-run` to see what it would do.
+release-it runs every check, bumps the version in `package.json`, writes it into the files that show it (`tools/version.mjs`), moves the "Unreleased" notes in `CHANGELOG.md` under the new version, commits, tags `vX.Y.Z`, pushes and makes the GitHub release. Publishing to npm is off until Playset goes on npm (set `"publish": true` under `npm` in `.release-it.json`, and then it needs `npm login` too). It needs a clean `main` and a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token) npm run release`). Add `--dry-run` to see what it would do.
 
 ## Writing style
 

@@ -133,7 +133,11 @@
           <section class="sp-section" id="setup">
             <h2>Set up a page</h2>
             <p class="sp-desc">
-              Load the stylesheet, and the script if you want the elements. The one line in
+              Download
+              <a href="https://raw.githubusercontent.com/bracketdash/playset/main/playset.css">playset.css</a> and
+              <a href="https://raw.githubusercontent.com/bracketdash/playset/main/playset.js">playset.js</a>, put them
+              next to your page, and link them: the stylesheet, and the script if you want the elements. No npm, build
+              step or server; the page works opened straight from disk. The one line in
               <code>&lt;head&gt;</code> applies a saved light or dark choice before the page paints.
             </p>
             <pre class="sp-pre">
@@ -143,8 +147,8 @@
     &lt;meta charset="utf-8"&gt;
     &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
     &lt;script&gt;try{document.documentElement.dataset.psTheme=localStorage.getItem("ps-theme")||"auto"}catch(e){}&lt;/script&gt;
-    &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@0.1/playset.css"&gt;
-    &lt;script src="https://cdn.jsdelivr.net/npm/playset@0.1/playset.js" defer&gt;&lt;/script&gt;
+    &lt;link rel="stylesheet" href="playset.css"&gt;
+    &lt;script src="playset.js" defer&gt;&lt;/script&gt;
   &lt;/head&gt;
   &lt;body&gt;
     &lt;main class="ps-app"&gt;
@@ -158,6 +162,18 @@
     &lt;/main&gt;
   &lt;/body&gt;
 &lt;/html&gt;</pre>
+            <p class="sp-desc">
+              Or link them from GitHub through jsDelivr, without downloading anything. <code>@main</code> always serves
+              the latest commit, so the page can change when Playset does:
+            </p>
+            <pre class="sp-pre">
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/bracketdash/playset@main/playset.js" defer&gt;&lt;/script&gt;</pre>
+            <p class="sp-desc">
+              In a project with a bundler, <code>npm install github:bracketdash/playset</code>, then
+              <code>import "playset/playset.css"</code> and <code>import "playset"</code>. (Playset isn&apos;t on npm or
+              a CDN of its own yet.)
+            </p>
           </section>
 
           <!-- =========================================================== -->
