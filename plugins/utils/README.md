@@ -12,7 +12,7 @@ The logic most games and puzzles end up writing, in one file with no dependencie
 ```js
 const { random, store, grid } = Playset; // or PlaysetUtils, without Playset
 
-const rng = random.seeded(random.today()); // the same numbers for everyone, all day
+const rng = random.seeded(String(random.today())); // the same numbers for everyone, all day
 const board = random.shuffle([...tiles], rng);
 
 const history = store.history(200, store.read("my-game", {}).history); // undo that survives a reload

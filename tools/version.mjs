@@ -52,9 +52,9 @@ for (const file of ["docs/plugins.html", "docs/utils.html", "docs/words.html"]) 
     [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
   ];
 }
-// CDN links pin the major version: playset@1
+// CDN links pin the major version: playset@1, playset-words@1
 for (const file of ["README.md", "docs/index.html", "docs/guide.html", "docs/utils.html", "docs/words.html"]) {
-  (edits[file] ||= []).push([/playset@\d+(?![\d.])/g, `playset@${major}`]);
+  (edits[file] ||= []).push([/playset(-words)?@\d+(?![\d.])/g, `playset$1@${major}`]);
 }
 
 for (const [file, list] of Object.entries(edits)) {

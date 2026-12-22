@@ -57,6 +57,13 @@
     });
   }
 
+  /** One Tab stop for a radio group: the picked button, or the first that works if none is picked (or it's disabled). */
+  function tabStop(buttons) {
+    const works = buttons.filter((b) => !b.disabled);
+    const stop = works.find((b) => b.getAttribute("aria-checked") === "true") || works[0];
+    for (const b of buttons) b.tabIndex = b === stop ? 0 : -1;
+  }
+
   const ICONS = {
     moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>',
     sun:
@@ -130,18 +137,24 @@
     document.dispatchEvent(new CustomEvent("ps-themechange", { detail: { theme: theme.get(), dark: theme.isDark() } }));
   }
 
+  /** Without the head line, pick up a saved choice now (the page may flash once). True if there was one. */
+  function useSaved() {
+    const html = document.documentElement;
+    if (html.dataset.psTheme) return false;
+    let saved = null;
+    try {
+      saved = localStorage.getItem(theme.storageKey);
+    } catch (e) {
+      /* none */
+    }
+    if (saved !== "light" && saved !== "dark") return false;
+    html.dataset.psTheme = saved;
+    return true;
+  }
+
   if (hasDOM) {
     const html = document.documentElement;
-    // Without the head line, pick up a saved choice now (the page may flash once).
-    if (!html.dataset.psTheme) {
-      let saved = null;
-      try {
-        saved = localStorage.getItem(theme.storageKey);
-      } catch (e) {
-        /* none */
-      }
-      if (saved === "light" || saved === "dark") html.dataset.psTheme = saved;
-    }
+    useSaved();
     // The page may open dark, so match the bar now (once <head> is parsed, if it isn't yet).
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", matchBar, { once: true });
     else matchBar();
@@ -179,10 +192,8 @@
       buttons.forEach((b, i) => {
         const on = String(options[i].id) === String(id);
         b.setAttribute("aria-checked", on);
-        b.tabIndex = on ? 0 : -1;
       });
-      // Nothing picked: the first button still takes Tab.
-      if (!buttons.some((b) => b.tabIndex === 0) && buttons[0]) buttons[0].tabIndex = 0;
+      tabStop(buttons);
     };
     const pick = (b) => {
       const o = options[+b.dataset.i];
@@ -237,13 +248,11 @@
     const rows = [...el.querySelectorAll(".ps-seat")];
     let current = sides.map((_, i) => (value[i] === undefined ? "manual" : String(value[i])));
     const show = () =>
-      rows.forEach((row, i) =>
-        row.querySelectorAll('[role="radio"]').forEach((b) => {
-          const on = b.dataset.id === current[i];
-          b.setAttribute("aria-checked", on);
-          b.tabIndex = on ? 0 : -1;
-        }),
-      );
+      rows.forEach((row, i) => {
+        const buttons = [...row.querySelectorAll('[role="radio"]')];
+        for (const b of buttons) b.setAttribute("aria-checked", b.dataset.id === current[i]);
+        tabStop(buttons);
+      });
     const set = (values) => {
       current = sides.map((_, i) => (values[i] === undefined ? current[i] : String(values[i])));
       show();
@@ -357,11 +366,25 @@
     });
     dialog.addEventListener("keydown", (e) => e.stopPropagation());
 
+    // Text too long for the window scrolls, so then it takes Tab, for the arrow keys to
+    // scroll it. A short one is no Tab stop. Its height can change while it's open (the
+    // page is resized, a <details> in it opens), so keep checking.
+    const scrolls = () => {
+      if (body.scrollHeight > body.clientHeight) {
+        body.tabIndex = 0;
+        body.setAttribute("role", "group");
+        if (title) body.setAttribute("aria-labelledby", title.id);
+        else body.setAttribute("aria-label", "Help");
+      } else for (const name of ["tabindex", "role", "aria-labelledby", "aria-label"]) body.removeAttribute(name);
+    };
+    if (root.ResizeObserver) new ResizeObserver(scrolls).observe(body);
+
     return {
       dialog,
       open() {
         if (dialog.open) return;
         dialog.showModal();
+        scrolls();
         body.scrollTop = 0;
         close.focus();
       },
@@ -555,7 +578,10 @@
   class PsThemeToggle extends PsElement {
     /** @ignore */
     setup() {
-      if (this.hasAttribute("storage-key")) theme.storageKey = this.getAttribute("storage-key");
+      if (this.hasAttribute("storage-key")) {
+        theme.storageKey = this.getAttribute("storage-key");
+        if (useSaved()) changed();
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "ps-header-btn ps-theme-toggle";
@@ -576,6 +602,16 @@
       this._show = show;
       document.addEventListener("ps-themechange", show);
       show();
+    }
+
+    /** @ignore */
+    connectedCallback() {
+      super.connectedCallback();
+      // Moved to another place on the page: listen again, and catch up.
+      if (this._show) {
+        document.addEventListener("ps-themechange", this._show);
+        this._show();
+      }
     }
 
     /** @ignore */
@@ -633,7 +669,7 @@
 
     /** Open the window. */
     open() {
-      if (this._win) {
+      if (this._win && !this._win.dialog.open) {
         this._win.open();
         this.emit("open");
       }

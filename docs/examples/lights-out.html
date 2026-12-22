@@ -92,7 +92,7 @@
 
       // A puzzle is made by tapping from a dark board, so it can always be solved.
       function puzzle(seed) {
-        const rng = random.seeded(seed);
+        const rng = random.seeded(String(seed));
         let lights = Array(SIZE * SIZE).fill(false);
         for (const i of random.sample([...lights.keys()], random.int(6, 10, rng), rng)) lights = tap(lights, i);
         return lights;

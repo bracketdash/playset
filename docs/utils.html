@@ -134,12 +134,16 @@ const { store } = require(&quot;playset/utils&quot;);
           <pre><code>const { random } = Playset;
 
 // The same puzzle for everyone, all day.
-const rng = random.seeded(random.today());
+const rng = random.seeded(String(random.today()));
 const board = random.shuffle([...tiles], rng);
 
 // A saved game that carries on exactly: keep the seed, replay the moves.
 const deck = random.shuffle(cards.slice(), random.seeded(save.seed));
 </code></pre>
+          <p>
+            The date is passed as text on purpose. Seeds that are close together, like the dates of two days running,
+            start with nearly the same number, so the first pick could be the same for weeks. Text seeds are spread out.
+          </p>
           <p>Tests can pass a seeded <code>rng</code> too, so a random game plays out the same on every run.</p>
           <h2 id="store">store</h2>
           <p>

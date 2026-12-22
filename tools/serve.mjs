@@ -1,4 +1,4 @@
-// Serve the repo at http://localhost:8080 (or PORT) to browse the docs, the example
+// Serve the repo at http://localhost:8080 (or PORT) to browse the docs, the examples
 // and the tests: npm start. No packages.
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";

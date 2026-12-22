@@ -68,7 +68,7 @@
           <p>
             Get <a href="https://github.com/bracketdash/playset/tree/main/plugins/words">the plugin folder</a> from the
             repo and keep <code>lists/</code> beside <code>playset-words.js</code>, or link the script through jsDelivr:
-            <code>https://cdn.jsdelivr.net/npm/playset@1/plugins/words/playset-words.js</code>. It&#39;s then
+            <code>https://cdn.jsdelivr.net/npm/playset-words@1/playset-words.js</code>. It&#39;s then
             <code>Playset.words</code>.
           </p>
           <p>
@@ -132,7 +132,9 @@ Playset.words.isWord(&quot;zebra&quot;); // lookups work once it&#39;s loaded
 </code></pre>
           <p>
             The lists are fetched from the <code>lists/</code> folder beside <code>playset-words.js</code>. If yours are
-            somewhere else, say where: <code>Playset.words.base = &quot;/assets/lists/&quot;</code>.
+            somewhere else, say where: <code>Playset.words.base = &quot;/assets/lists/&quot;</code>. Say so too when you
+            import the plugin as a module in a page: a module can&#39;t tell where it came from, so it looks for
+            <code>lists/</code> beside the page.
           </p>
           <p>Or load a list with the page, and it&#39;s there from the start:</p>
           <pre><code>&lt;script src=&quot;lists/enable.js&quot; defer&gt;&lt;/script&gt;

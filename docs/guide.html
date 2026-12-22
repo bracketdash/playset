@@ -889,7 +889,10 @@
               <tbody>
                 <tr>
                   <th scope="row">Attributes</th>
-                  <td><code>storage-key</code> (default <code>ps-theme</code>): where the choice is saved</td>
+                  <td>
+                    <code>storage-key</code> (default <code>ps-theme</code>): where the choice is saved. Use the same
+                    key in the line in <code>&lt;head&gt;</code>.
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row">Events</th>
@@ -1097,8 +1100,8 @@
                   <td><code>Playset.icons</code></td>
                   <td><code>object</code></td>
                   <td>
-                    The SVG strings Playset draws: <code>moon</code>, <code>sun</code>, <code>question</code>,
-                    <code>cross</code>
+                    The SVG strings Playset draws: <code>moon</code>, <code>sun</code>, <code>monitor</code>,
+                    <code>question</code>, <code>cross</code>
                   </td>
                 </tr>
                 <tr>
@@ -1213,7 +1216,8 @@
             </li>
             <li>
               <code>&lt;ps-help&gt;</code> is a modal <code>&lt;dialog&gt;</code> labeled by its title; focus goes into
-              it on opening and back to the button on closing.
+              it on opening and back to the button on closing. Text too long for the window takes Tab, so the arrow keys
+              can scroll it.
             </li>
             <li>
               Color is never the only signal: chosen chips get a tick, crossed-out things are struck through, the turn

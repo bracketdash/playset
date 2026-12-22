@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#28343f" />
     <title>Tic-Tac-Toe: a Playset example</title>
+    <meta name="description" content="Tic-Tac-Toe built with Playset: play a friend or a small AI of the page's own." />
     <script>
       try {
         document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto";
@@ -112,7 +113,7 @@
       };
       const full = (b) => b.every((x) => x !== null);
 
-      // The AI: a full search at High, a shallow one at Mid, and some luck at Low.
+      // The AI: a full search at High, one that starts later in the game at Mid, and some luck at Low.
       function score(b, side, depth) {
         const w = winner(b);
         if (w) return w.side === side ? 10 - depth : depth - 10;

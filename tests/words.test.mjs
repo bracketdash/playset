@@ -18,6 +18,16 @@ const source = (name) => readWords(readFileSync(join(WORDS, "sources", name + ".
 
 /* ---------- packing ---------- */
 
+test("a spaced list keeps words with digits and other symbols", () => {
+  for (const words of [["r2d2", "c3po"], ["a;b", "{hi"], ["{x", "y"], ["mp3"], ["{x"], ["a;b"], ["don't", "Paris"]]) {
+    const packed = W.pack(words, "spaced");
+    assert.equal(W.formatOf(packed), "spaced", packed);
+    assert.deepEqual(W.unpack(packed), words);
+  }
+  W.add("test-bots", ["r2d2", "c3po"]);
+  assert.deepEqual(W.list("test-bots"), ["r2d2", "c3po"]);
+});
+
 test("a trie packs and unpacks", () => {
   const sample = ["a", "an", "ant", "be", "bee", "zoo"];
   const packed = W.encodeTrie(sample);

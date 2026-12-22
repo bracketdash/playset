@@ -73,6 +73,7 @@
     /**
      * Today's date as a number, 20260314 for 14 March 2026, by the device's clock: a seed
      * for a puzzle that's the same for everyone all day. Pass a Date for another day.
+     * Give it to seeded as text, seeded(String(today())), so each day starts afresh.
      */
     function today(date = new Date()) {
       return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
@@ -80,7 +81,8 @@
 
     /**
      * A repeatable stand-in for Math.random: the same seed always gives the same numbers.
-     * The seed is a whole number, or text (which seedFrom turns into one).
+     * The seed is a whole number, or text (which seedFrom turns into one). Whole numbers
+     * that are close together start with nearly the same number; text seeds don't.
      */
     function seeded(seed = 1) {
       if (typeof seed === "string") seed = seedFrom(seed);

@@ -137,6 +137,22 @@
           late.value === "a" && $$('[role="radio"]', late).length === 2,
         );
 
+        {
+          // Tab must always reach the group: never a disabled button as its only stop.
+          const stuck = document.createElement("ps-choice");
+          stuck.setAttribute("value", "a");
+          stuck.innerHTML = '<option value="a" disabled>A</option><option value="b">B</option>';
+          $("#stage").append(stuck);
+          const stops = () =>
+            $$('[role="radio"]', stuck)
+              .map((b) => b.tabIndex)
+              .join();
+          check("choice: a disabled pick leaves the tab stop on one that works", stops() === "-1,0", stops());
+          stuck.value = "nothing";
+          check("choice: and so does no pick at all", stops() === "-1,0", stops());
+          stuck.remove();
+        }
+
         // ---------- ps-confirm ----------
         const confirm = $("#confirm");
         const button = confirm.button;
@@ -219,6 +235,17 @@
             JSON.stringify(seats3.value) === '["manual","manual","manual"]',
         );
 
+        {
+          const odd = document.createElement("ps-seats");
+          odd.setAttribute("value", "manual,expert"); // no such level
+          $("#stage").append(odd);
+          const stops = $$(".ps-seat", odd).map(
+            (row) => $$('[role="radio"]', row).filter((b) => b.tabIndex === 0).length,
+          );
+          check("seats: a row with nothing picked still takes Tab", stops.join() === "1,1", stops);
+          odd.remove();
+        }
+
         // ---------- ps-help ----------
         const help = $("#help");
         check(
@@ -248,6 +275,8 @@
           "help: the button opens it, focus on the close button",
           help.dialog.open && document.activeElement === $(".ps-help__close", help.dialog) && opened.length === 1,
         );
+        help.open();
+        check("help: opening it again while it's open fires nothing", opened.length === 1, opened.length);
         {
           // The window is inside the centered header: its text must not take the header's centering,
           // and a short one is no taller than what's in it.
@@ -287,6 +316,39 @@
           "help: the close button closes it, focus back on the ?",
           !help.dialog.open && document.activeElement === help.button && closed.length === 1,
         );
+
+        {
+          // A window too long for the page scrolls, so its body can be reached (and scrolled) with the keyboard.
+          const long = document.createElement("ps-help");
+          long.innerHTML = "<h2>How to play Long</h2>" + "<p>A rule to read.</p>".repeat(80);
+          $("#stage").append(long);
+          const body = $(".ps-help__body", long.dialog);
+          long.open();
+          check(
+            "help: a body that scrolls takes Tab and is named by the title",
+            body.scrollHeight > body.clientHeight &&
+              body.tabIndex === 0 &&
+              body.getAttribute("role") === "group" &&
+              body.getAttribute("aria-labelledby") === $("h2", long.dialog).id,
+          );
+          check(
+            "help: a long window still opens on its close button, at the top",
+            document.activeElement === $(".ps-help__close", long.dialog) && body.scrollTop === 0,
+          );
+          body.replaceChildren(document.createElement("p"));
+          long.close();
+          long.open();
+          check(
+            "help: a body that doesn't scroll is no tab stop",
+            !body.hasAttribute("tabindex") && !body.hasAttribute("role"),
+          );
+          body.innerHTML = "<details><summary>More</summary>" + "<p>A rule to read.</p>".repeat(80) + "</details>";
+          $("details", body).open = true;
+          await sleep(100);
+          check("help: until a <details> in it opens and makes it scroll", body.tabIndex === 0);
+          long.close();
+          long.remove();
+        }
 
         // ---------- theme ----------
         const toggle = $("#toggle");
@@ -355,6 +417,27 @@
           );
           check("help: the button's tooltip is its name", $("#about").button.dataset.psTip === "Help");
         }
+        {
+          // Moving the toggle to another place on the page must not leave it stuck on one mode.
+          const home = toggle.parentNode;
+          toggle.remove();
+          Playset.theme.set("dark");
+          home.append(toggle);
+          check("theme: put back on the page, the toggle catches up", tip().startsWith("Dark mode"), tip());
+          toggle.button.click();
+          check("theme: and still follows its taps", tip().startsWith("System mode"), tip());
+
+          // A page without the line in <head>: a choice saved under the toggle's own key still counts.
+          localStorage.setItem("ps-test-own", "dark");
+          delete html.dataset.psTheme;
+          const own = document.createElement("ps-theme-toggle");
+          own.setAttribute("storage-key", "ps-test-own");
+          home.append(own);
+          check("theme: a choice saved under storage-key is picked up", Playset.theme.get() === "dark");
+          own.remove();
+          localStorage.removeItem("ps-test-own");
+          Playset.theme.storageKey = "ps-test-theme";
+        }
         Playset.theme.set("nonsense");
         check("theme: anything else means auto", Playset.theme.get() === "auto");
         html.dataset.psTheme = "light";
@@ -400,6 +483,19 @@
           Math.round(button.getBoundingClientRect().height) === 34,
           button.getBoundingClientRect().height,
         );
+        {
+          const pad = document.createElement("div");
+          pad.className = "ps-keys";
+          pad.innerHTML = '<button class="ps-key is-suggested">e<small>87%</small></button>';
+          $("#stage").append(pad);
+          const k = pad.firstElementChild;
+          check(
+            "css: the odds on the suggested key are as readable as its letter",
+            getComputedStyle($("small", k)).color === getComputedStyle(k).color,
+            getComputedStyle($("small", k)).color,
+          );
+          pad.remove();
+        }
         const pane = document.createElement("div");
         pane.className = "ps-pane";
         $("#stage").append(pane);

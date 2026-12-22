@@ -15,11 +15,14 @@ export interface Random {
   int(min: number, max: number, rng?: Rng): number;
   /** A random item from `list`, but not `last` when there's another to give. */
   another<T>(list: readonly T[], last?: T, rng?: Rng): T;
-  /** A repeatable stand-in for Math.random: the same seed gives the same numbers. */
+  /**
+   * A repeatable stand-in for Math.random: the same seed gives the same numbers. Whole numbers
+   * that are close together start with nearly the same number; text seeds don't.
+   */
   seeded(seed?: number | string): Rng;
   /** A seed (a whole number) from some text. */
   seedFrom(text: string): number;
-  /** A date as a number, 20260314 for 14 March 2026: today's unless you pass one. */
+  /** A date as a number, 20260314 for 14 March 2026: today's unless you pass one. For a daily puzzle, seeded(String(today())). */
   today(date?: Date): number;
 }
 

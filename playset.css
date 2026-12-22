@@ -7,9 +7,9 @@
  *
  * - Plain CSS, no build step. Every value lives in a --ps-* custom property, so a
  *   theme is a handful of overrides on :root.
- * - Everything is in the cascade layer "playset" (sub-layers playset.tokens,
- *   playset.base and playset.components), so any rule of yours that isn't in a
- *   layer wins without a fight, however specific Playset's rule is.
+ * - Everything but the two-pane frame is in the cascade layer "playset" (sub-layers
+ *   playset.tokens, playset.base and playset.components), so any rule of yours that
+ *   isn't in a layer wins without a fight, however specific Playset's rule is.
  * - Everything else is an opt-in class prefixed ps-, so it never clashes with your
  *   own .row, .tile or .board.
  * - Dark mode is opt-in: <html data-ps-theme="auto"> follows the device, "dark" and
@@ -1912,6 +1912,11 @@
     padding: var(--ps-space-4) var(--ps-space-5) var(--ps-space-6);
   }
 
+  /* It takes Tab when it scrolls. The ring sits inside, as the window would cut it off. */
+  .ps-help__body:focus-visible {
+    outline-offset: -2px;
+  }
+
   .ps-help__body > :first-child {
     margin-top: 0;
   }
@@ -2277,7 +2282,7 @@
   }
 
   .ps-key.is-suggested > small {
-    color: var(--ps-accent-ink);
+    color: inherit;
   }
 
   /* A square of a puzzle grid: Skyscrapers, Pathfinder, Criss-Cross, Calendar.

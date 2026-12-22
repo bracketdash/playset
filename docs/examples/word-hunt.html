@@ -92,9 +92,9 @@
           <p>
             The <a href="../words.html">words plugin</a> does the hard part. <code>words.load</code> fetches two lists
             when the page opens. The day's letters are a seven-letter word from the <code>common</code> list, picked
-            with <code>random.seeded(random.today())</code>. <code>words.anagrams</code> finds every word they make, and
-            the <code>common</code> list decides which of those are everyday words. <code>store</code> keeps what you've
-            found.
+            with <code>random.seeded(String(random.today()))</code>. <code>words.anagrams</code> finds every word they
+            make, and the <code>common</code> list decides which of those are everyday words. <code>store</code> keeps
+            what you've found.
           </p>
         </details>
       </div>
@@ -116,7 +116,7 @@
         const known = new Set(common.slice(0, EVERYDAY));
 
         // Today's letters: a seven-letter word people know, the same for everyone.
-        const rng = random.seeded(day);
+        const rng = random.seeded(String(day)); // as text, or days running would pick the same word
         const sevens = common.slice(0, 8000).filter((w) => w.length === 7 && words.isWord(w));
         const source = random.pick(sevens, rng);
         letters = random.shuffle([...source], rng);
@@ -130,9 +130,12 @@
         over = saved.day === day && saved.over === true;
 
         $("game").hidden = false;
-        say("Make words from these letters.", "is-quiet");
+        if (over) sayResult();
+        else say("Make words from these letters.", "is-quiet");
         draw();
       }
+
+      const sayResult = () => say(`You found ${found.length} of ${answers.length} words.`);
 
       function say(text, state) {
         const status = $("status");
@@ -193,7 +196,7 @@
       $("reveal").addEventListener("confirm", () => {
         over = true;
         save();
-        say(`You found ${found.length} of ${answers.length} words.`);
+        sayResult();
         draw();
       });
 
