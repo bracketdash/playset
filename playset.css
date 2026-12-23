@@ -800,6 +800,14 @@
     margin: var(--ps-space-1) 0 var(--ps-space-3);
   }
 
+  /* The line under a board: centered, and it holds its space, so what's below stays put as the
+     words change. It keeps room for two lines; set --ps-hint-lines for more. */
+  .ps-hint--board {
+    margin: var(--ps-space-4) 6px 0;
+    min-height: calc(var(--ps-hint-lines, 2) * 1.4em);
+    text-align: center;
+  }
+
   /* A lead-in paragraph at the top of an app: what it does, in one breath. */
   .ps-lead {
     color: var(--ps-muted);

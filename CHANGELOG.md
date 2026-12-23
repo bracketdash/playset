@@ -4,6 +4,11 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **`Playset.grid.keys(board, options)`** (utils plugin): keyboard play on a board of buttons. Arrow keys move from square to square, passing over the ones that are off, and `keep()` holds the keyboard's place when its square turns off or is drawn again. [The docs](https://bracketdash.github.io/playset/utils.html#keys) show how.
+- **`.ps-hint--board`**, for the line under a board: centered, with room kept for two lines (`--ps-hint-lines` for more), so nothing below it moves as its words change.
+
 ## [1.2.1] - 2026-12-23
 
 ### Fixed

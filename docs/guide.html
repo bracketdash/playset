@@ -409,7 +409,7 @@
             </li>
             <li>
               <strong><code>.ps-lead</code></strong> is one centered gray line at the top of the column saying what the
-              page does. Help about a board sits under the board as <code>.ps-hint</code>.
+              page does. Help about a board sits under the board as <code>.ps-hint .ps-hint--board</code>.
             </li>
             <li>
               <strong><code>.ps-footer</code></strong> is a small gray line for credits. For more than one line, put
@@ -500,6 +500,13 @@
                 <tr>
                   <td><code>.ps-hint</code></td>
                   <td>One line of help under a control</td>
+                </tr>
+                <tr>
+                  <td><code>.ps-hint--board</code></td>
+                  <td>
+                    On a <code>.ps-hint</code>: the line under a board. Centered, with room kept for two lines, so
+                    nothing below it moves as its words change. Set <code>--ps-hint-lines</code> for more.
+                  </td>
                 </tr>
                 <tr>
                   <td><code>.ps-kbd</code></td>

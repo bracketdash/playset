@@ -90,6 +90,78 @@
           check("store: a broken save gives the fallback", store.read("ps-test-save", 7) === 7);
           store.forget("ps-test-save");
           check("store: forget removes it", localStorage.getItem("ps-test-save") === null);
+          // grid.keys: a 3 by 3 board of buttons, with the square on the right of the top row taken.
+          const board = document.createElement("div");
+          board.innerHTML = "<button>.</button>".repeat(9);
+          const outside = document.createElement("button");
+          outside.textContent = "outside";
+          document.body.append(board, outside);
+          let squares = [...board.children];
+          squares[1].disabled = true;
+          const at = () => squares.indexOf(document.activeElement);
+          const press = (key, more) => {
+            const e = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...more });
+            document.activeElement.dispatchEvent(e);
+            return e.defaultPrevented;
+          };
+          const keys = Playset.grid.keys(board, { cells: () => squares, cols: 3 });
+          squares[0].focus();
+          check("keys: an arrow passes over a square that's off", press("ArrowRight") && at() === 2, at());
+          check("keys: down a row", press("ArrowDown") && at() === 5, at());
+          check("keys: the edge stops it", press("ArrowRight") && at() === 5, at());
+          check("keys: other keys are left alone", !press("a") && at() === 5, at());
+          check("keys: so are keys held with Alt", !press("ArrowLeft", { altKey: true }) && at() === 5, at());
+          keys.keep();
+          check("keys: keep() leaves a square that works", at() === 5, at());
+          squares[5].disabled = true;
+          squares[8].disabled = true;
+          keys.keep();
+          check("keys: keep() goes to the nearest square that works", at() === 2 || at() === 4, at());
+          squares[4].disabled = squares[5].disabled = squares[8].disabled = false;
+          squares[4].focus();
+          press("x");
+          board.innerHTML = "<button>.</button>".repeat(9);
+          squares = [...board.children];
+          keys.keep();
+          check("keys: a board drawn again keeps the place", at() === 4, at());
+          outside.focus();
+          squares[4].disabled = true;
+          keys.keep();
+          check("keys: keep() leaves the focus elsewhere alone", document.activeElement === outside);
+          squares[0].focus();
+          press("x");
+          document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+          squares[0].disabled = true;
+          squares[0].blur();
+          keys.keep();
+          check("keys: keep() does nothing after a tap", at() < 0, at());
+          keys.stop();
+          squares[2].focus();
+          check("keys: stop() stops it", !press("ArrowDown") && at() === 2, at());
+          squares[0].disabled = squares[4].disabled = false;
+          const own = Playset.grid.keys(board, {
+            cells: squares,
+            cols: () => 3,
+            to: (i, e) => (e.key === "Home" ? 0 : e.key === "ArrowUp" ? -1 : undefined),
+          });
+          check("keys: to() can send a key anywhere", press("Home") && at() === 0, at());
+          press("ArrowDown");
+          check("keys: or leave one alone, or to the usual way", !press("ArrowUp") && at() === 3, at());
+          own.stop();
+          board.remove();
+          outside.remove();
+
+          // The line under a board holds its space.
+          const hint = document.createElement("p");
+          hint.className = "ps-hint ps-hint--board";
+          document.body.append(hint);
+          const two = hint.offsetHeight;
+          hint.style.setProperty("--ps-hint-lines", 3);
+          check(".ps-hint--board keeps room for its lines", two > 0 && hint.offsetHeight > two, [
+            two,
+            hint.offsetHeight,
+          ]);
+          hint.remove();
         } catch (e) {
           check("no errors", false, String(e && e.stack));
         }

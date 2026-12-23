@@ -55,6 +55,8 @@ Playset.define("my-timer", MyTimer);
 import utils, { random, grid, store, type UndoHistory } from "playset/utils";
 const shuffled: number[] = Playset.random.shuffle([1, 2, 3], random.seeded("today"));
 const pickOne: string | undefined = random.pick(["a", "b"]);
+const keys = grid.keys(document.body, { cells: () => document.querySelectorAll("button"), cols: 3, to: (i) => i });
+keys.keep();
 const next: number = grid.arrow(4, "ArrowUp", 3, 3, { wrap: true, skip: (i) => i === 1 });
 const undo: UndoHistory<{ board: string }> = store.history(50, [], (s) => ({ board: String(s) }));
 undo.push({ board: "x" });

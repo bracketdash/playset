@@ -51,6 +51,34 @@ export interface Store {
 
 export type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
 
+/** Keyboard play on a board, from grid.keys(). */
+export interface BoardKeys {
+  /**
+   * Call it once the board is drawn: if the square the keyboard was on can't be used any more, the
+   * nearest one that can gets the focus.
+   */
+  keep(): void;
+  /** Stop listening. */
+  stop(): void;
+}
+
+export interface BoardKeysOptions {
+  /** The squares in reading order. A gap in the board can be null. */
+  cells: ArrayLike<HTMLElement | null> | (() => ArrayLike<HTMLElement | null>);
+  /** How many columns the board has. */
+  cols: number | (() => number);
+  /** How many rows; worked out from the squares unless you say. */
+  rows?: number | (() => number);
+  /** Squares to pass over. Unless you say, the ones that are disabled or have a negative tabIndex. */
+  skip?: (square: number, el: HTMLElement | null) => boolean;
+  /** Going off one edge comes back on at the other. */
+  wrap?: boolean;
+  /** Left and right run on to the row before or after. */
+  flow?: boolean;
+  /** Where a key goes from square i: a square, -1 to leave the key alone, or nothing for the usual way. */
+  to?: ((square: number, event: KeyboardEvent) => number | void) | null;
+}
+
 export interface Grid {
   /** For every square, the squares touching it: `orth` (up to 4) and `around` (up to 8). */
   neighbors(rows: number, cols?: number): { orth: number[][]; around: number[][] };
@@ -68,6 +96,8 @@ export interface Grid {
     rows?: number,
     options?: { wrap?: boolean; flow?: boolean; skip?: ((square: number) => boolean) | null },
   ): number;
+  /** Keyboard play on a board of buttons: arrow keys, and keeping the keyboard's place. */
+  keys(board: HTMLElement, options: BoardKeysOptions): BoardKeys;
   /** Every straight run of `length` squares: across, down and both diagonals. */
   lines(length: number, cols: number, rows?: number): number[][];
   /** For every square, the squares in each of the 8 directions, nearest first. */

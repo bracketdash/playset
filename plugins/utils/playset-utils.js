@@ -8,12 +8,12 @@
  * and each group of helpers is on Playset:
  *   Playset.random   shuffle, pick, sample, int, another, seeded, seedFrom, today
  *   Playset.store    read, write, forget, history
- *   Playset.grid     neighbors, at, rowCol, distance, arrow, lines, rays
+ *   Playset.grid     neighbors, at, rowCol, distance, arrow, keys, lines, rays
  *   Playset.dice     roll, rollMany, outcomes, diceOf, countsOf
  *   Playset.combos   combinations, subsets, permutations
  *   Playset.codes    score, allCodes, fits, scores, colors
  *
- * None of them touch the page, so the file also works alone, as the global PlaysetUtils,
+ * Only grid.keys touches the page, and only when it's called, so the file also works alone, as the global PlaysetUtils,
  * and in Node:
  *   const { random, grid } = require("playset/utils");
  *   import { random, grid } from "playset/utils";
@@ -282,6 +282,83 @@
       return i;
     }
 
+    /**
+     * Keyboard play on a board of buttons: arrow keys move from square to square, and the keyboard
+     * keeps its place when the square it's on turns off or is drawn again. Tab, Enter and Space
+     * already work, since the squares are buttons.
+     *
+     *   const keys = grid.keys(board, { cells: () => squares, cols: 8 });
+     *   keys.keep(); // at the end of each drawing of the board
+     *
+     * `cells` is the squares in reading order, and `cols` (and `rows`) the board's size. Any of
+     * them can be a function, for a board that changes. `skip(i, el)` says which squares to pass
+     * over: unless you say, the ones that are disabled or can't be reached with Tab. `wrap` and
+     * `flow` are arrow()'s. `to(i, event)` can answer for itself where a key goes from square i:
+     * a square, -1 to leave the key alone, or nothing for the usual way.
+     */
+    function keys(board, { cells, cols, rows, skip = isOff, wrap = false, flow = false, to = null }) {
+      const value = (option) => (typeof option === "function" ? option() : option);
+      const list = () => Array.from(value(cells));
+      const page = board.ownerDocument;
+      const listening = new AbortController();
+      const { signal } = listening;
+      let last = -1; // the square the keyboard was on last; -1 when it isn't on the board
+      const squareAt = (target) => list().findIndex((el) => el && el.contains(target));
+
+      board.addEventListener(
+        "keydown",
+        (e) => {
+          const i = (last = squareAt(e.target));
+          if (i < 0 || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+          const squares = list();
+          let next = to ? to(i, e) : undefined;
+          if (next === undefined) {
+            const width = value(cols);
+            const height = value(rows) ?? Math.ceil(squares.length / width);
+            const pass = (j) => j >= squares.length || skip(j, squares[j]);
+            next = arrow(i, e.key, width, height, { wrap, flow, skip: pass });
+          }
+          if (next < 0) return;
+          e.preventDefault();
+          if (next !== i && squares[next]) squares[next].focus();
+        },
+        { signal },
+      );
+      // Moving on with Tab, or taking up the mouse, lets the place go.
+      page.addEventListener(
+        "focusin",
+        (e) => {
+          if (last >= 0) last = squareAt(e.target);
+        },
+        { signal },
+      );
+      page.addEventListener("pointerdown", () => (last = -1), { signal, capture: true });
+
+      return {
+        /**
+         * Call it once the board is drawn: if the square the keyboard was on can't be used any more,
+         * the nearest one that can gets the focus. It does nothing for a mouse or a finger, or when
+         * the focus is somewhere else.
+         */
+        keep() {
+          const now = page.activeElement;
+          if (last < 0 || (now && now !== page.body && !now.disabled)) return;
+          const width = value(cols);
+          const far = (i) => Math.hypot(Math.floor(i / width) - Math.floor(last / width), (i % width) - (last % width));
+          const squares = list();
+          let nearest = -1;
+          squares.forEach((el, i) => {
+            if (!skip(i, el) && (nearest < 0 || far(i) < far(nearest))) nearest = i;
+          });
+          if (nearest >= 0) squares[nearest].focus({ preventScroll: true });
+        },
+        /** Stop listening, for a board that's going away. */
+        stop: () => listening.abort(),
+      };
+    }
+
+    const isOff = (i, el) => !el || el.disabled || el.tabIndex < 0;
+
     const lineCache = new Map();
 
     /**
@@ -351,7 +428,7 @@
       return out;
     }
 
-    return { neighbors, at, rowCol, distance, arrow, lines, rays };
+    return { neighbors, at, rowCol, distance, arrow, keys, lines, rays };
   })();
 
   /* ---------- dice ----------

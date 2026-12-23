@@ -25,13 +25,13 @@ With npm it's part of the `playset` package:
 import { random, dice } from "playset/utils";
 ```
 
-| Group    | What's in it                                                                         |
-| -------- | ------------------------------------------------------------------------------------ |
-| `random` | `shuffle`, `pick`, `sample`, `int`, `another`, `seeded`, `seedFrom`, `today`         |
-| `store`  | `read`, `write`, `forget` and `history`: saving that never throws, and undo          |
-| `grid`   | `neighbors`, `at`, `rowCol`, `distance`, `arrow`, `lines`, `rays`                    |
-| `dice`   | `roll`, `rollMany`, `outcomes` (every way dice can land, with its chance)            |
-| `combos` | `combinations`, `subsets`, `permutations`                                            |
-| `codes`  | `score`, `allCodes`, `fits`, `scores`, `colors`: code-breaking and word-guess scores |
+| Group    | What's in it                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| `random` | `shuffle`, `pick`, `sample`, `int`, `another`, `seeded`, `seedFrom`, `today`                      |
+| `store`  | `read`, `write`, `forget` and `history`: saving that never throws, and undo                       |
+| `grid`   | `neighbors`, `at`, `rowCol`, `distance`, `arrow`, `keys` (arrow keys on a board), `lines`, `rays` |
+| `dice`   | `roll`, `rollMany`, `outcomes` (every way dice can land, with its chance)                         |
+| `combos` | `combinations`, `subsets`, `permutations`                                                         |
+| `codes`  | `score`, `allCodes`, `fits`, `scores`, `colors`: code-breaking and word-guess scores              |
 
 MIT License.

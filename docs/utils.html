@@ -57,8 +57,9 @@
             <h1>Utils</h1>
             <p>
               The logic most games and puzzles end up writing: shuffling, saving, undo, squares on a board, dice and
-              combinations. Utils is a <a href="plugins.html">plugin</a> in one file with no dependencies. None of it
-              touches the page, so it works in Node and in workers too.
+              combinations. Utils is a <a href="plugins.html">plugin</a> in one file with no dependencies. Apart from
+              <a href="#keys">arrow keys on a board</a>, none of it touches the page, so it works in Node and in workers
+              too.
             </p>
           </div>
           <h2 id="loading-it">Loading it</h2>
@@ -240,6 +241,13 @@ function undo() {
                   </td>
                 </tr>
                 <tr>
+                  <th scope="row"><code>keys(board, options)</code></th>
+                  <td>
+                    Keyboard play on a board of buttons: arrow keys, and keeping the keyboard&#39;s place. See
+                    <a href="#keys">below</a>.
+                  </td>
+                </tr>
+                <tr>
                   <th scope="row"><code>lines(length, cols, rows)</code></th>
                   <td>
                     Every straight run of <code>length</code> squares, across, down and on both diagonals: for three,
@@ -268,16 +276,50 @@ function undo() {
           </ul>
           <pre><code>const { grid } = Playset;
 
-board.addEventListener(&quot;keydown&quot;, (e) =&gt; {
-  const to = grid.arrow(current, e.key, 9, 9, { skip: (i) =&gt; given[i] });
+document.addEventListener(&quot;keydown&quot;, (e) =&gt; {
+  const to = grid.arrow(selected, e.key, 9, 9, { skip: (i) =&gt; given[i] });
   if (to &lt; 0) return; // not an arrow key
   e.preventDefault();
-  cells[to].focus();
+  select(to);
 });
 
 // Who has three in a row?
 const winner = grid.lines(3, 3).find((line) =&gt; line.every((i) =&gt; marks[i] &amp;&amp; marks[i] === marks[line[0]]));
 </code></pre>
+          <h3 id="keys">Arrow keys on a board</h3>
+          <p>
+            When every square is a button, Tab, Enter and Space already work. <code>keys</code> adds the arrow keys, and
+            keeps the keyboard&#39;s place: a square that turns off after a move (it&#39;s taken now, or it&#39;s the
+            other side&#39;s turn) would drop the focus, and leave the player to start again from the top of the page.
+          </p>
+          <pre><code>const keys = Playset.grid.keys(board, { cells: () =&gt; squares, cols: 8 });
+
+function draw() {
+  squares.forEach((el, i) =&gt; { el.disabled = !canPlay(i); });
+  keys.keep(); // last: if the keyboard&#39;s square turned off, go to the nearest one that works
+}
+</code></pre>
+          <ul>
+            <li>
+              <code>cells</code>: the squares, in reading order. <code>cols</code> and <code>rows</code>: the
+              board&#39;s size (rows are worked out if you leave them out). Any of them can be a function, for a board
+              that changes.
+            </li>
+            <li>
+              <code>skip(i, el)</code>: squares to pass over. Unless you say, the ones that are disabled or have a
+              negative <code>tabindex</code>.
+            </li>
+            <li><code>wrap</code> and <code>flow</code>: as for <code>arrow</code>.</li>
+            <li>
+              <code>to(i, event)</code>: where a key goes from square <code>i</code>, for a board with ways of its own.
+              Return a square, -1 to leave the key alone, or nothing for the usual way.
+            </li>
+          </ul>
+          <p>
+            Keys held with Ctrl, Alt or Cmd are left to the browser. <code>keep()</code> does nothing for a mouse or a
+            finger. <code>stop()</code> stops listening, for a board that&#39;s going away. This is the one helper here
+            that works on the page.
+          </p>
           <h2 id="dice">dice</h2>
           <p>
             Rolling, and the odds. A roll is written as its faces (<code>[3, 1, 3]</code>), or as counts: how many of
