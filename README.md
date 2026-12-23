@@ -146,8 +146,8 @@ Playset.grid.arrow(square, event.key, 9, 9); // where an arrow key goes on a 9 b
 | Plugin                                                    | Adds                                                                                                                                              | Where                                                               |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [Utils](https://bracketdash.github.io/playset/utils.html) | `Playset.random`, `store`, `grid`, `dice`, `combos`, `codes`: seeded shuffles, safe saving, undo, board math, dice odds, code-breaking arithmetic | [`plugins/utils`](plugins/utils), and `playset/utils` with npm      |
-| [AnnaGram](https://bracketdash.github.io/anna-gram/)      | `Playset.words`: word lists packed small, and searches for word games: patterns, anagrams, ladders, letter grids and more                         | [bracketdash/anna-gram](https://github.com/bracketdash/anna-gram)   |
-| [MinnieMax](https://bracketdash.github.io/minnie-max/)    | A look-ahead engine for two-player games and a control bar for it                                                                                 | [bracketdash/minnie-max](https://github.com/bracketdash/minnie-max) |
+| [AnnaGram](https://bracketdash.github.io/anna-gram/)      | `Playset.AnnaGram`: word lists packed small, and searches for word games: patterns, anagrams, ladders, letter grids and more                      | [bracketdash/anna-gram](https://github.com/bracketdash/anna-gram)   |
+| [MinnieMax](https://bracketdash.github.io/minnie-max/)    | `Playset.MinnieMax`: a look-ahead engine for two-player games and a control bar for it                                                            | [bracketdash/minnie-max](https://github.com/bracketdash/minnie-max) |
 
 Each plugin also works without Playset, in a page, a worker or Node. To write one:
 
