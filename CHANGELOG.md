@@ -6,7 +6,7 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **The words plugin is now [AnnaGram](https://bracketdash.github.io/anna-gram/)**, a library with its own repo and package (`anna-gram`). With Playset on the page it's still `Playset.words`, with everything it had and a lot more. `playset-words` stays on npm as it is, at 1.1.2; to move over, load `anna-gram.js` in place of `playset-words.js`. Without Playset, the global `PlaysetWords` is now `AnnaGram`.
+- **The words plugin is now [AnnaGram](https://bracketdash.github.io/anna-gram/)**, a library with its own repo and package (`anna-gram`). With Playset on the page it's still `Playset.words`, with everything it had and a lot more. `playset-words` still works, but gets no more updates; [the guide](https://bracketdash.github.io/anna-gram/guide.html#from-playset-words) says how to move over. In short, load `anna-gram.js` in place of `playset-words.js`. Without Playset, the global `PlaysetWords` is now `AnnaGram`.
 
 ### Fixed
 
@@ -45,7 +45,7 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **Playset is on npm**: `npm install playset`, and `npm install playset-words` for the words plugin. The docs now install from npm, and their CDN links use jsDelivr's npm address (`cdn.jsdelivr.net/npm/playset@1/…`).
+- **Playset is on npm**: `npm install playset`, and `npm install playset-words` for the words plugin (now [`anna-gram`](https://bracketdash.github.io/anna-gram/)). The docs now install from npm, and their CDN links use jsDelivr's npm address (`cdn.jsdelivr.net/npm/playset@1/…`).
 
 ## [1.0.2] - 2026-12-20
 
@@ -77,7 +77,7 @@ The first release.
 - `Playset.theme` (get, set, toggle, isDark, storageKey) and the `ps-themechange` event. The browser's bar matches the header in light and dark, from the moment the page opens.
 - Plugins: `Playset.use(plugin, options)`, `Playset.has(name)` and `Playset.plugins`. A plugin loaded by a script tag queues itself in `PlaysetPlugins`, so load order doesn't matter, and plugins wait for the ones they require. `Playset.Element` and `Playset.define` let a plugin add elements of its own.
 - The utils plugin (`plugins/utils`, `playset/utils`): `random` (shuffle, pick, sample, int, another, seeded, seedFrom, today), `store` (read, write, forget, and an undo history), `grid` (neighbors, at, rowCol, distance, arrow, lines, rays), `dice` (outcomes with their chances, rolls), `combos` (combinations, subsets, permutations) and `codes` (scoring for code-breaking and word-guessing games).
-- The words plugin (`plugins/words`, the `playset-words` package): the `enable` list (173,000 words) and the `common` list (the 46,000 most used, in order), packed small and loaded when asked for; `isWord`, `match`, `anagrams` and `startingWith`; `add` for your own lists; flat tries for solvers; and the `playset-words` tool to pack a text file into a list.
+- The words plugin (`plugins/words`, the `playset-words` package; now [AnnaGram](https://bracketdash.github.io/anna-gram/)): the `enable` list (173,000 words) and the `common` list (the 46,000 most used, in order), packed small and loaded when asked for; `isWord`, `match`, `anagrams` and `startingWith`; `add` for your own lists; flat tries for solvers; and the `playset-words` tool to pack a text file into a list.
 - An ES module entry (`playset.mjs`) and TypeScript types (`playset.d.ts`), with typed element classes, event details and plugins.
 - A custom elements manifest generated from the source, and typings made from it for JSX (React, Preact, Solid), Vue and Svelte (`playset/types/jsx`, `/vue`, `/svelte`).
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
