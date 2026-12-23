@@ -1,5 +1,5 @@
 /*!
- * Playset utils v1.2.1: helpers for the logic of games and puzzles. https://github.com/bracketdash/playset
+ * Playset utils v1.3.0: helpers for the logic of games and puzzles. https://github.com/bracketdash/playset
  * MIT License · (c) Michael Hatch
  *
  * A Playset plugin. Load it with Playset, in either order:
@@ -23,7 +23,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "1.2.1";
+  const VERSION = "1.3.0";
 
   /* ---------- random ----------
      Shuffling, picking, and repeatable random numbers. Every function takes an optional
