@@ -5,7 +5,6 @@
     <title>Playset tests: plugins</title>
     <link rel="stylesheet" href="../playset.css" />
     <!-- The plugins load before Playset here, the awkward order: they queue themselves. -->
-    <script src="../plugins/words/playset-words.js"></script>
     <script src="../plugins/utils/playset-utils.js"></script>
     <script>
       // A plugin of the page's own, which needs one that hasn't loaded yet either.
@@ -52,7 +51,7 @@
         try {
           check(
             "plugins that loaded before Playset are installed",
-            ["words", "utils", "tally"].every(Playset.has),
+            ["utils", "tally"].every(Playset.has),
             Object.keys(Playset.plugins),
           );
           check(
@@ -91,53 +90,6 @@
           check("store: a broken save gives the fallback", store.read("ps-test-save", 7) === 7);
           store.forget("ps-test-save");
           check("store: forget removes it", localStorage.getItem("ps-test-save") === null);
-
-          // words: nothing is loaded until asked for.
-          const { words } = Playset;
-          check("words: is Playset.words and the global", words === PlaysetWords);
-          check(
-            "words: no list is loaded with the page",
-            !words.has("enable") && words.names().length === 0,
-            words.names(),
-          );
-          check("words: it finds lists/ beside its own file", words.base.endsWith("/plugins/words/lists/"), words.base);
-          let threw = "";
-          try {
-            words.list("enable");
-          } catch (e) {
-            threw = e.message;
-          }
-          check(
-            "words: asking too soon says how to load it",
-            /Load lists\/enable\.js, or wait for Playset\.words\.load/.test(threw),
-            threw,
-          );
-          const both = await Promise.all([words.load("enable"), words.load("enable")]);
-          check(
-            "words: load fetches the list, once for two requests",
-            both[0] === both[1] &&
-              both[0].length > 170000 &&
-              document.querySelectorAll('script[src$="lists/enable.js"]').length === 1,
-          );
-          check(
-            "words: lookups work once it's loaded",
-            words.isWord("puzzle") &&
-              words.match("p?zzle").includes("puzzle") &&
-              words.anagrams("silent", "enable", { min: 6 }).includes("listen"),
-          );
-          check("words: a loaded list comes straight back", (await words.load("enable")) === words.list("enable"));
-          const own = await words.load("fruit", "fruit-list.js");
-          check("words: load takes the address of your own list", own.join() === "apple,fig,pear", own);
-          let missing = "";
-          await words.load("nowhere", "no-such-list.js").catch((e) => (missing = e.message));
-          check(
-            "words: a list that can't be fetched rejects, saying which",
-            /couldn't load the "nowhere" list from .*no-such-list\.js/.test(missing),
-            missing,
-          );
-          let wrong = "";
-          await words.load("vegetables", "fruit-list.js").catch((e) => (wrong = e.message));
-          check("words: so does a file that holds a different list", /isn't the "vegetables" list/.test(wrong), wrong);
         } catch (e) {
           check("no errors", false, String(e && e.stack));
         }

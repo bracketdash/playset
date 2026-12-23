@@ -27,16 +27,15 @@ The tools need Node 22 or newer and Chrome (set `CHROME` to its path if it isn't
 
 The repo:
 
-| Path                                       | What it is                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `playset.css`, `playset.js`, `playset.mjs` | The library                                                                                |
-| `playset.d.ts`                             | Its types, written by hand; a test checks them against the manifest                        |
-| `custom-elements.json`, `types/`           | Generated from the JSDoc in `playset.js` by `npm run analyze`; don't edit them             |
-| `plugins/utils/`                           | The utils plugin: part of the `playset` package (`playset/utils`)                          |
-| `plugins/words/`                           | The words plugin: its own package, `playset-words`, with its lists, their sources and tool |
-| `docs/`                                    | The docs site, published to GitHub Pages: components, guide, plugin pages and examples     |
-| `tests/`                                   | The browser tests, the Node checks, the type checks and the runner                         |
-| `tools/`                                   | The dev server, the Pages build, the typings and the version script                        |
+| Path                                       | What it is                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `playset.css`, `playset.js`, `playset.mjs` | The library                                                                            |
+| `playset.d.ts`                             | Its types, written by hand; a test checks them against the manifest                    |
+| `custom-elements.json`, `types/`           | Generated from the JSDoc in `playset.js` by `npm run analyze`; don't edit them         |
+| `plugins/utils/`                           | The utils plugin: part of the `playset` package (`playset/utils`)                      |
+| `docs/`                                    | The docs site, published to GitHub Pages: components, guide, plugin pages and examples |
+| `tests/`                                   | The browser tests, the Node checks, the type checks and the runner                     |
+| `tools/`                                   | The dev server, the Pages build, the typings and the version script                    |
 
 When you add or change something:
 
@@ -45,7 +44,7 @@ When you add or change something:
 3. Document it in the guide (`docs/guide.html`), and in `playset.d.ts` if it's script.
 4. Add checks to `tests/index.html` (and `tests/node.test.mjs` for anything that runs without a DOM). When you fix a bug, add the check that would have caught it.
 
-For a plugin, the same goes with its own files: the code in `plugins/<name>/`, its types beside it, its page in `docs/`, and its checks in `tests/<name>.test.mjs` (Node) and `tests/plugins.html` (in a page). After changing a word list's source in `plugins/words/sources/`, run `npm run words` to pack it again.
+For a plugin, the same goes with its own files: the code in `plugins/<name>/`, its types beside it, its page in `docs/`, and its checks in `tests/<name>.test.mjs` (Node) and `tests/plugins.html` (in a page).
 
 Then:
 
@@ -59,7 +58,7 @@ CI fails if Prettier would change anything, if `custom-elements.json` or `types/
 npm run release            # asks which version; or: npm run release -- minor
 ```
 
-release-it runs every check, bumps the version in `package.json`, writes it into the files that show it, the plugins and `plugins/words/package.json` included (`tools/version.mjs`), moves the "Unreleased" notes in `CHANGELOG.md` under the new version, commits, tags `vX.Y.Z`, pushes and makes the GitHub release. It doesn't publish to npm, since npm asks for a code from an authenticator for each package. After the release, publish both packages with `npm run publish:npm` (`playset`, then `playset-words` from `plugins/words`), signed in with `npm login`. jsDelivr and unpkg pick the new version up from npm by themselves. The release needs a clean `main` and a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token) npm run release`). Add `--dry-run` to see what it would do.
+release-it runs every check, bumps the version in `package.json`, writes it into the files that show it, the utils plugin included (`tools/version.mjs`), moves the "Unreleased" notes in `CHANGELOG.md` under the new version, commits, tags `vX.Y.Z`, pushes and makes the GitHub release. It doesn't publish to npm, since npm asks for a code from an authenticator. After the release, run `npm publish`, signed in with `npm login`. jsDelivr and unpkg pick the new version up from npm by themselves. The release needs a clean `main` and a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token) npm run release`). Add `--dry-run` to see what it would do.
 
 ## Writing style
 

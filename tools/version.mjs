@@ -25,18 +25,6 @@ const edits = {
   "plugins/utils/playset-utils.d.ts": [
     [new RegExp(`Type definitions for Playset utils ${VER}`), `Type definitions for Playset utils ${version}`],
   ],
-  // The words plugin is its own package, released with Playset under the same version.
-  "plugins/words/playset-words.js": [
-    [new RegExp(`Playset words v${VER}`), `Playset words v${version}`],
-    [new RegExp(`const VERSION = "${VER}";`), `const VERSION = "${version}";`],
-  ],
-  "plugins/words/playset-words.d.ts": [
-    [new RegExp(`Type definitions for Playset words ${VER}`), `Type definitions for Playset words ${version}`],
-  ],
-  "plugins/words/package.json": [
-    [new RegExp(`"version": "${VER}"`), `"version": "${version}"`],
-    [/"playset": "\^[\d.]+"/, `"playset": "^${major}.0.0"`],
-  ],
   "docs/index.html": [
     [new RegExp(`>v${VER}<`, "g"), `>v${version}<`],
     [new RegExp(`Playset v${VER}`, "g"), `Playset v${version}`],
@@ -46,15 +34,15 @@ const edits = {
     [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
   ],
 };
-for (const file of ["docs/plugins.html", "docs/utils.html", "docs/words.html"]) {
+for (const file of ["docs/plugins.html", "docs/utils.html"]) {
   edits[file] = [
     [new RegExp(`Playset v${VER}`, "g"), `Playset v${version}`],
     [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
   ];
 }
-// CDN links pin the major version: playset@1, playset-words@1
-for (const file of ["README.md", "docs/index.html", "docs/guide.html", "docs/utils.html", "docs/words.html"]) {
-  (edits[file] ||= []).push([/playset(-words)?@\d+(?![\d.])/g, `playset$1@${major}`]);
+// CDN links pin the major version: playset@1
+for (const file of ["README.md", "docs/index.html", "docs/guide.html", "docs/utils.html"]) {
+  (edits[file] ||= []).push([/playset@\d+(?![\d.])/g, `playset@${major}`]);
 }
 
 for (const [file, list] of Object.entries(edits)) {

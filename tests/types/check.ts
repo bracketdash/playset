@@ -65,16 +65,3 @@ const chance: number = Playset.dice.outcomes(2)[0].p;
 const pairs: string[][] = Playset.combos.combinations(["a", "b", "c"], 2);
 // @ts-expect-error: a seed is a number or text
 random.seeded(true);
-
-// The words plugin: its own package, and Playset.words once "playset-words/playset" is imported.
-import words, { isWord, type FlatTrie } from "playset-words";
-import "playset-words/playset";
-const real: boolean = isWord("zebra");
-const fits: string[] = Playset.words.match("h?ll?", "enable");
-const made: string[] = words.anagrams("tinsel", "enable", { min: 3 });
-const trie: FlatTrie = words.trie();
-words.load("enable").then((list) => list.length);
-words.add("pets", ["cat", "dog"]);
-const costs: Map<string, number> = words.wordCosts({ ranked: words.list("common") });
-// @ts-expect-error: no such format
-words.pack(["a"], "zip");

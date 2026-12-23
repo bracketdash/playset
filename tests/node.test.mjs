@@ -129,10 +129,7 @@ test("the package installs from GitHub without a build", () => {
 
 test("the plugins have the same version as Playset", () => {
   const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
-  for (const [file, name] of [
-    ["plugins/utils/playset-utils.js", "utils"],
-    ["plugins/words/playset-words.js", "words"],
-  ]) {
+  for (const [file, name] of [["plugins/utils/playset-utils.js", "utils"]]) {
     const text = read(file);
     assert.ok(text.includes(`Playset ${name} v${pkg.version}:`), file + " header");
     assert.ok(text.includes(`const VERSION = "${pkg.version}";`), file + " VERSION");
@@ -141,11 +138,6 @@ test("the plugins have the same version as Playset", () => {
       file + " types",
     );
   }
-  const words = JSON.parse(read("plugins/words/package.json"));
-  assert.equal(words.version, pkg.version);
-  assert.equal(words.peerDependencies.playset, `^${pkg.version.split(".")[0]}.0.0`);
-  for (const file of words.files) assert.ok(existsSync(new URL("../plugins/words/" + file, import.meta.url)), file);
-  assert.ok(existsSync(new URL("../plugins/words/" + words.bin["playset-words"], import.meta.url)));
 });
 
 test("the package lists files that exist", () => {

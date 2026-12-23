@@ -16,11 +16,8 @@ const LIBRARY = ["playset.css", "playset.js", "playset.mjs", "playset.d.ts", "cu
 rmSync(OUT, { recursive: true, force: true });
 cpSync(join(ROOT, "docs"), OUT, { recursive: true });
 for (const file of LIBRARY) cpSync(join(ROOT, file), join(OUT, file));
-// The plugins, for the pages and examples that use them (not the lists' sources or the tools).
-cpSync(join(ROOT, "plugins"), join(OUT, "plugins"), {
-  recursive: true,
-  filter: (path) => !/[\\/](sources|tools|node_modules)([\\/]|$)/.test(path),
-});
+// The plugins, for the pages and examples that use them.
+cpSync(join(ROOT, "plugins"), join(OUT, "plugins"), { recursive: true });
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

@@ -135,23 +135,18 @@ A plugin is one more script. Load it in any order; it adds itself to Playset.
 ```html
 <script src="playset.js" defer></script>
 <script src="plugins/utils/playset-utils.js" defer></script>
-<script src="plugins/words/playset-words.js" defer></script>
 ```
 
 ```js
 const deck = Playset.random.shuffle(cards, Playset.random.seeded("monday"));
 const history = Playset.store.history(100); // undo, ready to save
 Playset.grid.arrow(square, event.key, 9, 9); // where an arrow key goes on a 9 by 9 board
-
-await Playset.words.load("enable"); // 173,000 words, fetched when needed
-Playset.words.isWord("zebra"); // true
-Playset.words.anagrams("tinsel"); // ["elints", "enlist", "inlets", "listen", "silent", "tinsel", …]
 ```
 
 | Plugin                                                    | Adds                                                                                                                                              | Where                                                               |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [Utils](https://bracketdash.github.io/playset/utils.html) | `Playset.random`, `store`, `grid`, `dice`, `combos`, `codes`: seeded shuffles, safe saving, undo, board math, dice odds, code-breaking arithmetic | [`plugins/utils`](plugins/utils), and `playset/utils` with npm      |
-| [Words](https://bracketdash.github.io/playset/words.html) | `Playset.words`: two word lists packed small, your own lists, and lookups for words, patterns, anagrams and prefixes                              | [`plugins/words`](plugins/words), the `playset-words` package       |
+| [AnnaGram](https://bracketdash.github.io/anna-gram/)      | `Playset.words`: word lists packed small, and searches for word games: patterns, anagrams, ladders, letter grids and more                         | [bracketdash/anna-gram](https://github.com/bracketdash/anna-gram)   |
 | [MinnieMax](https://bracketdash.github.io/minnie-max/)    | A look-ahead engine for two-player games and a control bar for it                                                                                 | [bracketdash/minnie-max](https://github.com/bracketdash/minnie-max) |
 
 Each plugin also works without Playset, in a page, a worker or Node. To write one:
@@ -209,7 +204,6 @@ npm test               # browser tests and axe checks in headless Chrome, then t
 npm run check:types    # type-check the typings
 npm run format         # Prettier
 npm run analyze        # rebuild custom-elements.json and types/ from playset.js
-npm run words          # rebuild the packed word lists from their sources
 npm run release        # cut a release (release-it)
 ```
 
@@ -217,4 +211,4 @@ The docs site is the `docs/` folder, published to GitHub Pages. See [CONTRIBUTIN
 
 ## License
 
-[MIT](LICENSE) © Michael Hatch. The word lists in `plugins/words` keep their own terms: see [its LICENSE](plugins/words/LICENSE).
+[MIT](LICENSE) © Michael Hatch.

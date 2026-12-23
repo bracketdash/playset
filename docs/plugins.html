@@ -6,7 +6,7 @@
     <title>Playset plugins</title>
     <meta
       name="description"
-      content="Plugins add to Playset: the utils and words plugins, MinnieMax, and how to write your own."
+      content="Plugins add to Playset: the utils plugin, AnnaGram for word lists, MinnieMax, and how to write your own."
     />
     <meta name="theme-color" content="#28343f" />
     <script>
@@ -39,7 +39,6 @@
             <a href="guide.html">Guide</a>
             <a href="plugins.html" class="is-page" aria-current="page">Plugins</a>
             <a href="utils.html" class="sp-sub">Utils</a>
-            <a href="words.html" class="sp-sub">Words</a>
             <a href="examples/index.html">Examples</a>
           </div>
           <h2 class="sp-nav-heading">Plugins</h2>
@@ -81,15 +80,12 @@
                   </td>
                 </tr>
                 <tr>
-                  <td><a href="words.html">Words</a></td>
+                  <td><a href="https://bracketdash.github.io/anna-gram/">AnnaGram</a></td>
                   <td>
-                    <code>Playset.words</code>: word lists packed small, loaded when needed, with lookups for whole
-                    words, patterns, anagrams and prefixes.
+                    <code>Playset.words</code>: word lists packed small, and searches for word games: patterns,
+                    anagrams, ladders, letter grids and more.
                   </td>
-                  <td>
-                    <a href="https://github.com/bracketdash/playset/tree/main/plugins/words">plugins/words</a>, in the
-                    Playset repo
-                  </td>
+                  <td><a href="https://github.com/bracketdash/anna-gram">bracketdash/anna-gram</a>, its own repo</td>
                 </tr>
                 <tr>
                   <td><a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a></td>
@@ -124,7 +120,7 @@ Playset.plugins.utils.version; // &quot;1.1.2&quot;
           <p>With a bundler, import the plugin and it installs itself:</p>
           <pre><code>import Playset from &quot;playset&quot;;
 import &quot;playset/utils&quot;;
-import words from &quot;playset-words&quot;;
+import words from &quot;anna-gram&quot;; // Playset.words
 
 Playset.random.pick([&quot;heads&quot;, &quot;tails&quot;]);
 </code></pre>

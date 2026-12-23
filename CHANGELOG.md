@@ -1,8 +1,12 @@
 # Changelog
 
-All notable changes to Playset. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The words plugin (`playset-words`) is released with Playset under the same version.
+All notable changes to Playset. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+
+- **The words plugin is now [AnnaGram](https://bracketdash.github.io/anna-gram/)**, a library with its own repo and package (`anna-gram`). With Playset on the page it's still `Playset.words`, with everything it had and a lot more. `playset-words` stays on npm as it is, at 1.1.2; to move over, load `anna-gram.js` in place of `playset-words.js`. Without Playset, the global `PlaysetWords` is now `AnnaGram`.
 
 ### Fixed
 
@@ -12,8 +16,7 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 - `<ps-theme-toggle storage-key="…">` picks up the saved choice on a page without the theme line in `<head>`. Before, it was saved but never used.
 - `<ps-choice>` and `<ps-seats>` can always be reached with Tab: with nothing picked, or a disabled option picked, the first option that works is the Tab stop.
 - The small number on a suggested key (`.ps-key.is-suggested > small`) was too faint to read on the accent color. It now matches the letter.
-- **Words: a spaced list keeps words with digits or symbols.** `add("bots", ["r2d2", "c3po"])` came back as single letters, and words with `;` or a leading `{` could throw.
-- Docs: the CDN address for the words plugin was wrong; it's `https://cdn.jsdelivr.net/npm/playset-words@1/playset-words.js`. For a daily puzzle, the docs and examples now seed with `random.seeded(String(random.today()))`: with the number itself, `random.pick` could give the same item for weeks.
+- Docs: for a daily puzzle, the docs and examples now seed with `random.seeded(String(random.today()))`: with the number itself, `random.pick` could give the same item for weeks.
 
 ## [1.1.2] - 2026-12-20
 

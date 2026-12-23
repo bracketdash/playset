@@ -4,7 +4,7 @@
 //   2. Accessibility: axe-core's WCAG 2.2 AA and best-practice rules on each docs page,
 //      light and dark, phone and desktop, with the help window open too. Any script
 //      error or missing file on those pages fails as well.
-//   3. The Node checks (tests/*.test.mjs): the core, and the utils and words plugins.
+//   3. The Node checks (tests/*.test.mjs): the core, and the utils plugin.
 //
 // Node 22+ serves the repo itself and drives Chrome over the DevTools protocol, so the
 // only package it uses is axe-core. Chrome is found at the usual places, or set CHROME
@@ -158,11 +158,9 @@ async function browser() {
       "docs/guide.html",
       "docs/plugins.html",
       "docs/utils.html",
-      "docs/words.html",
       "docs/examples/index.html",
       "docs/examples/tic-tac-toe.html",
       "docs/examples/lights-out.html",
-      "docs/examples/word-hunt.html",
     ];
     const views = [
       ["light", 1440, 820],

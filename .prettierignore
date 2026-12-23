@@ -1,5 +1,3 @@
 node_modules/
 _site/
 package-lock.json
-plugins/words/lists/
-plugins/words/sources/
