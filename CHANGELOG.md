@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Changed
 
 - **The words plugin is now [AnnaGram](https://bracketdash.github.io/anna-gram/)**, a library with its own repo and package (`anna-gram`). With Playset on the page it's still `Playset.words`, with everything it had and a lot more. `playset-words` still works, but gets no more updates; [the guide](https://bracketdash.github.io/anna-gram/guide.html#from-playset-words) says how to move over. In short, load `anna-gram.js` in place of `playset-words.js`. Without Playset, the global `PlaysetWords` is now `AnnaGram`.
@@ -83,7 +85,8 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bracketdash/playset/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/bracketdash/playset/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/bracketdash/playset/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/bracketdash/playset/compare/v1.0.3...v1.1.0
