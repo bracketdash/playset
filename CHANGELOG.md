@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
 ### Added
 
 - **`Playset.autoplay(button, options)`**: a button that plays by itself until it's tapped again. Give it a `step` that makes the next move and says how long to wait. It can go on to a new game when one ends, goes at whatever speed `rate` says, and holds off while a window is open. [The guide](https://bracketdash.github.io/playset/guide.html#autoplay) shows how.
@@ -104,7 +106,8 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/bracketdash/playset/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bracketdash/playset/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/bracketdash/playset/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/bracketdash/playset/compare/v1.1.2...v1.2.0

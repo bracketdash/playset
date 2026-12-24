@@ -1,4 +1,4 @@
-// Type definitions for Playset 1.3.0
+// Type definitions for Playset 1.4.0
 // Framework typings for the elements (React and other JSX, Vue, Svelte) are in types/,
 // generated from custom-elements.json.
 
