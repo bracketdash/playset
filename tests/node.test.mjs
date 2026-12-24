@@ -10,7 +10,8 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 
 test("require gives the API", () => {
   const Playset = require("../playset.js");
-  for (const k of ["choice", "seats", "confirm", "help", "fly", "calm"]) assert.equal(typeof Playset[k], "function", k);
+  for (const k of ["choice", "seats", "confirm", "autoplay", "help", "fly", "calm"])
+    assert.equal(typeof Playset[k], "function", k);
   assert.deepEqual(Playset.SPEEDS, ["Normal", "Fast", "Instant"]);
   assert.equal(Playset.theme.get(), "auto", "no DOM: auto");
   assert.equal(Playset.calm(), false);

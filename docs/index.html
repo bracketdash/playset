@@ -1263,6 +1263,30 @@
 &lt;/script&gt;</pre>
                 </details>
               </div>
+              <h3>Autoplay</h3>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="ps-row" style="margin-bottom: 0; margin-top: 0">
+                    <button type="button" id="sp-auto"></button>
+                  </div>
+                  <p class="ps-hint ps-center" id="sp-auto-out">Counts to ten.</p>
+                </div>
+                <details class="sp-code sp-code--static">
+                  <summary>Markup</summary>
+                  <pre>
+&lt;button type="button" id="auto"&gt;&lt;/button&gt;
+
+&lt;script&gt;
+  Playset.autoplay(document.getElementById("auto"), {
+    step() {
+      if (over()) return;   // nothing left: it stops
+      play(bestMove());
+      return 400;           // milliseconds until the next one
+    },
+  });
+&lt;/script&gt;</pre>
+                </details>
+              </div>
               <h3>&lt;ps-confirm&gt;</h3>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
@@ -1358,6 +1382,14 @@
       customElements.whenDefined("ps-seats").then(() => requestAnimationFrame(thinkFirstAi));
       document.getElementById("sp-choice").addEventListener("change", (e) => {
         document.getElementById("sp-choice-out").textContent = "Picked: " + e.detail.value;
+      });
+      let spCount = 0;
+      Playset.autoplay(document.getElementById("sp-auto"), {
+        step() {
+          if (spCount === 10) spCount = 0;
+          document.getElementById("sp-auto-out").textContent = String(++spCount);
+          return spCount < 10 ? 400 : undefined;
+        },
       });
       document.getElementById("sp-confirm").addEventListener("confirm", () => {
         document.getElementById("sp-confirm-out").textContent = "Cleared.";

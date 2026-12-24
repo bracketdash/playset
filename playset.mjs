@@ -4,5 +4,20 @@ import "./playset.js";
 
 const Playset = globalThis.Playset;
 export default Playset;
-export const { version, SPEEDS, calm, theme, choice, seats, confirm, help, fly, icons, use, has, plugins, define } =
-  Playset;
+export const {
+  version,
+  SPEEDS,
+  calm,
+  theme,
+  choice,
+  seats,
+  confirm,
+  autoplay,
+  help,
+  fly,
+  icons,
+  use,
+  has,
+  plugins,
+  define,
+} = Playset;

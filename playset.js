@@ -17,6 +17,7 @@
  * Functions, for pages that build their own markup:
  *   Playset.theme          get, set and follow light / dark / system
  *   Playset.choice(el, o)  Playset.seats(el, o)  Playset.confirm(btn, o)  Playset.help(dialog)
+ *   Playset.autoplay(btn, o)          a button that plays by itself until it's tapped again
  *   Playset.fly(layer, from, to, o)   a piece moving from one square to another
  *   Playset.calm()                    true when the device asks for reduced motion
  *   Playset.SPEEDS                    ["Normal", "Fast", "Instant"]
@@ -78,6 +79,9 @@
       '<circle cx="12" cy="17.1" r="1.15" fill="currentColor"/></svg>',
     cross:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12-7.5z"/></svg>',
+    pause:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
   };
 
   /* ---------- theme ---------- */
@@ -318,6 +322,84 @@
     return { reset };
   }
 
+  /* ---------- autoplay ---------- */
+
+  /**
+   * A button that plays by itself until it's tapped again, or there's nothing left to do.
+   *   const auto = Playset.autoplay(button, { step() { move(best()); return 400; } });
+   * `step` makes the next move and returns how many milliseconds to wait before the one
+   * after, or nothing when there isn't one. `rate` (a number or a function, asked before
+   * each wait) is how many times normal speed to go. `onChange(on)` is called when it
+   * starts or stops.
+   *
+   * To carry on with a new game: when `step` has nothing left and `again()` says true, it
+   * waits `pause` ms (time to see how it ended), calls `restart()` and goes on. It counts
+   * as on while it waits, so a tap still stops it.
+   *
+   * It holds off while a dialog is open. The button gets a play or pause icon beside
+   * `label`, and aria-pressed. Returns { on, waiting, start(), stop(), toggle() }.
+   */
+  function autoplay(
+    button,
+    { step, rate = 1, label = "Auto", again = () => false, restart = () => {}, pause = 2500, onChange = () => {} },
+  ) {
+    let on = false;
+    let waiting = false;
+    let timer = 0;
+    const after = (ms, job) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (button.ownerDocument.querySelector("dialog[open]")) after(300, job);
+        else job();
+      }, ms);
+    };
+    const speed = () => (typeof rate === "function" ? rate() : rate) || 1;
+    const move = () => {
+      const ms = step();
+      if (!on) return; // the move itself stopped it
+      if (typeof ms === "number") after(ms / speed(), move);
+      else if (again()) {
+        waiting = true;
+        after(pause, () => {
+          waiting = false;
+          if (!again()) return set(false); // turned off in the meantime
+          restart();
+          if (on) after(0, move);
+        });
+      } else set(false);
+    };
+    function set(value) {
+      if (on === value) return;
+      on = value;
+      waiting = false;
+      clearTimeout(timer);
+      show();
+      if (on) after(0, move);
+      onChange(on);
+    }
+    const icon = document.createElement("span");
+    icon.className = "ps-autoplay__icon";
+    const show = () => {
+      icon.innerHTML = on ? ICONS.pause : ICONS.play;
+      button.setAttribute("aria-pressed", String(on));
+    };
+    button.classList.add("ps-autoplay");
+    button.replaceChildren(icon, label);
+    show();
+    button.addEventListener("click", () => set(!on));
+    return {
+      get on() {
+        return on;
+      },
+      get waiting() {
+        return waiting;
+      },
+      start: () => set(true),
+      stop: () => set(false),
+      toggle: () => set(!on),
+    };
+  }
+
   /* ---------- help window ---------- */
 
   let helpCount = 0;
@@ -452,7 +534,7 @@
 
   /* ---------- elements ---------- */
 
-  const Playset = { version: VERSION, SPEEDS, calm, theme, choice, seats, confirm, help, fly, icons: ICONS };
+  const Playset = { version: VERSION, SPEEDS, calm, theme, choice, seats, confirm, autoplay, help, fly, icons: ICONS };
 
   /* ---------- plugins ---------- */
 

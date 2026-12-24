@@ -456,6 +456,14 @@
               on phones; exclude it with <code>:not(.ps-pane + .ps-pane &gt; *)</code>.
             </li>
           </ul>
+          <p>
+            To keep a tall board in sight, size it to the window&#39;s height, and divide that by the scale, or its foot
+            falls below the window on just the screens with the most room. The 180px leaves space for the header and the
+            lines above and below:
+          </p>
+          <pre><code class="language-css">.board {
+  max-width: calc(100dvh / var(--ps-zoom) - 180px);
+}</code></pre>
           <h3 id="layout-and-text">Layout and text</h3>
           <div class="sp-table">
             <table>
@@ -1065,6 +1073,13 @@
                   </td>
                 </tr>
                 <tr>
+                  <td>
+                    <code>Playset.autoplay(button, { step, rate?, label?, again?, restart?, pause?, onChange? })</code>
+                  </td>
+                  <td><code>{ on, waiting, start(), stop(), toggle() }</code></td>
+                  <td>Plays by itself until it&#39;s tapped again. See <a href="#autoplay">below</a>.</td>
+                </tr>
+                <tr>
                   <td><code>Playset.help(dialog, { opener? })</code></td>
                   <td><code>{ open(), close(), dialog }</code></td>
                   <td>Turns a <code>&lt;dialog&gt;</code> into a help window</td>
@@ -1107,7 +1122,7 @@
                   <td><code>object</code></td>
                   <td>
                     The SVG strings Playset draws: <code>moon</code>, <code>sun</code>, <code>monitor</code>,
-                    <code>question</code>, <code>cross</code>
+                    <code>question</code>, <code>cross</code>, <code>play</code>, <code>pause</code>
                   </td>
                 </tr>
                 <tr>
@@ -1118,6 +1133,30 @@
               </tbody>
             </table>
           </div>
+          <h3 id="autoplay">Playing by itself</h3>
+          <p>
+            <code>Playset.autoplay</code> turns a button into one that plays by itself until it&#39;s tapped again. Your
+            <code>step</code> makes the next move and returns how many milliseconds to wait before the one after, or
+            nothing when there isn&#39;t one.
+          </p>
+          <pre><code>const auto = Playset.autoplay(document.getElementById(&quot;auto&quot;), {
+  step() {
+    if (solved()) return;
+    play(bestMove());
+    return 400;
+  },
+  rate: () =&gt; (fast ? 2 : 1),         // asked before each wait
+  again: () =&gt; box.checked &amp;&amp; solved(),  // at the end: go on to another?
+  restart: () =&gt; deal(),
+  onChange: () =&gt; draw(),              // it started or stopped
+});
+undo.addEventListener(&quot;click&quot;, () =&gt; auto.stop());</code></pre>
+          <p>
+            Between one game and the next (<code>pause</code>, 2.5 seconds unless you say) it still counts as on, so a
+            tap, or <code>stop()</code>, calls the next one off. It holds off while a window is open. While
+            <code>auto.on</code>, set <code>aria-live=&quot;off&quot;</code> on the line that describes each move, or a
+            screen reader falls behind trying to read them all.
+          </p>
           <h3 id="plugins">Plugins</h3>
           <p>
             <code>Playset.use(plugin)</code> adds a plugin, <code>Playset.has(name)</code> says whether one is

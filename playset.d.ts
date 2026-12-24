@@ -36,6 +36,34 @@ export interface ConfirmControl {
   reset(): void;
 }
 
+/** What Playset.autoplay needs to know. */
+export interface AutoplayOptions {
+  /** Make the next move. Return how many milliseconds to wait before the one after, or nothing when there isn't one. */
+  step(): number | void;
+  /** How many times normal speed to go: a number, or a function asked before each wait. 1 unless you say. */
+  rate?: number | (() => number);
+  /** The button's word. "Auto" unless you say. */
+  label?: string;
+  /** Asked when there's no move left: true to go on with a new game after `pause`. */
+  again?(): boolean;
+  /** Set up the new game. */
+  restart?(): void;
+  /** How long to wait before the new game, in milliseconds. 2500 unless you say. */
+  pause?: number;
+  /** Called when it starts or stops. */
+  onChange?(on: boolean): void;
+}
+
+/** What Playset.autoplay returns. */
+export interface AutoplayControl {
+  readonly on: boolean;
+  /** True between games: still on, and about to start another. */
+  readonly waiting: boolean;
+  start(): void;
+  stop(): void;
+  toggle(): void;
+}
+
 export interface HelpControl {
   dialog: HTMLDialogElement;
   open(): void;
@@ -118,6 +146,8 @@ export interface PlaysetAPI {
       onConfirm(): void;
     },
   ): ConfirmControl;
+  /** A button that plays by itself until it's tapped again, or there's nothing left to do. */
+  autoplay(button: HTMLButtonElement, options: AutoplayOptions): AutoplayControl;
   help(dialog: HTMLDialogElement, options?: { opener?: HTMLElement | null }): HelpControl;
   fly(
     layer: HTMLElement,
@@ -125,7 +155,7 @@ export interface PlaysetAPI {
     to: Element,
     options?: { text?: string; dot?: string; ms?: number },
   ): Promise<void>;
-  icons: { moon: string; sun: string; monitor: string; question: string; cross: string };
+  icons: { moon: string; sun: string; monitor: string; question: string; cross: string; play: string; pause: string };
 }
 
 declare const Playset: PlaysetAPI;
@@ -137,6 +167,7 @@ export const theme: PlaysetAPI["theme"];
 export const choice: PlaysetAPI["choice"];
 export const seats: PlaysetAPI["seats"];
 export const confirm: PlaysetAPI["confirm"];
+export const autoplay: PlaysetAPI["autoplay"];
 export const help: PlaysetAPI["help"];
 export const fly: PlaysetAPI["fly"];
 export const icons: PlaysetAPI["icons"];

@@ -7,6 +7,9 @@ const v: string = Playset.version;
 const ctl = choice(document.createElement("div"), { options: [{ id: "a", name: "A" }], onPick: (id) => id });
 ctl.set("a");
 Playset.theme.set("dark");
+const auto = Playset.autoplay(document.createElement("button"), { step: () => (v ? 400 : undefined), rate: () => 2 });
+auto.stop();
+Playset.autoplay(document.createElement("button"), { step() {}, again: () => auto.on, restart() {} });
 // @ts-expect-error: not a theme
 Playset.theme.set("blue");
 

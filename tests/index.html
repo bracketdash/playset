@@ -180,6 +180,78 @@
         check("confirm: nothing to lose, one tap does it", confirmed.length === 2 && button.textContent === "Clear");
         confirm.shouldAsk = null;
 
+        // ---------- autoplay ----------
+        {
+          const go = document.createElement("button");
+          document.body.append(go);
+          const log = [];
+          let left = 3;
+          let more = false;
+          const auto = Playset.autoplay(go, {
+            step() {
+              log.push(left);
+              return --left > 0 ? 20 : undefined;
+            },
+            rate: () => 2,
+            again: () => more,
+            restart() {
+              left = 2;
+              log.push("new");
+            },
+            pause: 60,
+            onChange: (on) => log.push(on),
+          });
+          const pressed = () => go.getAttribute("aria-pressed");
+          check(
+            "autoplay: off to begin with, with its word",
+            !auto.on && pressed() === "false" && go.textContent === "Auto",
+          );
+          go.click();
+          check("autoplay: a tap starts it", auto.on && pressed() === "true");
+          await sleep(200);
+          check("autoplay: it plays to the end and stops", log.join() === "true,3,2,1,false" && !auto.on, log.join());
+          log.length = 0;
+          left = 1;
+          more = true;
+          auto.start();
+          await sleep(40);
+          check(
+            "autoplay: between games it's still on",
+            auto.on && auto.waiting && log.join() === "true,1",
+            log.join(),
+          );
+          await sleep(60);
+          check("autoplay: then it goes on to a new game", log.slice(0, 5).join() === "true,1,new,2,1", log.join());
+          auto.stop();
+          const heard = log.length;
+          await sleep(120);
+          check(
+            "autoplay: stopping between games calls off the next",
+            !auto.on && !auto.waiting && log.length === heard,
+          );
+          log.length = 0;
+          left = 1;
+          auto.start();
+          await sleep(30);
+          more = false;
+          await sleep(100);
+          check("autoplay: so does again() changing its mind", !auto.on && log.join() === "true,1,false", log.join());
+          log.length = 0;
+          left = 5;
+          const box = document.createElement("dialog");
+          document.body.append(box);
+          box.showModal();
+          auto.start();
+          await sleep(80);
+          check("autoplay: it holds off while a dialog is open", auto.on && log.join() === "true", log.join());
+          box.close();
+          await sleep(360);
+          check("autoplay: and goes on once it closes", log.includes(5), log.join());
+          auto.stop();
+          box.remove();
+          go.remove();
+        }
+
         // ---------- ps-seats ----------
         const seats = $("#seats");
         const rows = $$(".ps-seat", seats);

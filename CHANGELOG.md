@@ -4,6 +4,12 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **`Playset.autoplay(button, options)`**: a button that plays by itself until it's tapped again. Give it a `step` that makes the next move and says how long to wait. It can go on to a new game when one ends, goes at whatever speed `rate` says, and holds off while a window is open. [The guide](https://bracketdash.github.io/playset/guide.html#autoplay) shows how.
+- `Playset.icons.play` and `Playset.icons.pause`.
+- The guide says how to fit a board to the window's height on big screens, where the page is scaled up.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

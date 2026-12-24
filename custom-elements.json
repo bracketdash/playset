@@ -69,6 +69,19 @@
         },
         {
           "kind": "function",
+          "name": "autoplay",
+          "parameters": [
+            {
+              "name": "button"
+            },
+            {
+              "name": "{ step, rate = 1, label = \"Auto\", again = () => false, restart = () => {}, pause = 2500, onChange = () => {} }"
+            }
+          ],
+          "description": "A button that plays by itself until it's tapped again, or there's nothing left to do.\n  const auto = Playset.autoplay(button, { step() { move(best()); return 400; } });\n`step` makes the next move and returns how many milliseconds to wait before the one\nafter, or nothing when there isn't one. `rate` (a number or a function, asked before\neach wait) is how many times normal speed to go. `onChange(on)` is called when it\nstarts or stops.\n\nTo carry on with a new game: when `step` has nothing left and `again()` says true, it\nwaits `pause` ms (time to see how it ended), calls `restart()` and goes on. It counts\nas on while it waits, so a tap still stops it.\n\nIt holds off while a dialog is open. The button gets a play or pause icon beside\n`label`, and aria-pressed. Returns { on, waiting, start(), stop(), toggle() }."
+        },
+        {
+          "kind": "function",
           "name": "help",
           "parameters": [
             {

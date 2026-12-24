@@ -2759,6 +2759,21 @@
     color: var(--ps-danger);
   }
 
+  /* Playset.autoplay(button, ...) plays by itself until it's tapped again: a play
+   or pause icon beside the button's word. */
+  .ps-autoplay {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .ps-autoplay__icon,
+  .ps-autoplay__icon > svg {
+    display: block;
+    height: 16px;
+    width: 16px;
+  }
+
   /* ======================================================================
    14.5 Movement on the board
    ====================================================================== */
