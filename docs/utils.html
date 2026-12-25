@@ -81,7 +81,8 @@ const { store } = require(&quot;playset/utils&quot;);
 </code></pre>
           <h2 id="random">random</h2>
           <p>
-            Shuffling, picking, and random numbers that can be repeated. Every function takes an optional
+            Shuffling, picking, and random numbers that can be repeated. Every function that picks at random takes an
+            optional
             <code>rng</code> as its last argument: a function that gives numbers from 0 up to 1. It&#39;s
             <code>Math.random</code> unless you pass another, such as <code>seeded(7)</code>.
           </p>

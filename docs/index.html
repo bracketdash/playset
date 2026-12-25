@@ -259,13 +259,13 @@
                         <div class="ps-cell is-given">4</div>
                         <div class="ps-cell is-solved">1</div>
                         <div class="ps-cell is-solved">2</div>
-                        <div class="ps-cell is-clue">3</div>
+                        <div class="ps-cell is-clue">2</div>
                         <div class="ps-cell is-clue">1</div>
                         <div class="ps-cell is-given">4</div>
                         <div class="ps-cell is-solved">2</div>
                         <div class="ps-cell is-solved">3</div>
                         <div class="ps-cell is-solved">1</div>
-                        <div class="ps-cell is-clue">2</div>
+                        <div class="ps-cell is-clue">3</div>
                         <div class="ps-cell is-clue">3</div>
                         <div class="ps-cell is-solved">1</div>
                         <div class="ps-cell is-solved">3</div>
@@ -279,8 +279,8 @@
                         <div class="ps-cell is-given">3</div>
                         <div class="ps-cell is-clue">2</div>
                         <div class="ps-cell is-clue"></div>
-                        <div class="ps-cell is-clue">3</div>
                         <div class="ps-cell is-clue">2</div>
+                        <div class="ps-cell is-clue">3</div>
                         <div class="ps-cell is-clue">1</div>
                         <div class="ps-cell is-clue">2</div>
                         <div class="ps-cell is-clue"></div>
@@ -312,7 +312,7 @@
               <h3>Neutrals</h3>
               <div
                 class="sp-swatches"
-                data-swatches="ink:Headings, tile letters|text:Body text|muted:Labels, hints|faint:Placeholders, used-up|line:Hairlines|line-strong:Control borders|surface:Page, buttons|surface-2:Sunken, hover|surface-3:Pressed, tracks|surface-4:Switch track"
+                data-swatches="ink:Headings, tile letters|text:Body text|muted:Labels, hints|faint:Placeholders, used-up|line:Hairlines|line-strong:Control borders|page:The page, behind everything|surface:Panels, boards, buttons|surface-2:Sunken, hover|surface-3:Pressed, tracks|surface-4:Switch track"
               ></div>
               <h3>Accent and frame</h3>
               <div
@@ -1101,7 +1101,7 @@
                   <pre>
 &lt;ps-seats sides="P1,P2" value="manual,medium"&gt;&lt;/ps-seats&gt;
 
-&lt;script&gt;
+&lt;script type="module"&gt;
   const seats = document.querySelector("ps-seats");
   seats.addEventListener("change", (e) =&gt; {
     e.detail.side;   // 0 or 1
@@ -1231,9 +1231,9 @@
                 </tbody>
               </table>
               <p class="sp-desc" style="margin-top: 14px">
-                Three of them are already on this page: <code>&lt;ps-theme-toggle&gt;</code> and
-                <code>&lt;ps-help&gt;</code> are the two buttons in the header, and <code>&lt;ps-seats&gt;</code> is
-                under <a href="#games">Games</a>. The other two are below. The
+                Four of them are already on this page: <code>&lt;ps-theme-toggle&gt;</code> and
+                <code>&lt;ps-help&gt;</code> are the two buttons in the header, and <code>&lt;ps-seats&gt;</code> and
+                <code>&lt;ps-confirm&gt;</code> are under <a href="#games">Games</a>. The fifth is below. The
                 <a href="guide.html#5-custom-elements">guide</a> lists every attribute, event and method.
               </p>
               <h3>&lt;ps-choice&gt;</h3>
@@ -1276,7 +1276,7 @@
                   <pre>
 &lt;button type="button" id="auto"&gt;&lt;/button&gt;
 
-&lt;script&gt;
+&lt;script type="module"&gt;
   Playset.autoplay(document.getElementById("auto"), {
     step() {
       if (over()) return;   // nothing left: it stops

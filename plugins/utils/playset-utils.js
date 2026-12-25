@@ -26,7 +26,7 @@
   const VERSION = "1.5.0";
 
   /* ---------- random ----------
-     Shuffling, picking, and repeatable random numbers. Every function takes an optional
+     Shuffling, picking, and repeatable random numbers. Those that pick at random take an optional
      `rng`, a function that gives numbers in [0, 1): Math.random unless you pass another,
      such as seeded(7), so a puzzle or a test comes out the same every time. */
 

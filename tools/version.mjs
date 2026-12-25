@@ -34,10 +34,11 @@ const edits = {
     [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
   ],
 };
+// Not every version on these pages: the sample plugin on plugins.html has one of its own.
 for (const file of ["docs/plugins.html", "docs/utils.html"]) {
   edits[file] = [
     [new RegExp(`Playset v${VER}`, "g"), `Playset v${version}`],
-    [new RegExp(`&quot;${VER}&quot;`, "g"), `&quot;${version}&quot;`],
+    [new RegExp(`(utils\\.version; // )&quot;${VER}&quot;`, "g"), `$1&quot;${version}&quot;`],
   ];
 }
 // CDN links pin the major version: playset@1

@@ -12,7 +12,7 @@ One stylesheet styles plain HTML and adds the parts games need: letter tiles, ke
 - **Light and dark.** Follows the device, or a saved choice, with no flash.
 - **Accessible.** One focus ring, radio groups with arrow keys, a proper modal help window, reduced motion respected, and WCAG AA contrast in both themes, checked with axe.
 - **Typed.** TypeScript types, a custom elements manifest, and typings for React, Vue and Svelte templates.
-- **Small.** About 75 KB of CSS and 33 KB of JS before compression, about 16 KB and 10 KB gzipped, and no dependencies.
+- **Small.** About 79 KB of CSS and 38 KB of JS before compression, about 17 KB and 12 KB gzipped, and no dependencies.
 - **Grows with plugins.** Shuffling, saving, undo, board math, dice odds, word lists and a look-ahead game AI are a script tag away, and [writing your own plugin](https://bracketdash.github.io/playset/plugins.html#writing-a-plugin) takes a few lines.
 
 ## Install
@@ -104,7 +104,7 @@ The line in `<head>` applies a saved light or dark choice before the page paints
 | **Game pieces** | `.ps-tile` (right, close and missed states for guessing games), `.ps-blank`, `.ps-keys`, `.ps-grid` and `.ps-cell`, `.ps-dot` (pieces, ghosts, winning rings), `.ps-turn`, `.ps-board`, `.ps-orb` |
 | **Games**       | `.ps-seats`, `.ps-scores`, `.ps-facts`, `.ps-gallery`, a flying piece                                                                                                                             |
 | **Elements**    | `<ps-theme-toggle>`, `<ps-help>`, `<ps-choice>`, `<ps-confirm>`, `<ps-seats>`                                                                                                                     |
-| **Tokens**      | Over 100 `--ps-*` custom properties: colors (with eleven piece colors), type, space, corners, shadows, sizes                                                                                      |
+| **Tokens**      | About 90 `--ps-*` custom properties: colors (with eleven piece colors), type, space, corners, shadows, sizes                                                                                      |
 
 The elements render into the light DOM, so `playset.css` and your own CSS style what they draw like any other markup. Each one is also a plain function (`Playset.choice`, `Playset.seats`, `Playset.confirm`, `Playset.help`) for markup you build yourself. See below for TypeScript and frameworks.
 
@@ -118,7 +118,7 @@ The elements render into the light DOM, so `playset.css` and your own CSS style 
 
 <ps-seats sides="P1,P2" value="manual,medium"></ps-seats>
 
-<script>
+<script type="module">
   document.querySelector("ps-choice").addEventListener("change", (e) => setSpeed(e.detail.value));
   const seats = document.querySelector("ps-seats");
   seats.addEventListener("change", (e) => setPlayer(e.detail.side, e.detail.value));
