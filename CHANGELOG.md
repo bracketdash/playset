@@ -4,6 +4,19 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **`--ps-page`**, the color behind everything. It was `--ps-surface` before; now the page is a shade off white (or a shade darker in the dark theme), so panels, boards and buttons stand on it.
+
+### Changed
+
+- **A gentle polish of the whole look.** Nothing changes size or place. Grays are a touch cooler and clearer, shadows softer, and the dark theme has more depth between the page and what's on it. Panels, options and details have their own fill and a faint shadow, the header has a hairline under it, and the borders of buttons and chips darken when you point at them.
+- The main button's words stay readable while it's disabled, since they can still say something, such as "Solved".
+
+### Upgrading
+
+- If something of yours is meant to blend into the page, such as a sticky bar, give it `var(--ps-page)` in place of `var(--ps-surface)`.
+
 ## [1.4.0] - 2026-12-24
 
 ### Added
