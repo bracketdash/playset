@@ -4,6 +4,8 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25
+
 ### Added
 
 - **`--ps-page`**, the color behind everything. It was `--ps-surface` before; now the page is a shade off white (or a shade darker in the dark theme), so panels, boards and buttons stand on it.
@@ -119,7 +121,8 @@ The first release.
 - The docs site: the components page, the guide, pages for plugins, utils and words, and three example games.
 - Tests in headless Chrome and Node, axe accessibility checks on every docs page in light and dark, and type checks.
 
-[Unreleased]: https://github.com/bracketdash/playset/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/bracketdash/playset/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/bracketdash/playset/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/bracketdash/playset/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/bracketdash/playset/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/bracketdash/playset/compare/v1.2.0...v1.2.1
