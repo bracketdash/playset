@@ -1,5 +1,5 @@
 /*!
- * Playset v1.5.0: the interactive parts. https://github.com/bracketdash/playset
+ * Playset v1.6.0: the interactive parts. https://github.com/bracketdash/playset
  * MIT License · (c) Michael Hatch
  *
  * Load it after playset.css, anywhere (defer is fine):
@@ -36,7 +36,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "1.5.0";
+  const VERSION = "1.6.0";
   const SPEEDS = ["Normal", "Fast", "Instant"];
   const hasDOM = typeof document !== "undefined";
 
