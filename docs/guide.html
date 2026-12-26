@@ -819,6 +819,16 @@
             >. <code>.is-over</code> turns it green for &quot;Red wins!&quot;.
           </p>
           <p>
+            <strong><code>.ps-turn-line</code></strong> puts it in the middle of a line, with room for a small button at
+            each side, so neither moves as the words change. What comes before the <code>.ps-turn</code> goes at the
+            start, and what comes after at the end. Give a button <code>.ps-narrow-only</code> if it&#39;s somewhere
+            else too once <code>.ps-panes</code> sit side by side.
+          </p>
+          <pre><code>&lt;div class=&quot;ps-turn-line&quot;&gt;
+  &lt;p class=&quot;ps-turn&quot;&gt;Red to move&lt;/p&gt;
+  &lt;button type=&quot;button&quot; class=&quot;ps-btn--icon&quot; aria-label=&quot;Undo&quot;&gt;…&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+          <p>
             <strong><code>.ps-board</code></strong> is a soft gray tray behind a board.
             <strong><code>.ps-orb</code></strong> is the thinking orb: gray at rest, turning and pulsing with
             <code>.is-active</code>.
@@ -931,6 +941,15 @@
               </tbody>
             </table>
           </div>
+          <h3 id="ps-speed-toggle"><code>&lt;ps-speed-toggle&gt;</code></h3>
+          <p>
+            A normal / fast switch for animations, for the header, just before the theme switch. The choice is saved
+            under <code>ps-speed</code> (or <code>storage-key</code>), so every page on the site shares it, and it hides
+            itself when the device asks for reduced motion. Its <code>change</code> event&#39;s detail is
+            <code>{ speed, rate }</code>. What it changes: <code>Playset.motion</code> and
+            <code>Playset.autoplay</code> follow it by themselves, and <code>Playset.speed.rate()</code> is there for
+            the rest. See <a href="#motion">Moving pieces</a>.
+          </p>
           <h3 id="ps-help"><code>&lt;ps-help&gt;</code></h3>
           <p>
             A &quot;?&quot; button that opens its contents in a window. Put an <code>&lt;h2&gt;</code> first: it becomes
@@ -1088,8 +1107,21 @@
                   <td>
                     <code>Playset.autoplay(button, { step, rate?, label?, again?, restart?, pause?, onChange? })</code>
                   </td>
-                  <td><code>{ on, waiting, start(), stop(), toggle() }</code></td>
+                  <td><code>{ on, waiting, start(), stop(), toggle(), renew(change) }</code></td>
                   <td>Plays by itself until it&#39;s tapped again. See <a href="#autoplay">below</a>.</td>
+                </tr>
+                <tr>
+                  <td><code>Playset.puzzle(app)</code></td>
+                  <td>the page</td>
+                  <td>
+                    A puzzle to play that the page can also solve. Needs the utils plugin. See
+                    <a href="#puzzle">below</a>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Playset.motion({ onStop? })</code></td>
+                  <td><code>{ run(el, frames, options), stop() }</code></td>
+                  <td>Animations that all stop together. See <a href="#motion">below</a>.</td>
                 </tr>
                 <tr>
                   <td><code>Playset.help(dialog, { opener? })</code></td>
@@ -1120,6 +1152,26 @@
                   </td>
                 </tr>
                 <tr>
+                  <td>
+                    <code>Playset.speed.get()</code> / <code>.set(speed)</code> / <code>.toggle()</code> /
+                    <code>.rate()</code>
+                  </td>
+                  <td></td>
+                  <td>
+                    How quickly things move: <code>&quot;normal&quot;</code> or <code>&quot;fast&quot;</code>.
+                    <code>set</code> saves it and fires <code>ps-speedchange</code> on <code>document</code>.
+                    <code>rate</code> is how many times normal speed that is: 1, or <code>speed.fast</code> (2.5).
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Playset.zoom(el)</code></td>
+                  <td><code>number</code></td>
+                  <td>
+                    How much bigger an element is drawn than its CSS says: more than 1 on a big screen, where Playset
+                    scales the page up. Divide what <code>getBoundingClientRect()</code> says by it
+                  </td>
+                </tr>
+                <tr>
                   <td><code>Playset.calm()</code></td>
                   <td><code>boolean</code></td>
                   <td>True when the device asks for reduced motion</td>
@@ -1134,7 +1186,8 @@
                   <td><code>object</code></td>
                   <td>
                     The SVG strings Playset draws: <code>moon</code>, <code>sun</code>, <code>monitor</code>,
-                    <code>question</code>, <code>cross</code>, <code>play</code>, <code>pause</code>
+                    <code>question</code>, <code>cross</code>, <code>play</code>, <code>pause</code>, <code>slow</code>,
+                    <code>fast</code>
                   </td>
                 </tr>
                 <tr>
@@ -1157,7 +1210,6 @@
     play(bestMove());
     return 400;
   },
-  rate: () =&gt; (fast ? 2 : 1),         // asked before each wait
   again: () =&gt; box.checked &amp;&amp; solved(),  // at the end: go on to another?
   restart: () =&gt; deal(),
   onChange: () =&gt; draw(),              // it started or stopped
@@ -1168,6 +1220,116 @@ undo.addEventListener(&quot;click&quot;, () =&gt; auto.stop());</code></pre>
             tap, or <code>stop()</code>, calls the next one off. It holds off while a window is open. While
             <code>auto.on</code>, set <code>aria-live=&quot;off&quot;</code> on the line that describes each move, or a
             screen reader falls behind trying to read them all.
+          </p>
+          <p>
+            It goes at the speed of the <a href="#ps-speed-toggle">speed switch</a>, or at your own <code>rate</code>.
+            To change something without stopping it, such as dealing another puzzle, put the change in
+            <code>auto.renew(change)</code>: it carries on afterwards if it was on.
+          </p>
+          <h3 id="motion">Moving pieces</h3>
+          <p>
+            <code>Playset.motion()</code> keeps the animations of one move together. <code>run</code> is
+            <code>element.animate()</code> at the speed of the speed switch, and <code>stop</code> cancels everything,
+            so a tap in the middle of a move works at once.
+          </p>
+          <pre><code>const motion = Playset.motion();
+
+function showMove(from, to) {      // the board is already up to date
+  motion.stop();
+  if (Playset.calm()) return;      // reduced motion: just show it
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), zoom = Playset.zoom(to);
+  const x = (a.left - b.left) / zoom, y = (a.top - b.top) / zoom;
+  motion.run(to.firstChild, [{ transform: `translate(${x}px, ${y}px)` }, { transform: &quot;none&quot; }], { duration: 300 });
+}
+undo.addEventListener(&quot;click&quot;, () =&gt; motion.stop());</code></pre>
+          <p>
+            Draw the finished board first, then animate it into place. Stopping then always leaves it right. If a move
+            adds elements of its own, take them away in <code>onStop</code>.
+          </p>
+          <h3 id="puzzle">A puzzle page</h3>
+          <p>
+            <code>Playset.puzzle(app)</code> runs a page with a puzzle that people play and the page can solve: moves,
+            small notes, Undo, hints that say why, Solve, Auto, setting up a puzzle from somewhere else, and saving. You
+            say how the puzzle works, and draw it. It uses the <a href="utils.html">utils plugin</a>, so load that too.
+          </p>
+          <p>
+            A puzzle is plain data in any shape. What someone has put on it is a list of marks: whole numbers, with 0
+            for none, one for each place.
+          </p>
+          <pre><code>const page = Playset.puzzle({
+  storageKey: &quot;my-puzzle&quot;,
+  most: 9,                                 // the biggest mark
+  things: &quot;numbers&quot;,                       // what marks are called
+  none: &quot;No answer fits these numbers.&quot;,
+  how: { play: &quot;Tap a square, then a number.&quot;, setup: &quot;Fill in the numbers you&#39;re given.&quot; },
+
+  random: (size = 5, last) =&gt; …,           // a puzzle, and not the last one again
+  read: (saved) =&gt; …,                      // a clean puzzle from saved data, or null
+  clear: (puzzle) =&gt; …,                    // an empty one of the same size
+  blank: (puzzle) =&gt; …,                    // is it empty?
+  resize: (puzzle, size) =&gt; …,             // only with a choice of sizes
+  count: (puzzle) =&gt; …,                    // how many places for marks
+
+  solve: (puzzle) =&gt; …,                    // the answers, two at most
+  next: (puzzle, marks, answer) =&gt; …,      // { got: [[place, mark]], words: &quot;Row 1 needs a 4.&quot; }
+  finished: (puzzle, marks) =&gt; …,
+  name: (place, mark) =&gt; `The ${mark} at …`,
+
+  draw(page) { … },                        // page.puzzle, page.marks, page.selected
+  focus: (place) =&gt; squares[place].focus(),
+});
+square.addEventListener(&quot;click&quot;, () =&gt; page.mark([[page.selected, 4]]));</code></pre>
+          <p>
+            The page&#39;s controls are your own markup, found by <code>id</code>. Only the first three have to be
+            there.
+          </p>
+          <div class="sp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>id</th>
+                  <th>What it is</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>bar</code>, <code>note</code>, <code>said</code></td>
+                  <td>
+                    A <code>.ps-status-bar</code>, the line that explains each step, and a <code>.ps-sr-only</code> line
+                    with <code>aria-live</code> for screen readers
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>undo</code>, <code>clear</code>, <code>random</code>, <code>notes</code></td>
+                  <td>Buttons: Undo, Start over (Clear while setting up), another puzzle, and small notes</td>
+                </tr>
+                <tr>
+                  <td><code>solve</code>, <code>step</code>, <code>auto</code></td>
+                  <td>Buttons: the whole answer, the next step of it, and step after step</td>
+                </tr>
+                <tr>
+                  <td><code>hints</code>, <code>again</code></td>
+                  <td>Checkboxes: show Solve and the next step, and let Auto go on to another puzzle</td>
+                </tr>
+                <tr>
+                  <td><code>modes</code>, <code>sizes</code></td>
+                  <td>
+                    Rows of buttons with <code>data-mode=&quot;play&quot;</code> or <code>&quot;setup&quot;</code>, and
+                    with <code>data-size</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>mode-hint</code></td>
+                  <td>The line from <code>how</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            To use other elements, give them in <code>parts</code> by the same names. Anything with
+            <code>data-for=&quot;play&quot;</code> or <code>data-for=&quot;setup&quot;</code> shows only then. The
+            optional functions (<code>right</code>, <code>full</code>, <code>key</code>, <code>side</code>,
+            <code>pace</code> and <code>places</code>) are described in <code>playset.d.ts</code>.
           </p>
           <h3 id="plugins">Plugins</h3>
           <p>

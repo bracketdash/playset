@@ -11,7 +11,7 @@ Thanks for helping. Playset is small on purpose, so the bar for a new part is th
 - **Light and dark.** Check both, and with "reduce motion" on.
 - **Real controls.** Buttons, inputs and selects, with a name for anything that shows only an icon.
 - **The elements stay light DOM.** They draw with the same classes as the CSS, so people can style them.
-- **The core stays small.** Logic that only some pages need goes in a plugin, and a plugin works without Playset too.
+- **The core is for pages.** What draws or runs a page goes in `playset.js`. Logic that never touches one goes in a plugin, and a plugin works without Playset too.
 
 ## Working on it
 

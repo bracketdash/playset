@@ -48,6 +48,7 @@
               or a tap outside closes it.
             </p>
           </ps-help>
+          <ps-speed-toggle></ps-speed-toggle>
           <ps-theme-toggle></ps-theme-toggle>
         </div>
       </header>
@@ -1044,7 +1045,15 @@
                 </div>
                 <div class="sp-example">
                   <div class="sp-demo">
-                    <p class="ps-turn"><span class="ps-dot ps-dot--red"></span>Red to move</p>
+                    <div class="ps-turn-line" style="width: 100%">
+                      <p class="ps-turn"><span class="ps-dot ps-dot--red"></span>Red to move</p>
+                      <button type="button" class="ps-btn--icon" aria-label="Undo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M8 5L4 9l4 4" />
+                          <path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3" />
+                        </svg>
+                      </button>
+                    </div>
                     <div class="ps-row" style="margin-bottom: 0; gap: 14px">
                       <span class="ps-dot ps-dot--red" style="--ps-dot-size: 32px"></span
                       ><span class="ps-dot ps-dot--yellow is-won" style="--ps-dot-size: 32px"></span
@@ -1212,6 +1221,11 @@
                     <td><code>change</code></td>
                   </tr>
                   <tr>
+                    <td><code>&lt;ps-speed-toggle&gt;</code></td>
+                    <td>A normal / fast switch for animations, saved in the browser</td>
+                    <td><code>change</code></td>
+                  </tr>
+                  <tr>
                     <td><code>&lt;ps-help&gt;</code></td>
                     <td>A "?" button that opens its contents (an <code>&lt;h2&gt;</code> first) in a window</td>
                     <td><code>open</code>, <code>close</code></td>
@@ -1234,10 +1248,11 @@
                 </tbody>
               </table>
               <p class="sp-desc" style="margin-top: 14px">
-                Four of them are already on this page: <code>&lt;ps-theme-toggle&gt;</code> and
-                <code>&lt;ps-help&gt;</code> are the two buttons in the header, and <code>&lt;ps-seats&gt;</code> and
-                <code>&lt;ps-confirm&gt;</code> are under <a href="#games">Games</a>. The fifth is below. The
-                <a href="guide.html#5-custom-elements">guide</a> lists every attribute, event and method.
+                Five of them are already on this page: <code>&lt;ps-speed-toggle&gt;</code>,
+                <code>&lt;ps-theme-toggle&gt;</code> and <code>&lt;ps-help&gt;</code> are the buttons in the header, and
+                <code>&lt;ps-seats&gt;</code> and <code>&lt;ps-confirm&gt;</code> are under <a href="#games">Games</a>.
+                The sixth is below. The <a href="guide.html#5-custom-elements">guide</a> lists every attribute, event
+                and method.
               </p>
               <h3>&lt;ps-choice&gt;</h3>
               <div class="sp-example">

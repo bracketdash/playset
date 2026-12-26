@@ -162,6 +162,147 @@
             hint.offsetHeight,
           ]);
           hint.remove();
+
+          // puzzle: count from 1 to the size, in order. A puzzle is { size, start }, with the first number given.
+          {
+            store.forget("ps-test-puzzle");
+            const holder = document.createElement("div");
+            const ids = "undo notes clear random solve step auto".split(" ");
+            holder.innerHTML =
+              '<div id="bar"></div><p id="said"></p><p id="note"></p><p id="mode-hint"></p><b data-for="setup"></b>' +
+              '<div id="modes"><button data-mode="play"></button><button data-mode="setup"></button></div>' +
+              '<div id="sizes"><button data-size="3"></button><button data-size="4"></button></div>' +
+              '<input type="checkbox" id="hints" /><input type="checkbox" id="again" />' +
+              ids.map((id) => `<button id="${id}"></button>`).join("");
+            document.body.append(holder);
+            const $$ = (id) => document.getElementById(id);
+            const wait = (ms = 60) => new Promise((done) => setTimeout(done, ms));
+            const typed = [];
+            const sides = [];
+            const deals = [];
+            const right = (p) => Array.from({ length: p.size }, (_, i) => p.start + i);
+            const app = {
+              storageKey: "ps-test-puzzle",
+              most: 9,
+              things: "numbers",
+              none: "No answer.",
+              how: { play: "Play it.", setup: "Set it up." },
+              read: (s) => (s && [3, 4].includes(s.size) ? { size: s.size, start: s.start } : null),
+              random(size = 3, last = null) {
+                deals.push(last);
+                return { size, start: last && last.start === 1 ? 2 : 1 };
+              },
+              clear: (p) => ({ size: p.size, start: 0 }),
+              blank: (p) => p.start === 0,
+              resize: (p, size) => ({ size, start: p.start }),
+              count: (p) => p.size,
+              solve: (p) => (p.start > 5 ? [] : [right(p)]),
+              next(p, marks, answer) {
+                const i = marks.indexOf(0);
+                return i < 0 ? null : { got: [[i, answer[i]]], words: `Next is ${answer[i]}.`, select: i };
+              },
+              full: (p, marks) => marks.every(Boolean),
+              finished: (p, marks) => right(p).every((v, i) => marks[i] === v),
+              name: (i, v) => `The ${v}`,
+              draw() {},
+              focus() {},
+              key: (e) => typed.push(e.key),
+              side: (_, way) => sides.push(way),
+              pace: () => 5,
+            };
+            let page = Playset.puzzle(app);
+            check("puzzle: there's always one to play", page.puzzle.start === 1 && page.marks.join() === "0,0,0");
+            check(
+              "puzzle: playing, so what's for setting up is hidden",
+              $("b[data-for]").hidden && $$("mode-hint").textContent === "Play it." && $$("clear").disabled,
+            );
+            page.mark([[0, 5]]);
+            check("puzzle: a mark can be undone", page.marks.join() === "5,0,0" && !$$("undo").disabled);
+            $$("step").click();
+            await wait();
+            check(
+              "puzzle: a step takes off what's wrong first",
+              page.marks.join() === "0,0,0" && $$("note").textContent.startsWith("The 5 isn't right"),
+              $$("note").textContent,
+            );
+            $$("step").click();
+            check(
+              "puzzle: then shows one, and why",
+              page.marks.join() === "1,0,0" &&
+                page.by.join() === "1,0,0" &&
+                page.latest.has(0) &&
+                $$("note").textContent === "Next is 1.",
+            );
+            $$("undo").click();
+            $$("undo").click();
+            $$("undo").click();
+            check("puzzle: Undo goes back a step at a time", page.marks.join() === "0,0,0" && $$("undo").disabled);
+            page.mark([[1, 7]], "drag");
+            page.mark([[2, 7]], "drag");
+            $$("undo").click();
+            check("puzzle: marks that join undo together", page.marks.join() === "0,0,0");
+            page.note(1, 2);
+            check("puzzle: small notes", page.notes[1] === 4);
+            const key = (k, more) =>
+              document.body.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, ...more }));
+            key("ArrowRight");
+            key("ArrowUp", { shiftKey: true });
+            key("7");
+            key("n");
+            check(
+              "puzzle: arrows move, Shift picks a side, N is for notes, and the rest is the app's",
+              page.selected === 1 && sides.join() === "0" && typed.join() === "7" && page.noting,
+              [page.selected, sides, typed, page.noting],
+            );
+            $$("solve").click();
+            await wait();
+            check("puzzle: Solve", page.solved && $$("said").textContent.startsWith("Solved.") && $$("step").disabled);
+            check(
+              "puzzle: it's saved under its key",
+              store.read("ps-test-puzzle").state.marks.join() === "1,2,3",
+              store.read("ps-test-puzzle"),
+            );
+
+            $$("random").click();
+            check("puzzle: another, which knows the last", page.puzzle.start === 2 && deals.at(-1).start === 1);
+            $$("auto").click();
+            await wait(250);
+            check("puzzle: Auto solves it and stops", page.solved && !page.auto.on, page.marks);
+
+            $('[data-mode="setup"]').click();
+            check("puzzle: set up", page.setup && !$("b[data-for]").hidden && $$("clear").textContent === "Clear");
+            $('[data-size="4"]').click();
+            check("puzzle: another size keeps what fits", page.puzzle.size === 4 && page.puzzle.start === 2);
+            page.change({ size: 4, start: 8 });
+            $$("solve").click();
+            await wait();
+            check(
+              "puzzle: no answer, and it says so",
+              $$("bar").classList.contains("is-error") && $$("note").textContent === "No answer. Check it in Set up.",
+              $$("note").textContent,
+            );
+            $$("hints").checked = false;
+            $$("hints").dispatchEvent(new Event("change"));
+            check("puzzle: hints can be off", $$("solve").hidden && $$("step").hidden && !page.hints);
+
+            // A page with only what it can't do without, and a saved game.
+            const parts = Object.fromEntries(["bar", "said", "note"].map((id) => [id, document.createElement("p")]));
+            holder.remove();
+            page = Playset.puzzle({ ...app, parts });
+            check("puzzle: a saved game comes back", page.puzzle.start === 8 && page.puzzle.size === 4 && !page.hints);
+            page.mark([[0, 3]]);
+            check("puzzle: and its own parts are enough", page.marks[0] === 3 && page.auto.on === false);
+            store.write("ps-test-puzzle", { state: { puzzle: { size: 99 }, marks: "no" } });
+            check("puzzle: a broken save gives a new one", Playset.puzzle({ ...app, parts }).puzzle.size === 3);
+            let said = "";
+            try {
+              Playset.puzzle(app);
+            } catch (e) {
+              said = e.message;
+            }
+            check("puzzle: it says which elements it needs", /"bar", "said" and "note"/.test(said), said);
+            store.forget("ps-test-puzzle");
+          }
         } catch (e) {
           check("no errors", false, String(e && e.stack));
         }

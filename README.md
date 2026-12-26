@@ -96,15 +96,15 @@ The line in `<head>` applies a saved light or dark choice before the page paints
 
 ## What's inside
 
-|                 |                                                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frame**       | `.ps-app`, `.ps-header` (with `.ps-home` and `.ps-header__tools`), `.ps-container`, `.ps-panes` for two columns on big screens, `.ps-lead`, `.ps-footer`                                          |
-| **Controls**    | Buttons (`--primary`, `--quiet`, `--danger`, `--icon`, `.ps-plain`), `.ps-segmented`, `.ps-chip`, `.ps-switch`, `.ps-options`, `.ps-stepper`, `.ps-field`, styled `select` and inputs             |
-| **Feedback**    | `.ps-status`, `.ps-status-bar`, `.ps-progress`, `.ps-meter`, `.ps-panel--advice` with `.ps-answer`, `.ps-badge`, `.ps-notice`, `.ps-details`, `.ps-results`, `.ps-table`                          |
-| **Game pieces** | `.ps-tile` (right, close and missed states for guessing games), `.ps-blank`, `.ps-keys`, `.ps-grid` and `.ps-cell`, `.ps-dot` (pieces, ghosts, winning rings), `.ps-turn`, `.ps-board`, `.ps-orb` |
-| **Games**       | `.ps-seats`, `.ps-scores`, `.ps-facts`, `.ps-gallery`, a flying piece                                                                                                                             |
-| **Elements**    | `<ps-theme-toggle>`, `<ps-help>`, `<ps-choice>`, `<ps-confirm>`, `<ps-seats>`                                                                                                                     |
-| **Tokens**      | About 90 `--ps-*` custom properties: colors (with eleven piece colors), type, space, corners, shadows, sizes                                                                                      |
+|                 |                                                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frame**       | `.ps-app`, `.ps-header` (with `.ps-home` and `.ps-header__tools`), `.ps-container`, `.ps-panes` for two columns on big screens, `.ps-lead`, `.ps-footer`                                                              |
+| **Controls**    | Buttons (`--primary`, `--quiet`, `--danger`, `--icon`, `.ps-plain`), `.ps-segmented`, `.ps-chip`, `.ps-switch`, `.ps-options`, `.ps-stepper`, `.ps-field`, styled `select` and inputs                                 |
+| **Feedback**    | `.ps-status`, `.ps-status-bar`, `.ps-progress`, `.ps-meter`, `.ps-panel--advice` with `.ps-answer`, `.ps-badge`, `.ps-notice`, `.ps-details`, `.ps-results`, `.ps-table`                                              |
+| **Game pieces** | `.ps-tile` (right, close and missed states for guessing games), `.ps-blank`, `.ps-keys`, `.ps-grid` and `.ps-cell`, `.ps-dot` (pieces, ghosts, winning rings), `.ps-turn` and `.ps-turn-line`, `.ps-board`, `.ps-orb` |
+| **Games**       | `.ps-seats`, `.ps-scores`, `.ps-facts`, `.ps-gallery`, a flying piece, `Playset.puzzle` for a whole puzzle page                                                                                                       |
+| **Elements**    | `<ps-theme-toggle>`, `<ps-speed-toggle>`, `<ps-help>`, `<ps-choice>`, `<ps-confirm>`, `<ps-seats>`                                                                                                                    |
+| **Tokens**      | About 90 `--ps-*` custom properties: colors (with eleven piece colors), type, space, corners, shadows, sizes                                                                                                          |
 
 The elements render into the light DOM, so `playset.css` and your own CSS style what they draw like any other markup. Each one is also a plain function (`Playset.choice`, `Playset.seats`, `Playset.confirm`, `Playset.help`) for markup you build yourself. See below for TypeScript and frameworks.
 

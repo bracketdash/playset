@@ -68,6 +68,14 @@ export type PsThemeToggleProps = {
   onchange?: (e: CustomEvent<{ theme: "auto" | "light" | "dark"; dark: boolean }>) => void;
 };
 
+export type PsSpeedToggleProps = {
+  /** Where the choice is saved in localStorage. Default "ps-speed". */
+  "storage-key"?: string;
+
+  /** The speed was switched. */
+  onchange?: (e: CustomEvent<{ speed: "normal" | "fast"; rate: number }>) => void;
+};
+
 export type PsHelpProps = {
   /** The button's name. Without it, a title starting "How to play" gives "How to play", any other "Help". */
   label?: string;
@@ -127,6 +135,16 @@ export type CustomElements = {
    *  - **change** - The theme was switched.
    */
   "ps-theme-toggle": Partial<PsThemeToggleProps & BaseProps & BaseEvents>;
+
+  /**
+   * A normal / fast switch for animations, saved in the browser.
+   * ---
+   *
+   *
+   * ### **Events:**
+   *  - **change** - The speed was switched.
+   */
+  "ps-speed-toggle": Partial<PsSpeedToggleProps & BaseProps & BaseEvents>;
 
   /**
    * A "?" button that opens its contents in a help window.

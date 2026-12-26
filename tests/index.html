@@ -46,6 +46,7 @@
             ><h2>About this page</h2>
             <p>Body.</p></ps-help
           >
+          <ps-speed-toggle id="speed" storage-key="ps-test-speed"></ps-speed-toggle>
           <ps-theme-toggle id="toggle" storage-key="ps-test-theme"></ps-theme-toggle>
         </div>
       </header>
@@ -247,9 +248,62 @@
           box.close();
           await sleep(360);
           check("autoplay: and goes on once it closes", log.includes(5), log.join());
+          left = 50;
+          auto.start();
+          const wasOn = [];
+          auto.renew(() => wasOn.push(auto.on));
+          check("autoplay: renew carries on after a change", wasOn[0] === false && auto.on);
           auto.stop();
+          auto.renew(() => wasOn.push(auto.on));
+          check("autoplay: and stays off if it was off", wasOn.length === 2 && !auto.on);
           box.remove();
           go.remove();
+        }
+
+        // ---------- speed, motion, zoom ----------
+        {
+          const el = $("#speed");
+          const { button } = el;
+          Playset.speed.set("normal");
+          check("speed: normal to begin with", Playset.speed.rate() === 1 && /^Normal/.test(button.dataset.psTip));
+          const switched = events(el, "change");
+          const told = events(document, "ps-speedchange");
+          button.click();
+          check(
+            "speed: a tap makes it fast, and saves it",
+            Playset.speed.get() === "fast" &&
+              Playset.speed.rate() === 2.5 &&
+              localStorage.getItem("ps-test-speed") === "fast" &&
+              /^Fast/.test(button.getAttribute("aria-label")) &&
+              switched[0].rate === 2.5 &&
+              told[0].speed === "fast",
+          );
+          const box = document.createElement("div");
+          document.body.append(box);
+          let stops = 0;
+          const motion = Playset.motion({ onStop: () => stops++ });
+          const a = motion.run(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 5000 });
+          const b = motion.run(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 10, fill: "both" });
+          check(
+            "motion: it plays at the switch's speed, filled backwards unless told",
+            a.playbackRate === 2.5 && a.effect.getTiming().fill === "backwards" && b.effect.getTiming().fill === "both",
+          );
+          await b.finished;
+          motion.stop();
+          check(
+            "motion: stop() cancels them all, finished ones too",
+            a.playState === "idle" && b.playState === "idle" && stops === 1 && !box.getAnimations().length,
+          );
+          button.click();
+          check(
+            "speed: another tap goes back and clears it",
+            Playset.speed.rate() === 1 && localStorage.getItem("ps-test-speed") === null,
+          );
+          box.style.cssText = "width: 100px; zoom: 1.5";
+          check("zoom: how much bigger it's drawn", Math.abs(Playset.zoom(box) - 1.5) < 0.02, Playset.zoom(box));
+          box.style.display = "none";
+          check("zoom: 1 for something that isn't shown", Playset.zoom(box) === 1);
+          box.remove();
         }
 
         // ---------- ps-seats ----------

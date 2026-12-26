@@ -573,7 +573,8 @@
   }
 
   .ps-header__tools > ps-help,
-  .ps-header__tools > ps-theme-toggle {
+  .ps-header__tools > ps-theme-toggle,
+  .ps-header__tools > ps-speed-toggle {
     display: contents;
   }
 
@@ -613,6 +614,10 @@
 
   .ps-header-btn:focus-visible {
     outline-color: var(--ps-header-text);
+  }
+
+  .ps-header-btn[hidden] {
+    display: none;
   }
 
   /* A header button's tooltip: data-ps-tip="Light mode — click for dark" shows that text
@@ -674,6 +679,15 @@
 
   .ps-header:has(> .ps-header__tools) > h1 {
     text-wrap: balance;
+  }
+
+  /* With the speed switch there are three buttons on the right. On a phone the title then sits between
+     them and the home link, a little smaller, since in the middle a long one would run under them. */
+  @media (max-width: 480px) {
+    .ps-header:has(ps-speed-toggle > button:not([hidden])) > h1 {
+      font-size: min(var(--ps-text-2xl), 5.4vw);
+      margin-inline: -32px 32px;
+    }
   }
 
   /* Optional: a second header line, such as a tagline. */
@@ -2489,6 +2503,51 @@
   .ps-turn.is-over {
     color: var(--ps-success);
     font-weight: var(--ps-weight-bold);
+  }
+
+  /* The line above a board: .ps-turn in the middle, with room at each side for a small button that
+   keeps its place as the words change. Anything after the .ps-turn goes at the end (Undo),
+   anything before it at the start (turn the board around). */
+  .ps-turn-line {
+    align-items: center;
+    column-gap: var(--ps-space-2);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    margin-bottom: var(--ps-space-3);
+  }
+
+  .ps-turn-line > .ps-turn {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .ps-turn-line > :not(.ps-turn) {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .ps-turn-line > .ps-turn ~ * {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .ps-turn-line svg {
+    fill: none;
+    height: 20px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    width: 20px;
+  }
+
+  /* For a button that's somewhere else too once .ps-panes sit side by side, such as an Undo by the board. */
+  @media (min-width: 960px) {
+    .ps-narrow-only {
+      display: none;
+    }
   }
 
   /* The board area: a soft sunken tray that frames a game board. */

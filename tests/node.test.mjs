@@ -10,11 +10,13 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 
 test("require gives the API", () => {
   const Playset = require("../playset.js");
-  for (const k of ["choice", "seats", "confirm", "autoplay", "help", "fly", "calm"])
+  for (const k of ["choice", "seats", "confirm", "autoplay", "puzzle", "motion", "help", "fly", "calm", "zoom"])
     assert.equal(typeof Playset[k], "function", k);
   assert.deepEqual(Playset.SPEEDS, ["Normal", "Fast", "Instant"]);
   assert.equal(Playset.theme.get(), "auto", "no DOM: auto");
   assert.equal(Playset.calm(), false);
+  assert.deepEqual([Playset.speed.get(), Playset.speed.rate()], ["normal", 1]);
+  assert.throws(() => Playset.puzzle({}), /needs the utils plugin/);
 });
 
 test("import gives the same, as default and named exports", async () => {
@@ -156,7 +158,7 @@ test("playset.d.ts matches the custom elements manifest", () => {
   const dts = readFileSync(new URL("../playset.d.ts", import.meta.url), "utf8");
   const manifest = JSON.parse(readFileSync(new URL("../custom-elements.json", import.meta.url), "utf8"));
   const elements = manifest.modules.flatMap((m) => m.declarations || []).filter((d) => d.customElement);
-  assert.equal(elements.length, 5, "five elements in the manifest");
+  assert.equal(elements.length, 6, "six elements in the manifest");
   for (const el of elements) {
     assert.match(dts, new RegExp(`"${el.tagName}": ${el.name};`), `${el.tagName} is in HTMLElementTagNameMap`);
     const body = new RegExp(`export declare class ${el.name} extends HTMLElement \\{([\\s\\S]*?)\\n\\}`).exec(dts);

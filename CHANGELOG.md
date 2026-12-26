@@ -4,6 +4,20 @@ All notable changes to Playset. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **`Playset.puzzle(app)`**: a whole puzzle page, one people can play and the page can solve. You say how the puzzle works and draw it. Playset runs the moves, small notes, Undo, hints that say why, Solve, Auto, setting up a puzzle of your own, and saving. It uses the utils plugin. [The guide](https://bracketdash.github.io/playset/guide.html#puzzle) has the whole list.
+- **`<ps-speed-toggle>`**: a normal / fast switch for animations, for the header. The choice is saved for every page on the site, and it hides itself when the device asks for reduced motion. From script it's `Playset.speed`, and `document` gets a `ps-speedchange` event.
+- **`Playset.motion()`**: runs animations at the switch's speed, and stops them all with one call, for a tap or an Undo that comes in the middle of a move.
+- **`renew(change)`** on what `Playset.autoplay` returns: makes a change, such as dealing another puzzle, and carries on with it if it was on.
+- **`Playset.zoom(el)`**: how much bigger an element is drawn than its CSS says, for positions measured on a big screen.
+- **`.ps-turn-line`**: the line above a board, with whose turn it is in the middle and room for a small button at each side. `.ps-narrow-only` hides a button once `.ps-panes` sit side by side.
+- `Playset.icons.slow` and `Playset.icons.fast`.
+
+### Changed
+
+- `Playset.autoplay` goes at the speed of the switch when you don't give it a `rate`. Without a switch on the site, that's normal speed, as before.
+
 ## [1.5.0] - 2026-12-25
 
 ### Added

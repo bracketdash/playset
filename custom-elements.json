@@ -20,6 +20,16 @@
           "description": "True when the device asks for less motion: skip flights and flashes, keep pauses short."
         },
         {
+          "kind": "function",
+          "name": "zoom",
+          "parameters": [
+            {
+              "name": "el"
+            }
+          ],
+          "description": "How much bigger an element is drawn than its own CSS says: 1, or more on a big screen, where Playset\nscales the page up. getBoundingClientRect() measures the screen, so divide by this for a\nposition or a move in CSS pixels."
+        },
+        {
           "kind": "variable",
           "name": "theme",
           "type": {
@@ -27,6 +37,26 @@
           },
           "default": "{ storageKey: \"ps-theme\", get() { const m = hasDOM && document.documentElement.dataset.psTheme; return m === \"light\" || m === \"dark\" ? m : \"auto\"; }, isDark() { const m = theme.get(); return ( m === \"dark\" || (m === \"auto\" && !!(root.matchMedia && root.matchMedia(\"(prefers-color-scheme: dark)\").matches)) ); }, /** Set and save the mode, and tell the page (a \"ps-themechange\" event on document). */ set(mode) { if (!hasDOM) return; const m = mode === \"light\" || mode === \"dark\" ? mode : \"auto\"; document.documentElement.dataset.psTheme = m; try { if (m === \"auto\") localStorage.removeItem(theme.storageKey); else localStorage.setItem(theme.storageKey, m); } catch (e) { /* private browsing: still switches this page */ } changed(); }, /** The next mode, as the toggle cycles them: light, dark, then auto (the device's). */ next() { return { light: \"dark\", dark: \"auto\", auto: \"light\" }[theme.get()]; }, /** Move on to the next mode. */ toggle() { theme.set(theme.next()); }, }",
           "description": "Light and dark. The mode is \"auto\" (follow the device), \"light\" or \"dark\", kept\non <html data-ps-theme> and saved in localStorage under theme.storageKey.\nTo avoid a flash of the wrong theme, put this line in <head> before the stylesheet:\n  <script>try{document.documentElement.dataset.psTheme=localStorage.getItem(\"ps-theme\")||\"auto\"}catch(e){document.documentElement.dataset.psTheme=\"auto\"}</script>"
+        },
+        {
+          "kind": "variable",
+          "name": "speed",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ storageKey: \"ps-speed\", /** How many times normal speed fast is. */ fast: 2.5, get() { return pace; }, /** Set and save the speed, and tell the page (a \"ps-speedchange\" event on document). */ set(value) { pace = value === \"fast\" ? \"fast\" : \"normal\"; if (!hasDOM) return; try { if (pace === \"fast\") localStorage.setItem(speed.storageKey, pace); else localStorage.removeItem(speed.storageKey); } catch (e) { /* private browsing: it lasts until the page closes */ } speedChanged(); }, toggle() { speed.set(pace === \"fast\" ? \"normal\" : \"fast\"); }, /** How many times normal speed to go: 1, or speed.fast. */ rate() { return pace === \"fast\" ? speed.fast : 1; }, }",
+          "description": "How quickly things move: \"normal\" or \"fast\", saved in localStorage under speed.storageKey, so every\npage on the site shares it. <ps-speed-toggle> is the switch. Playset.autoplay and Playset.motion\ngo at this speed by themselves; for a wait of your own, divide it by speed.rate()."
+        },
+        {
+          "kind": "function",
+          "name": "motion",
+          "parameters": [
+            {
+              "name": "{ onStop = () => {} }",
+              "default": "{}"
+            }
+          ],
+          "description": "Animations that belong together, such as the parts of one move, so one call stops them all.\n  const motion = Playset.motion();\n  motion.run(piece, [{ transform: \"translateY(-14px)\" }, { transform: \"none\" }], { duration: 220 });\n  motion.stop();   // a tap, Undo or a new move: show the board as it is\nrun() is element.animate() at the speed of the speed switch, with fill: \"backwards\" unless you\nsay, and returns the Animation. `onStop` runs after stop(), to take away any extra elements.\nIt doesn't look at Playset.calm(): ask that first, and skip the whole move."
         },
         {
           "kind": "function",
@@ -75,10 +105,20 @@
               "name": "button"
             },
             {
-              "name": "{ step, rate = 1, label = \"Auto\", again = () => false, restart = () => {}, pause = 2500, onChange = () => {} }"
+              "name": "{\n      step,\n      rate = speed.rate,\n      label = \"Auto\",\n      again = () => false,\n      restart = () => {},\n      pause = 2500,\n      onChange = () => {},\n    }"
             }
           ],
-          "description": "A button that plays by itself until it's tapped again, or there's nothing left to do.\n  const auto = Playset.autoplay(button, { step() { move(best()); return 400; } });\n`step` makes the next move and returns how many milliseconds to wait before the one\nafter, or nothing when there isn't one. `rate` (a number or a function, asked before\neach wait) is how many times normal speed to go. `onChange(on)` is called when it\nstarts or stops.\n\nTo carry on with a new game: when `step` has nothing left and `again()` says true, it\nwaits `pause` ms (time to see how it ended), calls `restart()` and goes on. It counts\nas on while it waits, so a tap still stops it.\n\nIt holds off while a dialog is open. The button gets a play or pause icon beside\n`label`, and aria-pressed. Returns { on, waiting, start(), stop(), toggle() }."
+          "description": "A button that plays by itself until it's tapped again, or there's nothing left to do.\n  const auto = Playset.autoplay(button, { step() { move(best()); return 400; } });\n`step` makes the next move and returns how many milliseconds to wait before the one\nafter, or nothing when there isn't one. `rate` (a number or a function, asked before\neach wait) is how many times normal speed to go. `onChange(on)` is called when it\nstarts or stops. Without `rate` it goes at the speed of the speed switch (Playset.speed).\n\nTo carry on with a new game: when `step` has nothing left and `again()` says true, it\nwaits `pause` ms (time to see how it ended), calls `restart()` and goes on. It counts\nas on while it waits, so a tap still stops it.\n\nIt holds off while a dialog is open. The button gets a play or pause icon beside\n`label`, and aria-pressed. Returns { on, waiting, start(), stop(), toggle(), renew() }.\nrenew(change) runs `change`, such as dealing another puzzle, and carries on with it if it was on."
+        },
+        {
+          "kind": "function",
+          "name": "puzzle",
+          "parameters": [
+            {
+              "name": "app"
+            }
+          ],
+          "description": "A puzzle to play that the page can also solve: the moves, hints, Auto, Undo and saving. It returns\nthe page: the puzzle, and the marks someone (or the solver) has made on it, a list of whole\nnumbers with 0 for none. `app` says how the puzzle works:\n  storageKey                 what it's saved under\n  read(saved)                a clean puzzle from saved data, or null\n  random(size, last), clear(puzzle), resize(puzzle, size), blank(puzzle)\n  count(puzzle), most        how many marks there are room for, and the biggest one\n  solve(puzzle)              the answers found, two at most, each a list of marks\n                             (`gaveUp` if it ran out of time, `why` if it knows what's wrong)\n  right(mark, answer)        optional: could this mark be part of the answer?\n  next(puzzle, marks, answer)   the next step, { got: [[place, mark], …], words, select? }, or null\n  finished(puzzle, marks)    is it solved? full(puzzle, marks), optional: has every place a mark?\n  name(place, mark, puzzle)  such as \"The 4 at row 1, column 2\", and things: \"numbers\"\n  how: { play, setup }       a line on what a tap does; none: what to say with no answer\n  draw(page), focus(place), key(event, page), side(page, way), pace(puzzle), places(puzzle)\n  parts, limit               optional: your own elements, and how many Undo steps to keep (200)\nIts controls are found by id: bar, said, note, mode-hint, modes, sizes, undo, notes, clear, random,\nsolve, step, auto, hints and again. Any but the first three can be left out, and `parts` gives\nothers by the same names. Whatever has data-for=\"play\" or \"setup\" shows only then.\nIt needs the utils plugin, for saving, Undo and the arrow keys."
         },
         {
           "kind": "function",
@@ -154,6 +194,47 @@
           "tagName": "ps-theme-toggle",
           "customElement": true,
           "summary": "A light / dark / system switch, saved in the browser."
+        },
+        {
+          "kind": "class",
+          "description": "A normal / fast switch for the header, for how quickly things move. The icon shows the speed (one\nchevron or two), and a tooltip says it and what a tap does next. The choice is saved, so\nevery page on the site shares it. It hides itself when the device asks for reduced motion,\nas there's nothing to speed up.",
+          "name": "PsSpeedToggle",
+          "members": [
+            {
+              "kind": "field",
+              "name": "button",
+              "description": "The button it draws.",
+              "type": {
+                "text": "HTMLButtonElement | null"
+              },
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<{ speed: \"normal\" | \"fast\", rate: number }>"
+              },
+              "description": "The speed was switched.",
+              "name": "change"
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Where the choice is saved in localStorage. Default \"ps-speed\".",
+              "name": "storage-key"
+            }
+          ],
+          "superclass": {
+            "name": "PsElement",
+            "module": "playset.js"
+          },
+          "tagName": "ps-speed-toggle",
+          "customElement": true,
+          "summary": "A normal / fast switch for animations, saved in the browser."
         },
         {
           "kind": "class",
@@ -441,6 +522,14 @@
           "name": "ps-theme-toggle",
           "declaration": {
             "name": "PsThemeToggle",
+            "module": "playset.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ps-speed-toggle",
+          "declaration": {
+            "name": "PsSpeedToggle",
             "module": "playset.js"
           }
         },

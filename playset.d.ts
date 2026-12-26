@@ -3,6 +3,7 @@
 // generated from custom-elements.json.
 
 export type ThemeMode = "auto" | "light" | "dark";
+export type SpeedMode = "normal" | "fast";
 
 /* ---------- the functions ---------- */
 
@@ -40,7 +41,7 @@ export interface ConfirmControl {
 export interface AutoplayOptions {
   /** Make the next move. Return how many milliseconds to wait before the one after, or nothing when there isn't one. */
   step(): number | void;
-  /** How many times normal speed to go: a number, or a function asked before each wait. 1 unless you say. */
+  /** How many times normal speed to go: a number, or a function asked before each wait. The speed switch's (Playset.speed) unless you say. */
   rate?: number | (() => number);
   /** The button's word. "Auto" unless you say. */
   label?: string;
@@ -62,6 +63,8 @@ export interface AutoplayControl {
   start(): void;
   stop(): void;
   toggle(): void;
+  /** Run `change`, such as dealing another puzzle, and carry on with it if it was on. */
+  renew(change: () => void): void;
 }
 
 export interface HelpControl {
@@ -81,6 +84,142 @@ export interface Theme {
   next(): ThemeMode;
   /** Move on to the next mode. */
   toggle(): void;
+}
+
+/** How quickly things move, saved for every page on the site. */
+export interface Speed {
+  /** Where the choice is saved in localStorage. Default "ps-speed". */
+  storageKey: string;
+  /** How many times normal speed fast is. Default 2.5. */
+  fast: number;
+  get(): SpeedMode;
+  /** Set and save the speed ("normal" clears the saved choice), and fire "ps-speedchange" on document. */
+  set(speed: SpeedMode): void;
+  toggle(): void;
+  /** How many times normal speed to go: 1, or `fast`. Divide a wait of your own by it. */
+  rate(): number;
+}
+
+/** What Playset.motion returns: animations that all stop together. */
+export interface MotionControl {
+  /** element.animate(), at the speed switch's speed, with fill: "backwards" unless you say. */
+  run(el: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: KeyframeAnimationOptions): Animation;
+  /** Cancel everything run() started, then call onStop. */
+  stop(): void;
+}
+
+/** The elements a puzzle page uses, by the ids it looks for. */
+export type PuzzlePart =
+  | "bar"
+  | "said"
+  | "note"
+  | "mode-hint"
+  | "modes"
+  | "sizes"
+  | "undo"
+  | "notes"
+  | "clear"
+  | "random"
+  | "solve"
+  | "step"
+  | "auto"
+  | "hints"
+  | "again";
+
+/** The answers a puzzle's solver found, two at most: each is a list of marks. */
+export type PuzzleAnswers = number[][] & {
+  /** It ran out of time. */
+  gaveUp?: boolean;
+  /** What's wrong with the puzzle, if it knows. */
+  why?: string;
+};
+
+export interface PuzzleStep {
+  /** The marks to make: [[place, mark], …]. */
+  got: [place: number, mark: number][];
+  /** What it did and why. */
+  words: string;
+  /** The place to select, if any. */
+  select?: number;
+}
+
+/** What Playset.puzzle needs to know: how the puzzle works. P is a puzzle, which has to be plain data. */
+export interface PuzzleOptions<P = any> {
+  /** What it's saved under. */
+  storageKey: string;
+  /** A clean puzzle from saved data, or null. */
+  read(saved: any): P | null;
+  /** A random puzzle, and not `last` again. With no size, the one to start with. */
+  random(size?: number, last?: P | null): P;
+  /** The puzzle with nothing in it, at the same size. */
+  clear(puzzle: P): P;
+  /** The puzzle at another size, keeping what fits. Only needed with "sizes". */
+  resize?(puzzle: P, size: number): P;
+  blank(puzzle: P): boolean;
+  /** How many marks there are room for. */
+  count(puzzle: P): number;
+  /** The biggest mark. Marks are whole numbers, 0 for none. */
+  most: number;
+  solve(puzzle: P): PuzzleAnswers;
+  /** Could this mark be part of the answer? Without it, a mark has to be the same as the answer's. */
+  right?(mark: number, answer: number): boolean;
+  /** The next step from here, or null. */
+  next(puzzle: P, marks: number[], answer: number[]): PuzzleStep | null;
+  finished(puzzle: P, marks: number[]): boolean;
+  /** Has every place a mark? */
+  full?(puzzle: P, marks: number[]): boolean;
+  /** Such as "The 4 at row 1, column 2". */
+  name(place: number, mark: number, puzzle: P): string;
+  /** What marks are called: "numbers". */
+  things: string;
+  /** What to say when there's no answer. */
+  none: string;
+  /** A line on what a tap does, playing and setting up. */
+  how: { play: string; setup: string };
+  draw(page: PuzzleControl<P>): void;
+  /** Move the keyboard to a place. */
+  focus(place: number): void;
+  /** A key that isn't an arrow. */
+  key?(event: KeyboardEvent, page: PuzzleControl<P>): void;
+  /** Shift and an arrow: 0 up, 1 right, 2 down, 3 left. */
+  side?(page: PuzzleControl<P>, way: number): void;
+  /** How long Auto waits after a step, in milliseconds. 420 unless you say. */
+  pace?(puzzle: P): number;
+  /** How many places can be selected, if it isn't one for each mark. */
+  places?(puzzle: P): number;
+  /** Your own elements, in place of the ones with these ids. */
+  parts?: Partial<Record<PuzzlePart, HTMLElement>>;
+  /** How many Undo steps to keep. 200 unless you say. */
+  limit?: number;
+}
+
+/** What Playset.puzzle returns, and what draw() gets. */
+export interface PuzzleControl<P = any> {
+  readonly puzzle: P;
+  readonly marks: number[];
+  /** 1 for each mark the solver made. */
+  readonly by: number[];
+  /** Each place's small notes, a bit for each number. */
+  readonly notes: number[];
+  /** Is the puzzle being changed, rather than played? */
+  readonly setup: boolean;
+  readonly hints: boolean;
+  readonly solved: boolean;
+  /** Undefined during the first draw, before Auto is ready. */
+  readonly auto: AutoplayControl;
+  selected: number;
+  /** The places the last step showed. */
+  latest: Set<number>;
+  /** True while the pad makes small notes. */
+  noting: boolean;
+  /** Make marks. Those with the same `join` as the last ones go in one Undo step with them. */
+  mark(list: [place: number, mark: number][], join?: unknown): void;
+  /** Write a small note in a place, or take it out. */
+  note(place: number, mark: number): void;
+  /** Change the puzzle itself. The marks go, since they were for another one. */
+  change(puzzle: P): void;
+  /** Draw it all again, with a line to say under the board. */
+  update(words?: string): void;
 }
 
 /**
@@ -116,7 +255,10 @@ export interface PlaysetAPI {
   SPEEDS: ["Normal", "Fast", "Instant"];
   /** True when the device asks for reduced motion. */
   calm(): boolean;
+  /** How much bigger an element is drawn than its CSS says: 1, or more where Playset scales the page up. */
+  zoom(el: HTMLElement): number;
   theme: Theme;
+  speed: Speed;
   choice(
     el: HTMLElement,
     options: {
@@ -148,6 +290,10 @@ export interface PlaysetAPI {
   ): ConfirmControl;
   /** A button that plays by itself until it's tapped again, or there's nothing left to do. */
   autoplay(button: HTMLButtonElement, options: AutoplayOptions): AutoplayControl;
+  /** A puzzle to play that the page can also solve: moves, hints, Auto, Undo and saving. Needs the utils plugin. */
+  puzzle<P = any>(app: PuzzleOptions<P>): PuzzleControl<P>;
+  /** Animations that all stop together, at the speed switch's speed. */
+  motion(options?: { onStop?(): void }): MotionControl;
   help(dialog: HTMLDialogElement, options?: { opener?: HTMLElement | null }): HelpControl;
   fly(
     layer: HTMLElement,
@@ -155,7 +301,17 @@ export interface PlaysetAPI {
     to: Element,
     options?: { text?: string; dot?: string; ms?: number },
   ): Promise<void>;
-  icons: { moon: string; sun: string; monitor: string; question: string; cross: string; play: string; pause: string };
+  icons: {
+    moon: string;
+    sun: string;
+    monitor: string;
+    question: string;
+    cross: string;
+    play: string;
+    pause: string;
+    slow: string;
+    fast: string;
+  };
 }
 
 declare const Playset: PlaysetAPI;
@@ -163,11 +319,15 @@ export default Playset;
 export const version: PlaysetAPI["version"];
 export const SPEEDS: PlaysetAPI["SPEEDS"];
 export const calm: PlaysetAPI["calm"];
+export const zoom: PlaysetAPI["zoom"];
 export const theme: PlaysetAPI["theme"];
+export const speed: PlaysetAPI["speed"];
 export const choice: PlaysetAPI["choice"];
 export const seats: PlaysetAPI["seats"];
 export const confirm: PlaysetAPI["confirm"];
 export const autoplay: PlaysetAPI["autoplay"];
+export const puzzle: PlaysetAPI["puzzle"];
+export const motion: PlaysetAPI["motion"];
 export const help: PlaysetAPI["help"];
 export const fly: PlaysetAPI["fly"];
 export const icons: PlaysetAPI["icons"];
@@ -197,6 +357,12 @@ export interface PsThemeChangeDetail {
   dark: boolean;
 }
 
+/** The detail of <ps-speed-toggle>'s change event. */
+export interface PsSpeedChangeDetail {
+  speed: SpeedMode;
+  rate: number;
+}
+
 /** The detail of <ps-choice>'s change event. */
 export interface PsChoiceChangeDetail {
   value: string;
@@ -214,10 +380,11 @@ export interface PsSeatsChangeDetail {
 
 type Listener<T, E> = (this: T, ev: E) => any;
 
-/** Events of <ps-theme-toggle>, <ps-choice> and <ps-seats>: the DOM's, with their own change. */
+/** Events of <ps-theme-toggle>, <ps-speed-toggle>, <ps-choice> and <ps-seats>: the DOM's, with their own change. */
 type WithChange<D> = Omit<HTMLElementEventMap, "change"> & { change: CustomEvent<D> };
 
 export type PsThemeToggleEventMap = WithChange<PsThemeChangeDetail>;
+export type PsSpeedToggleEventMap = WithChange<PsSpeedChangeDetail>;
 export type PsHelpEventMap = HTMLElementEventMap & { open: CustomEvent<undefined>; close: CustomEvent<undefined> };
 export type PsChoiceEventMap = WithChange<PsChoiceChangeDetail>;
 export type PsConfirmEventMap = HTMLElementEventMap & { confirm: CustomEvent<undefined> };
@@ -240,6 +407,32 @@ export declare class PsThemeToggle extends HTMLElement {
   removeEventListener<K extends keyof PsThemeToggleEventMap>(
     type: K,
     listener: Listener<PsThemeToggle, PsThemeToggleEventMap[K]>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+/** <ps-speed-toggle>: a normal / fast switch for animations, saved in the browser. */
+export declare class PsSpeedToggle extends HTMLElement {
+  /** The button it draws. */
+  readonly button: HTMLButtonElement | null;
+  addEventListener<K extends keyof PsSpeedToggleEventMap>(
+    type: K,
+    listener: Listener<PsSpeedToggle, PsSpeedToggleEventMap[K]>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof PsSpeedToggleEventMap>(
+    type: K,
+    listener: Listener<PsSpeedToggle, PsSpeedToggleEventMap[K]>,
     options?: boolean | EventListenerOptions,
   ): void;
   removeEventListener(
@@ -373,6 +566,7 @@ declare global {
   }
   interface HTMLElementTagNameMap {
     "ps-theme-toggle": PsThemeToggle;
+    "ps-speed-toggle": PsSpeedToggle;
     "ps-help": PsHelp;
     "ps-choice": PsChoice;
     "ps-confirm": PsConfirm;
@@ -380,5 +574,6 @@ declare global {
   }
   interface DocumentEventMap {
     "ps-themechange": CustomEvent<PsThemeChangeDetail>;
+    "ps-speedchange": CustomEvent<PsSpeedChangeDetail>;
   }
 }

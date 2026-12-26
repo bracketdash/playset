@@ -34,6 +34,40 @@ const props: CustomElements["ps-seats"] = { sides: "Red,Blue", onchange: (e) => 
 const choiceProps: CustomElements["ps-choice"] = { label: "Speed", value: "fast" };
 export { v, props, choiceProps };
 
+// Animations: the speed switch, and what follows it.
+const rate: number = Playset.speed.rate();
+Playset.speed.set("fast");
+// @ts-expect-error: normal or fast
+Playset.speed.set("slow");
+const motion = Playset.motion({ onStop: () => {} });
+const running: Animation = motion.run(document.body, [{ opacity: 0 }, {}], { duration: 200 / rate });
+motion.stop();
+const scale: number = Playset.zoom(document.body);
+export { running, scale };
+
+// A puzzle page: the puzzle's type is worked out from the app.
+const page = Playset.puzzle({
+  storageKey: "count",
+  most: 9,
+  things: "numbers",
+  none: "No answer.",
+  how: { play: "Play.", setup: "Set up." },
+  random: () => ({ size: 3 }),
+  read: (saved: any) => (saved.size ? { size: saved.size as number } : null),
+  clear: (p) => p,
+  blank: () => false,
+  count: (p) => p.size,
+  solve: () => [[1, 2, 3]],
+  next: (_p, marks) => ({ got: [[marks.indexOf(0), 1]], words: "Next." }),
+  finished: (_p, marks) => marks.every(Boolean),
+  name: (place, mark) => `${mark} at ${place}`,
+  draw: () => {},
+  focus: () => {},
+});
+page.mark([[0, 1]]);
+const size: number = page.puzzle.size;
+export { size };
+
 // Plugins: a plugin of your own, and what it adds.
 declare module "playset" {
   interface PlaysetAPI {
