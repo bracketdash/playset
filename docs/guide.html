@@ -457,8 +457,10 @@
               <code>--ps-width</code>.
             </li>
             <li>
-              <strong><code>.ps-pane--middle</code></strong> centers a short pane on a tall board;
-              <strong><code>.ps-pane--sticky</code></strong> keeps a pane in view while the other scrolls.
+              <strong><code>.ps-pane--middle</code></strong> centers a short pane on a tall board. Only use it when
+              neither pane ever changes height: if one does, the centered pane moves too, right as someone reaches for a
+              button in it. Otherwise leave the tops lined up. <strong><code>.ps-pane--sticky</code></strong> keeps a
+              pane in view while the other scrolls.
             </li>
             <li>
               <strong>Watch structural selectors.</strong> Wrapping changes what counts as a <code>:first-child</code>.
